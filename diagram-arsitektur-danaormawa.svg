@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1100" viewBox="0 0 1800 1100" role="img" aria-labelledby="title desc">
+  <title id="title">Arsitektur Sistem DanaOrmawa UNUSIDA</title>
+  <desc id="desc">Diagram aliran pengguna melalui web server dan lapisan Laravel menuju database, penyimpanan privat dan publik, serta evaluasi anggaran terjadwal.</desc>
+  <defs>
+    <style>
+      .bg{fill:#f5f7fb}.panel{fill:#fff;stroke:#d8e1ee;stroke-width:2}.user{fill:#eef5ff;stroke:#7da8e8;stroke-width:2}.app{fill:#edf8f5;stroke:#57a88e;stroke-width:2}.data{fill:#fff7e8;stroke:#d7a84b;stroke-width:2}.sched{fill:#f4efff;stroke:#9c83d6;stroke-width:2}.title{font:700 34px Arial,sans-serif;fill:#172b4d}.subtitle{font:400 19px Arial,sans-serif;fill:#53657c}.h{font:700 22px Arial,sans-serif;fill:#17324f}.b{font:400 17px Arial,sans-serif;fill:#263b53}.small{font:400 15px Arial,sans-serif;fill:#51647a}.tiny{font:400 13px Arial,sans-serif;fill:#61748a}.line{stroke:#57718f;stroke-width:3;fill:none;marker-end:url(#arrow)}.dashed{stroke:#9071c8;stroke-width:3;stroke-dasharray:9 8;fill:none;marker-end:url(#arrowPurple)}.label{font:600 14px Arial,sans-serif;fill:#53657c}.divider{stroke:#dce5ef;stroke-width:1.5}
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#57718f"/></marker>
+    <marker id="arrowPurple" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9071c8"/></marker>
+  </defs>
+  <rect class="bg" width="1800" height="1100"/>
+  <text class="title" x="70" y="68">Arsitektur Sistem DanaOrmawa UNUSIDA</text>
+  <text class="subtitle" x="70" y="103">Monolit terstruktur Laravel dengan MVC, Service Layer, kontrol akses berbasis peran, dan penyimpanan dokumen terpisah</text>
+
+  <!-- users -->
+  <rect class="panel" x="55" y="155" width="290" height="665" rx="20"/>
+  <text class="h" x="82" y="195">Pengguna</text>
+  <rect class="user" x="82" y="222" width="236" height="105" rx="14"/>
+  <text class="h" x="103" y="258">Pengunjung publik</text><text class="b" x="103" y="286">Laman transparansi</text><text class="small" x="103" y="309">Tanpa autentikasi</text>
+  <rect class="user" x="82" y="350" width="236" height="120" rx="14"/>
+  <text class="h" x="103" y="386">Pengurus Ormawa</text><text class="b" x="103" y="414">Proposal, LPJ, notifikasi</text><text class="small" x="103" y="442">Login akun institusi</text>
+  <rect class="user" x="82" y="493" width="236" height="150" rx="14"/>
+  <text class="h" x="103" y="529">Petugas internal</text><text class="b" x="103" y="559">DPM · Kemahasiswaan</text><text class="b" x="103" y="587">Keuangan</text><text class="small" x="103" y="617">Hak akses sesuai peran</text>
+  <text class="small" x="82" y="690">Akses melalui browser</text><text class="small" x="82" y="716">HTTP(S) request / response</text>
+
+  <!-- web + laravel -->
+  <rect class="panel" x="395" y="155" width="790" height="665" rx="20"/>
+  <text class="h" x="425" y="195">Web server dan aplikasi Laravel</text>
+  <rect class="app" x="425" y="222" width="730" height="74" rx="14"/>
+  <text class="h" x="450" y="254">Web server (Laragon: Apache/Nginx) + Laravel</text><text class="small" x="450" y="279">Menerima request, mengembalikan halaman Blade dan respons file yang diizinkan</text>
+  <rect class="app" x="425" y="318" width="730" height="106" rx="14"/>
+  <text class="h" x="450" y="352">Routing, autentikasi, middleware RBAC, dan Policy</text><text class="b" x="450" y="382">Rute publik dipisahkan dari area internal yang memerlukan login dan role yang sesuai</text><text class="small" x="450" y="407">Validasi dan otorisasi membatasi akses ke data serta berkas</text>
+  <rect class="app" x="425" y="446" width="330" height="112" rx="14"/>
+  <text class="h" x="450" y="481">Controller</text><text class="b" x="450" y="510">Public, Dashboard, Proposal,</text><text class="b" x="450" y="535">LPJ, Verifikasi, Realokasi, File</text>
+  <rect class="app" x="785" y="446" width="370" height="210" rx="14"/>
+  <text class="h" x="810" y="481">Service Layer</text><text class="b" x="810" y="512">Anggaran · Proposal · Pencairan</text><text class="b" x="810" y="539">LPJ · Realokasi · Notifikasi</text><line class="divider" x1="810" y1="559" x2="1128" y2="559"/><text class="small" x="810" y="585">Aturan bisnis, transaksi database,</text><text class="small" x="810" y="610">saldo, status, dan publikasi ringkasan</text><text class="small" x="810" y="635">LPJ valid</text>
+  <rect class="sched" x="425" y="680" width="730" height="105" rx="14"/>
+  <text class="h" x="450" y="716">Laravel Task Scheduler → anggaran:evaluasi</text><text class="b" x="450" y="746">Evaluasi terjadwal: peringatan bulan ke-5 dan pembekuan di bulan ke-6 (&lt; 50%)</text><text class="small" x="450" y="770">Memanggil AnggaranService dan NotifikasiService</text>
+
+  <!-- data stores -->
+  <rect class="panel" x="1235" y="155" width="510" height="665" rx="20"/>
+  <text class="h" x="1265" y="195">Lapisan penyimpanan</text>
+  <rect class="data" x="1265" y="230" width="450" height="174" rx="14"/>
+  <text class="h" x="1290" y="268">Database relasional</text><text class="b" x="1290" y="301">users · ormawa · kategori_anggaran</text><text class="b" x="1290" y="329">anggaran · proposal · pencairan</text><text class="b" x="1290" y="357">lpj · bukti_nota · realokasi · notifikasi</text><text class="small" x="1290" y="385">10 tabel domain, termasuk satu-ke-banyak LPJ–bukti nota</text>
+  <text class="tiny" x="1265" y="425">MySQL dapat digunakan melalui konfigurasi koneksi Laravel.</text><text class="tiny" x="1265" y="445">Konfigurasi bawaan proyek lokal menggunakan SQLite.</text>
+  <rect class="data" x="1265" y="475" width="450" height="131" rx="14"/>
+  <text class="h" x="1290" y="512">Private Disk (local)</text><text class="b" x="1290" y="543">Proposal PDF · LPJ lengkap · bukti nota</text><text class="small" x="1290" y="574">Diakses melalui FileController dengan otorisasi</text>
+  <rect class="data" x="1265" y="633" width="450" height="131" rx="14"/>
+  <text class="h" x="1290" y="670">Public Disk</text><text class="b" x="1290" y="701">Salinan LPJ yang telah berstatus valid</text><text class="small" x="1290" y="732">Disajikan pada portal transparansi publik</text>
+
+  <!-- flow arrows -->
+  <path class="line" d="M345 274 H390"/><path class="line" d="M345 410 H390"/><path class="line" d="M345 560 H390"/>
+  <path class="line" d="M755 502 H780"/>
+  <path class="line" d="M1157 502 H1225"/><text class="label" x="1161" y="486">baca/tulis data</text>
+  <path class="line" d="M1157 530 C1204 530 1206 540 1255 540"/><text class="label" x="1161" y="564">unggah / akses terotorisasi</text>
+  <path class="line" d="M1157 585 C1204 585 1206 695 1255 695"/><text class="label" x="1160" y="650">publikasi LPJ valid</text>
+  <path class="dashed" d="M790 732 H710"/><text class="label" x="715" y="718">evaluasi otomatis</text>
+
+  <rect x="55" y="865" width="1690" height="150" rx="18" fill="#eaf0f7" stroke="#d8e1ee" stroke-width="2"/>
+  <text class="h" x="85" y="908">Alur ringkas</text>
+  <text class="b" x="85" y="944">Pengguna → web server → route dan kontrol akses → controller → service → database / storage</text>
+  <text class="b" x="85" y="979">Scheduler menjalankan evaluasi berkala; berkas sensitif tetap privat, sedangkan LPJ dipublikasikan setelah validasi.</text>
+  <text class="tiny" x="85" y="1058">Catatan: deployment aktual perlu menyetel DB_CONNECTION=mysql jika lingkungan produksi menggunakan MySQL.</text>
+</svg>

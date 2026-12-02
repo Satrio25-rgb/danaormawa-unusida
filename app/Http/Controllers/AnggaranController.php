@@ -1,0 +1,138 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Anggaran;
+use App\Models\KategoriAnggaran;
+use App\Models\Ormawa;
+use App\Services\AnggaranService;
+use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
+
+class AnggaranController extends Controller
+{
+    public function __construct(
+        private readonly AnggaranService $anggaranService
+    ) {}
+
+    public function index(Request $request): View
+    {
+        $user = $request->user();
+        $periodes = Anggaran::query()->select('periode')->distinct()->orderByDesc('periode')->pluck('periode');
+
+        $defaultPeriode = Anggaran::query()
+            ->where('status_anggaran', '!=', 'selesai')
+            ->select('periode')
+            ->distinct()
+            ->orderByDesc('periode')
+            ->value('periode') ?? ($periodes->first() ?? '');
+
+        $selectedPeriode = $request->has('periode')
+            ? $request->string('periode')->toString()
+            : $defaultPeriode;
+
+        $query = Anggaran::with(['ormawa', 'kategori'])
+            ->withRingkasanKeuangan()
+            ->when($user->role === 'ormawa', fn ($q) => $q->where('id_ormawa', $user->id_ormawa))
+            ->when($selectedPeriode !== '', fn ($q) => $q->where('periode', $selectedPeriode))
+            ->orderByDesc('periode')
+            ->orderBy('id_anggaran');
+
+        $anggarans = $query->get()->map(function (Anggaran $anggaran): Anggaran {
+            $anggaran->setAttribute('computed_terpakai', $this->anggaranService->hitungDanaTerpakai($anggaran));
+            $anggaran->setAttribute('computed_serapan', $this->anggaranService->hitungPersentaseSerapan($anggaran));
+            $anggaran->setAttribute('computed_realokasi_neto', $this->anggaranService->hitungRealokasiNeto($anggaran));
+            $anggaran->setAttribute('computed_pagu_efektif', $this->anggaranService->hitungPaguEfektif($anggaran));
+            $anggaran->setAttribute('sisa_hari', $this->anggaranService->hitungSisaHariEvaluasi($anggaran));
+
+            return $anggaran;
+        });
+
+        $openPeriodes = Anggaran::query()
+            ->where('status_anggaran', '!=', 'selesai')
+            ->select('periode')
+            ->distinct()
+            ->orderByDesc('periode')
+            ->pluck('periode');
+
+        $isArsipPeriode = $selectedPeriode !== ''
+            && $anggarans->isNotEmpty()
+            && $anggarans->every(fn (Anggaran $a): bool => $a->isSelesai());
+
+        $kategoris = KategoriAnggaran::orderBy('default_pagu')->get();
+        $ormawas = Ormawa::orderBy('nama_ormawa')->get();
+
+        return view('anggaran.index', [
+            'anggarans' => $anggarans,
+            'kategoris' => $kategoris,
+            'ormawas' => $ormawas,
+            'periodes' => $periodes,
+            'openPeriodes' => $openPeriodes,
+            'selectedPeriode' => $selectedPeriode,
+            'isArsipPeriode' => $isArsipPeriode,
+        ]);
+    }
+
+    public function generatePagu(Request $request): RedirectResponse
+    {
+        Gate::authorize('manage', Anggaran::class);
+
+        $validated = $request->validate([
+            'periode' => ['required', 'string', 'max:20', 'unique:anggaran,periode'],
+            'tanggal_mulai' => ['required', 'date'],
+            'tanggal_akhir' => ['required', 'date', 'after:tanggal_mulai'],
+        ], [
+            'periode.unique' => 'Periode anggaran tersebut sudah terdaftar. Gunakan nama periode baru.',
+            'tanggal_akhir.after' => 'Tanggal akhir harus lebih lambat dari tanggal mulai.',
+        ]);
+
+        $created = $this->anggaranService->generatePaguAwal(
+            $validated['periode'],
+            Carbon::parse($validated['tanggal_mulai']),
+            Carbon::parse($validated['tanggal_akhir'])
+        );
+
+        return back()->with('success', 'Periode baru '.$validated['periode'].' dibuka: '.$created->count().' pagu Ormawa berhasil dibuat.');
+    }
+
+    public function closePeriode(Request $request): RedirectResponse
+    {
+        Gate::authorize('manage', Anggaran::class);
+
+        $validated = $request->validate([
+            'periode' => ['required', 'string', 'exists:anggaran,periode'],
+        ], [
+            'periode.required' => 'Pilih periode yang akan ditutup.',
+            'periode.exists' => 'Periode tidak ditemukan.',
+        ]);
+
+        $updated = $this->anggaranService->tutupPeriode($validated['periode']);
+
+        if ($updated === 0) {
+            return back()->with('warning', 'Periode '.$validated['periode'].' sudah berstatus selesai (Mode Arsip).');
+        }
+
+        return back()->with('success', 'Periode '.$validated['periode'].' berhasil ditutup ('.$updated.' anggaran dikunci ke Mode Arsip).');
+    }
+
+    public function storeOrmawa(Request $request): RedirectResponse
+    {
+        Gate::authorize('manage', Anggaran::class);
+
+        $validated = $request->validate([
+            'nama_ormawa' => ['required', 'string', 'max:150', 'unique:ormawa,nama_ormawa'],
+            'jenis_ormawa' => ['required', 'string', 'in:HIMA,UKM,BEM Fakultas,BEM Univ,DPM,KPU'],
+        ]);
+
+        Ormawa::create([
+            'nama_ormawa' => $validated['nama_ormawa'],
+            'jenis_ormawa' => $validated['jenis_ormawa'],
+            'status_aktif' => true,
+        ]);
+
+        return back()->with('success', 'Ormawa baru berhasil ditambahkan.');
+    }
+}

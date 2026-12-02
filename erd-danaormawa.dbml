@@ -1,0 +1,262 @@
+// DanaOrmawa UNUSIDA — DBML untuk dbdiagram.io
+// 10 tabel domain aplikasi + 8 tabel infrastruktur Laravel.
+
+enum user_role {
+  ormawa
+  dpm
+  kemahasiswaan
+  keuangan
+}
+
+enum status_anggaran {
+  aktif
+  dibekukan
+  selesai
+}
+
+enum status_proposal {
+  diajukan
+  revisi
+  disetujui
+  ditolak
+  dicairkan
+  selesai
+}
+
+enum status_pencairan {
+  diproses
+  berhasil
+  gagal
+}
+
+enum status_lpj {
+  diajukan
+  revisi
+  valid
+}
+
+enum status_realokasi {
+  draf
+  revisi
+  disetujui
+  ditolak
+  dieksekusi
+}
+
+Table ormawa {
+  id_ormawa bigint [pk, increment]
+  nama_ormawa varchar(150) [not null]
+  jenis_ormawa varchar(50) [not null]
+  status_aktif boolean [not null, default: true]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table users {
+  id_user bigint [pk, increment]
+  nama varchar(100) [not null]
+  username varchar(50) [unique, null]
+  email varchar(150) [unique, not null]
+  password varchar(255) [not null]
+  role user_role [not null, default: 'ormawa']
+  id_ormawa bigint [null]
+  remember_token varchar(100) [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table kategori_anggaran {
+  id_kategori bigint [pk, increment]
+  nama_kategori varchar(100) [unique, not null]
+  default_pagu decimal(15,2) [not null]
+  deskripsi text [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table anggaran {
+  id_anggaran bigint [pk, increment]
+  id_ormawa bigint [not null]
+  id_kategori bigint [not null]
+  periode varchar(20) [not null]
+  pagu_anggaran decimal(15,2) [not null]
+  saldo_tersedia decimal(15,2) [not null]
+  tanggal_mulai date [not null]
+  tanggal_akhir date [not null]
+  status_anggaran status_anggaran [not null, default: 'aktif']
+  created_at timestamp [null]
+  updated_at timestamp [null]
+
+  indexes {
+    (id_ormawa, periode) [unique]
+  }
+}
+
+Table proposal {
+  id_proposal bigint [pk, increment]
+  id_ormawa bigint [not null]
+  id_anggaran bigint [not null]
+  judul_kegiatan varchar(200) [not null]
+  tanggal_kegiatan date [not null]
+  nominal_pengajuan decimal(15,2) [not null]
+  deskripsi text [null]
+  file_proposal varchar(255) [not null]
+  catatan_revisi text [null]
+  status_proposal status_proposal [not null, default: 'diajukan']
+  id_pengaju bigint [not null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table pencairan {
+  id_pencairan bigint [pk, increment]
+  id_proposal bigint [not null]
+  nominal_cair decimal(15,2) [not null]
+  tanggal_cair date [not null]
+  metode_pencairan varchar(50) [not null]
+  status_pencairan status_pencairan [not null, default: 'berhasil']
+  id_verifikator bigint [not null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table lpj {
+  id_lpj bigint [pk, increment]
+  id_proposal bigint [unique, not null]
+  total_realisasi decimal(15,2) [not null]
+  file_lpj varchar(255) [not null]
+  file_lpj_publik varchar(255) [null]
+  file_nota varchar(255) [null]
+  catatan_verifikasi text [null]
+  status_lpj status_lpj [not null, default: 'diajukan']
+  id_pengunggah bigint [not null]
+  tanggal_upload timestamp [not null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table bukti_nota {
+  id_bukti_nota bigint [pk, increment]
+  id_lpj bigint [not null]
+  nama_file varchar(255) [not null]
+  file_path varchar(255) [not null]
+  keterangan varchar(255) [null]
+  nominal_nota decimal(15,2) [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table realokasi {
+  id_realokasi bigint [pk, increment]
+  id_anggaran_asal bigint [not null]
+  id_anggaran_tujuan bigint [not null]
+  nominal_realokasi decimal(15,2) [not null]
+  alasan text [not null]
+  catatan_validator text [null]
+  status_realokasi status_realokasi [not null, default: 'draf']
+  id_pembuat bigint [not null]
+  id_validator bigint [null]
+  tanggal_eksekusi timestamp [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table notifikasi {
+  id_notifikasi bigint [pk, increment]
+  id_user bigint [not null]
+  judul varchar(150) [not null]
+  pesan text [not null]
+  jenis varchar(50) [not null, default: 'informasi']
+  status_baca boolean [not null, default: false]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+// Tabel infrastruktur Laravel (8 tabel; tidak memiliki FK ke tabel domain).
+Table cache {
+  key varchar(255) [pk]
+  value mediumtext [not null]
+  expiration bigint [not null, note: 'Index']
+}
+
+Table cache_locks {
+  key varchar(255) [pk]
+  owner varchar(255) [not null]
+  expiration bigint [not null, note: 'Index']
+}
+
+Table jobs {
+  id bigint [pk, increment]
+  queue varchar(255) [not null, note: 'Index']
+  payload longtext [not null]
+  attempts smallint [not null]
+  reserved_at int [null]
+  available_at int [not null]
+  created_at int [not null]
+}
+
+Table job_batches {
+  id varchar(255) [pk]
+  name varchar(255) [not null]
+  total_jobs int [not null]
+  pending_jobs int [not null]
+  failed_jobs int [not null]
+  failed_job_ids longtext [not null]
+  options mediumtext [null]
+  cancelled_at int [null]
+  created_at int [not null]
+  finished_at int [null]
+}
+
+Table failed_jobs {
+  id bigint [pk, increment]
+  uuid varchar(255) [unique, not null]
+  connection varchar(255) [not null]
+  queue varchar(255) [not null]
+  payload longtext [not null]
+  exception longtext [not null]
+  failed_at timestamp [not null]
+
+  indexes {
+    (connection, queue, failed_at)
+  }
+}
+
+Table migrations {
+  id bigint [pk, increment]
+  migration varchar(255) [not null]
+  batch int [not null]
+}
+
+Table password_reset_tokens {
+  email varchar(255) [pk]
+  token varchar(255) [not null]
+  created_at timestamp [null]
+}
+
+Table sessions {
+  id varchar(255) [pk]
+  user_id bigint [null, note: 'Index saja; migration tidak membuat foreign key']
+  ip_address varchar(45) [null]
+  user_agent text [null]
+  payload longtext [not null]
+  last_activity int [not null, note: 'Index']
+}
+
+// Relasi domain — child FK mengarah ke parent PK.
+Ref: users.id_ormawa > ormawa.id_ormawa [color: #1F2937]
+Ref: anggaran.id_ormawa > ormawa.id_ormawa [color: #1F2937]
+Ref: anggaran.id_kategori > kategori_anggaran.id_kategori [color: #1F2937]
+Ref: proposal.id_ormawa > ormawa.id_ormawa [color: #1F2937]
+Ref: proposal.id_anggaran > anggaran.id_anggaran [color: #1F2937]
+Ref: proposal.id_pengaju > users.id_user [color: #1F2937]
+Ref: pencairan.id_proposal > proposal.id_proposal [color: #1F2937]
+Ref: pencairan.id_verifikator > users.id_user [color: #1F2937]
+Ref: proposal.id_proposal - lpj.id_proposal [color: #1F2937]
+Ref: lpj.id_pengunggah > users.id_user [color: #1F2937]
+Ref: bukti_nota.id_lpj > lpj.id_lpj [color: #1F2937]
+Ref: realokasi.id_anggaran_asal > anggaran.id_anggaran [color: #1F2937]
+Ref: realokasi.id_anggaran_tujuan > anggaran.id_anggaran [color: #1F2937]
+Ref: realokasi.id_pembuat > users.id_user [color: #1F2937]
+Ref: realokasi.id_validator > users.id_user [color: #1F2937]
+Ref: notifikasi.id_user > users.id_user [color: #1F2937]

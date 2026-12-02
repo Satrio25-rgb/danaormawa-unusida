@@ -1,0 +1,383 @@
+================================================================================
+                    PRODUCT REQUIREMENTS DOCUMENT (PRD)
+             SISTEM INFORMASI PENGELOLAAN & MONITORING DANA ORMAWA
+================================================================================
+
+Nama Produk    : Sistem Informasi Keuangan & Monitoring Dana Ormawa
+Institusi      : Universitas Nahdlatul Ulama
+Versi Dokumen  : 1.0
+Status         : Siap Pengembangan (Ready for Development)
+Target Platform: Aplikasi Berbasis Web (Responsif Desktop & Mobile)
+
+================================================================================
+1. RINGKASAN EKSEKUTIF & LATAR BELAKANG
+================================================================================
+
+1.1 Latar Belakang Masalah
+Selama ini pengelolaan dana Organisasi Mahasiswa (Ormawa) masih dilakukan 
+secara manual (menggunakan pengiriman dokumen Proposal dan LPJ melalui email). 
+Hal ini menimbulkan beberapa kendala utama:
+- Tidak adanya transparansi antar-Ormawa maupun kepada mahasiswa umum mengenai 
+  kegiatan dan realisasi dana yang telah digunakan.
+- Sulitnya melacak status dokumen pengajuan dan LPJ secara real-time.
+- Tidak adanya mekanisme pemantauan otomatis terhadap aturan penyerapan 
+  anggaran 50% dalam kurun waktu 6 bulan.
+
+1.2 Solusi & Batasan Ruang Lingkup
+Membangun platform web terintegrasi yang berfungsi sebagai buku besar digital 
+(administrative ledger), pelacak alur persetujuan (approval workflow), audit 
+serapan anggaran otomatis, dan portal transparansi publik (Open Data).
+
+CATATAN BATASAN PENTING:
+Sistem ini berfokus murni pada monitoring, pencatatan administrasi, dan 
+transparansi data. Sistem BUKAN merupakan payment gateway atau aplikasi 
+perbankan. Proses transfer uang fisik tetap dilakukan secara manual oleh Biro 
+Keuangan di luar sistem. Pembekuan dana (Frozen) berarti penguncian hak 
+pengajuan saldo secara administratif di dalam web.
+
+1.3 Tujuan Produk
+1. Mendigitalisasi alur pengajuan proposal, pencairan, dan pelaporan LPJ.
+2. Menyediakan laman beranda publik yang terbuka untuk memantau serapan dana 
+   dan ringkasan LPJ seluruh Ormawa.
+3. Mengotomatisasi evaluasi serapan anggaran 6 bulanan dan alur realokasi dana 
+   oleh DPM secara transparan dan terkontrol.
+
+================================================================================
+2. PERAN PENGGUNA (USER ROLES) & HAK AKSES
+================================================================================
+
+Sistem menerapkan Role-Based Access Control (RBAC) dengan 5 peran manusia dan 
+1 layanan otomatis di latar belakang:
+
+[1] Publik / Guest (Tanpa Login)
+    - Melihat Laman Transparansi Publik (grafik serapan, ringkasan pagu & 
+      realisasi, filter per Ormawa/periode).
+    - Melihat daftar kegiatan selesai dan ringkasan dokumen LPJ yang valid.
+    - Tidak memiliki hak untuk mengubah atau menginput data apa pun.
+
+[2] Ormawa (HIMA, UKM, BEM Fakultas, BEM Universitas, KPU)
+    - Melihat dashboard saldo awal, sisa saldo, persentase serapan, dan 
+      countdown evaluasi 6 bulan.
+    - Mengajukan proposal kegiatan (input nominal & upload dokumen).
+    - Memperbaiki/revisi proposal dan LPJ sesuai catatan verifikator.
+    - Mengunggah LPJ dan bukti nota setelah kegiatan selesai.
+    - Menerima notifikasi status dokumen dan peringatan serapan anggaran.
+
+[3] DPM (Dewan Perwakilan Mahasiswa)
+    - Memantau seluruh data serapan anggaran dan daftar dana yang dibekukan.
+    - Membuka menu Realokasi Dana dan menyusun draf pemindahan dana beku ke 
+      Ormawa aktif.
+    - Mengajukan draf realokasi untuk divalidasi oleh Biro Kemahasiswaan.
+    - Mengeksekusi pemindahan saldo di sistem setelah draf disetujui.
+
+[4] Biro Kemahasiswaan
+    - Meninjau (Review) proposal kegiatan masuk (Setujui / Revisi / Tolak).
+    - Meninjau kesesuaian dokumen LPJ kegiatan (Valid / Revisi).
+    - Memvalidasi draf realokasi anggaran yang diajukan oleh DPM (Setujui / 
+      Revisi / Tolak).
+
+[5] Biro Keuangan (Admin Master)
+    - Mengelola master data pengguna, Ormawa, dan kategori anggaran.
+    - Mengunggah / men-generate master pagu anggaran di awal periode.
+    - Memverifikasi dan mencatat pencairan dana untuk proposal yang disetujui.
+    - Memverifikasi keabsahan nota belanja pada LPJ.
+    - Menerima laporan tembusan dan log audit hasil realokasi DPM.
+
+[6] Sistem Otomatis (Background Service / Cron Job)
+    - Menjalankan timer periode evaluasi 6 bulan sejak anggaran disahkan.
+    - Mengirim notifikasi peringatan otomatis di bulan ke-5 (jika serapan <50%).
+    - Membekukan sisa dana otomatis di bulan ke-6 (jika serapan <50%).
+    - Memublikasikan ringkasan kegiatan ke Laman Publik saat LPJ berstatus Valid.
+
+================================================================================
+3. ATURAN BISNIS UTAMA (BUSINESS RULES)
+================================================================================
+
+3.1 Standar Pagu Anggaran Berdasarkan Kategori Ormawa
+Biro Keuangan menetapkan pagu awal berdasarkan kategori berikut:
+- HIMA & UKM       : Rp 4.000.000
+- BEM Fakultas     : Rp 5.000.000
+- DPM              : Rp 7.000.000
+- BEM Universitas  : Rp 9.000.000
+
+3.2 Validasi Pengajuan Proposal
+- Nominal pengajuan wajib memenuhi syarat: nominal_pengajuan <= saldo_tersedia.
+- Jika nominal melebihi saldo tersedia, sistem wajib menolak secara otomatis 
+  sebelum diteruskan ke Biro Kemahasiswaan.
+
+3.3 Aturan Evaluasi 6 Bulan & Pembekuan Dana
+- Rumus Serapan = (Total Dana Terpakai / Pagu Anggaran Awal) x 100%.
+- Bulan ke-5: Jika serapan < 50%, sistem mengirim notifikasi peringatan ke 
+  Ormawa terkait.
+- Bulan ke-6: Jika serapan tetap < 50%, sistem mengubah status anggaran menjadi 
+  "dibekukan" (Frozen). Ormawa tidak dapat lagi mengajukan proposal baru dari 
+  sisa dana tersebut.
+- Jika serapan >= 50%, status tetap aman dan Ormawa dapat melanjutkan 
+  penggunaan sisa saldo.
+
+3.4 Aturan Ketat Realokasi Dana (Anti Konflik Kepentingan)
+- Dana yang dibekukan hanya dapat dialokasikan kepada Ormawa aktif (HIMA, UKM, 
+  BEM Fakultas).
+- LARANGAN KERAS SISTEM: DPM dan BEM Universitas TIDAK BOLEH dan TIDAK BISA 
+  dipilih sebagai penerima dana realokasi. Sistem wajib menyembunyikan/mengunci 
+  keduanya dari daftar pilihan tujuan realokasi.
+- Validasi wajib sebelum eksekusi:
+  1) Nominal realokasi > 0.
+  2) Saldo anggaran sumber mencukupi.
+  3) Draf realokasi wajib berstatus "disetujui" oleh Biro Kemahasiswaan.
+  4) Pengurangan saldo sumber dan penambahan saldo tujuan wajib dilakukan dalam 
+     satu transaksi database atomik (ACID) agar tidak terjadi selisih atau 
+     eksekusi ganda.
+
+================================================================================
+4. KEBUTUHAN FUNGSIONAL & ALUR SISTEM (USER FLOWS)
+================================================================================
+
+4.1 Alur 1: Inisialisasi Anggaran
+1. Biro Keuangan mengunggah/men-generate pagu anggaran sesuai kategori Ormawa 
+   untuk periode berjalan.
+2. Sistem menyimpan data pagu, menampilkan saldo awal di dashboard masing-masing 
+   Ormawa, dan memulai timer evaluasi 6 bulan.
+
+4.2 Alur 2: Pengajuan Proposal hingga LPJ
+1. Ormawa mengisi form pengajuan (judul, tanggal, kategori, nominal) dan 
+   mengunggah file proposal.
+2. Sistem memvalidasi kecukupan saldo. Jika kurang -> tolak otomatis. Jika cukup 
+   -> status menjadi "diajukan" dan masuk ke antrean Biro Kemahasiswaan.
+3. Biro Kemahasiswaan memeriksa proposal:
+   - Revisi: dikembalikan ke Ormawa beserta catatan revisi.
+   - Ditolak: pengajuan berhenti.
+   - Disetujui: diteruskan ke Biro Keuangan.
+4. Biro Keuangan memverifikasi dan mencatat pencairan dana. Sistem mengurangi 
+   saldo tersedia Ormawa secara konsisten.
+5. Setelah kegiatan selesai, Ormawa mengunggah dokumen LPJ, input total 
+   realisasi aktual, dan melampirkan bukti nota.
+6. Biro Kemahasiswaan dan Biro Keuangan memeriksa kelengkapan dan validitas LPJ:
+   - Tidak Valid: dikembalikan ke Ormawa dengan catatan verifikasi.
+   - Valid: status kegiatan berubah menjadi "selesai".
+7. Sistem secara otomatis memublikasikan ringkasan kegiatan dan realisasi 
+   keuangan ke Laman Transparansi Publik.
+
+4.3 Alur 3: Evaluasi 6 Bulan & Realokasi Dana
+1. Cron Job memeriksa periode anggaran secara berkala.
+2. Pada bulan ke-5, jika serapan < 50%, sistem mengirim notifikasi peringatan.
+3. Pada bulan ke-6, jika serapan masih < 50%, sistem membekukan sisa dana 
+   (status = dibekukan) dan memberi notifikasi ke DPM.
+4. DPM membuka menu Realokasi, memilih anggaran sumber yang dibekukan, memilih 
+   Ormawa tujuan yang aktif (selain DPM & BEM Univ), mengisi nominal dan alasan, 
+   lalu menyimpan sebagai Draf.
+5. Biro Kemahasiswaan memvalidasi draf realokasi:
+   - Revisi / Tidak Disetujui: dikembalikan ke DPM.
+   - Disetujui: tombol Eksekusi di dashboard DPM menjadi aktif.
+6. DPM mengeksekusi pemindahan dana.
+7. Sistem memperbarui saldo sumber dan tujuan secara bersamaan dan mengirim 
+   notifikasi tembusan ke Biro Keuangan.
+
+4.4 Alur 4: Transparansi Publik
+1. Pengunjung membuka laman publik tanpa perlu login.
+2. Sistem menampilkan ringkasan keuangan universitas (pagu vs realisasi).
+3. Pengunjung dapat memfilter data berdasarkan Ormawa atau periode anggaran.
+4. Sistem menampilkan rincian kegiatan yang telah selesai beserta ringkasan LPJ 
+   yang sudah terverifikasi valid.
+
+================================================================================
+5. ARSITEKTUR DATABASE (MYSQL)
+================================================================================
+
+Sistem dirancang menggunakan relasi database MySQL dengan 9 tabel inti:
+
+1. Tabel: users
+   - id_user (INT, PK, AI)
+   - nama (VARCHAR 100)
+   - username (VARCHAR 50, UNIQUE)
+   - password (VARCHAR 255, Hashed)
+   - role (ENUM: 'ormawa', 'dpm', 'kemahasiswaan', 'keuangan')
+   - id_ormawa (INT, FK -> ormawa.id_ormawa, NULLABLE)
+   - created_at (TIMESTAMP)
+
+2. Tabel: ormawa
+   - id_ormawa (INT, PK, AI)
+   - nama_ormawa (VARCHAR 150)
+   - jenis_ormawa (VARCHAR 50) [HIMA, UKM, BEM Fakultas, BEM Univ, DPM, KPU]
+   - status_aktif (BOOLEAN)
+   - created_at (TIMESTAMP)
+
+3. Tabel: kategori_anggaran
+   - id_kategori (INT, PK, AI)
+   - nama_kategori (VARCHAR 100)
+   - default_pagu (DECIMAL 15,2)
+   - deskripsi (TEXT)
+
+4. Tabel: anggaran
+   - id_anggaran (INT, PK, AI)
+   - id_ormawa (INT, FK -> ormawa.id_ormawa)
+   - id_kategori (INT, FK -> kategori_anggaran.id_kategori)
+   - periode (VARCHAR 20)
+   - pagu_anggaran (DECIMAL 15,2)
+   - saldo_tersedia (DECIMAL 15,2)
+   - tanggal_mulai (DATE)
+   - tanggal_akhir (DATE)
+   - status_anggaran (ENUM: 'aktif', 'dibekukan', 'selesai')
+
+5. Tabel: proposal
+   - id_proposal (INT, PK, AI)
+   - id_ormawa (INT, FK -> ormawa.id_ormawa)
+   - id_anggaran (INT, FK -> anggaran.id_anggaran)
+   - judul_kegiatan (VARCHAR 200)
+   - tanggal_kegiatan (DATE)
+   - nominal_pengajuan (DECIMAL 15,2)
+   - file_proposal (VARCHAR 255)
+   - catatan_revisi (TEXT)
+   - status_proposal (ENUM: 'diajukan', 'revisi', 'disetujui', 'ditolak', 
+     'dicairkan', 'selesai')
+   - id_pengaju (INT, FK -> users.id_user)
+   - created_at (TIMESTAMP)
+
+6. Tabel: pencairan
+   - id_pencairan (INT, PK, AI)
+   - id_proposal (INT, FK -> proposal.id_proposal)
+   - nominal_cair (DECIMAL 15,2)
+   - tanggal_cair (DATE)
+   - metode_pencairan (VARCHAR 50)
+   - status_pencairan (ENUM: 'diproses', 'berhasil', 'gagal')
+   - id_verifikator (INT, FK -> users.id_user)
+
+7. Tabel: lpj
+   - id_lpj (INT, PK, AI)
+   - id_proposal (INT, FK -> proposal.id_proposal, UNIQUE untuk 1 LPJ aktif)
+   - total_realisasi (DECIMAL 15,2)
+   - file_lpj (VARCHAR 255)
+   - file_nota (VARCHAR 255)
+   - catatan_verifikasi (TEXT)
+   - status_lpj (ENUM: 'diajukan', 'revisi', 'valid')
+   - id_pengunggah (INT, FK -> users.id_user)
+   - tanggal_upload (TIMESTAMP)
+   *Rekomendasi Pengembangan: Tambahkan tabel relasi `bukti_nota` (1-to-Many 
+   ke `lpj`) apabila satu kegiatan memiliki banyak file bukti transaksi.
+
+8. Tabel: realokasi
+   - id_realokasi (INT, PK, AI)
+   - id_anggaran_asal (INT, FK -> anggaran.id_anggaran)
+   - id_anggaran_tujuan (INT, FK -> anggaran.id_anggaran)
+   - nominal_realokasi (DECIMAL 15,2)
+   - alasan (TEXT)
+   - status_realokasi (ENUM: 'draf', 'revisi', 'disetujui', 'dieksekusi')
+   - id_pembuat (INT, FK -> users.id_user)
+   - id_validator (INT, FK -> users.id_user, NULLABLE)
+   - tanggal_eksekusi (TIMESTAMP, NULLABLE)
+
+9. Tabel: notifikasi
+   - id_notifikasi (INT, PK, AI)
+   - id_user (INT, FK -> users.id_user)
+   - judul (VARCHAR 150)
+   - pesan (TEXT)
+   - jenis (VARCHAR 50) [peringatan, revisi, persetujuan, realokasi]
+   - status_baca (BOOLEAN)
+   - created_at (TIMESTAMP)
+
+================================================================================
+6. SPESIFIKASI ANTARMUKA (UI/UX) & NAVIGASI
+================================================================================
+
+6.1 Halaman Utama Aplikasi
+1. Laman Transparansi Publik (Guest/Publik)
+   - Ringkasan pagu dan realisasi tingkat universitas (grafik & angka utama).
+   - Filter Ormawa dan periode anggaran.
+   - Daftar kegiatan selesai beserta ringkasan LPJ yang valid.
+2. Dashboard Ormawa
+   - Kartu Total Pagu, Saldo Tersedia, dan Dana Terpakai.
+   - Progress bar persentase serapan & indikator peringatan 6 bulan.
+   - Daftar status proposal/LPJ terbaru dan panel notifikasi.
+3. Halaman Pengajuan Proposal & Upload LPJ
+   - Form terstruktur (nama kegiatan, tanggal, kategori, nominal, upload file).
+   - Tampilan status dokumen dan riwayat catatan revisi.
+4. Dashboard Verifikasi (Biro Kemahasiswaan & Biro Keuangan)
+   - Antrean proposal masuk, pencairan dana, dan pemeriksaan LPJ.
+   - Pratinjau dokumen PDF/nota dan tombol aksi (Setujui / Revisi / Tolak).
+5. Halaman Realokasi Anggaran (DPM & Biro Kemahasiswaan)
+   - Daftar anggaran berstatus "dibekukan".
+   - Form plotting Ormawa sumber dan tujuan (dengan filter otomatis exclude 
+     DPM & BEM Univ), nominal, status validasi, dan riwayat pemindahan dana.
+
+6.2 Struktur Navigasi (Dinamis Sesuai Role)
+- Dashboard           : Ringkasan kondisi keuangan.
+- Data Anggaran       : Melihat/kelola pagu, saldo, dan kategori.
+- Proposal Kegiatan   : Mengajukan dan memeriksa proposal.
+- Pencairan Dana      : Mencatat dan memantau pencairan.
+- LPJ dan Nota        : Mengunggah serta memeriksa bukti kegiatan.
+- Realokasi Dana      : Mengelola perpindahan sisa anggaran (Khusus DPM & 
+                        Kemahasiswaan).
+- Notifikasi          : Menampilkan peringatan dan pembaruan status.
+- Transparansi Publik : Ringkasan keuangan yang telah dipublikasikan.
+- Manajemen Pengguna  : Mengelola akun dan hak akses (Khusus Admin/Keuangan).
+
+6.3 Prinsip Desain UI/UX
+- Konsisten (warna, ikon, tombol, format mata uang Rupiah seragam).
+- Mudah dipahami (badge status proposal & LPJ menggunakan warna/istilah jelas).
+- Responsif (nyaman diakses via laptop maupun smartphone).
+- Aman (menu dan endpoint dibatasi ketat sesuai role).
+- Meminimalkan kesalahan (validasi input nominal & modal konfirmasi sebelum 
+  eksekusi realokasi).
+
+================================================================================
+7. KEBUTUHAN NON-FUNGSIONAL (NFR)
+================================================================================
+
+1. Keamanan Data:
+   - Password wajib disimpan dalam bentuk hash (bcrypt/Argon2).
+   - Pemisahan direktori penyimpanan file: dokumen publik (ringkasan LPJ) vs 
+     dokumen privat (nota/kwitansi internal hanya dapat diakses role berwenang).
+2. Integritas Transaksi:
+   - Operasi pengurangan saldo saat pencairan dan pemindahan saldo saat 
+     realokasi wajib menggunakan Database Transaction (BEGIN/COMMIT/ROLLBACK) 
+     dan row-level locking untuk mencegah race condition atau double-execution.
+3. Akurasi Finansial:
+   - Seluruh tipe data nominal uang wajib menggunakan DECIMAL(15,2), dilarang 
+     menggunakan FLOAT/DOUBLE.
+4. Otomatisasi Server:
+   - Server wajib mendukung penjadwalan Cron Job harian untuk mengecek tenggat 
+     bulan ke-5 dan bulan ke-6 secara akurat.
+
+================================================================================
+8. RENCANA PENGUJIAN (QA & TESTING PLAN)
+================================================================================
+
+8.1 Black Box Testing (Pengujian Fungsional)
+- [BB01] Login akun valid -> Masuk ke dashboard sesuai role.
+- [BB02] Login password salah -> Sistem menolak akses.
+- [BB03] Ajukan proposal nominal <= saldo -> Proposal berhasil tersimpan.
+- [BB04] Ajukan proposal nominal > saldo -> Sistem menolak otomatis.
+- [BB05] Upload proposal tanpa dokumen wajib -> Muncul pesan validasi error.
+- [BB06] Kemahasiswaan ACC proposal -> Status berubah menjadi "disetujui".
+- [BB07] Upload LPJ dokumen lengkap -> Sistem menyimpan LPJ.
+- [BB08] LPJ dikembalikan (revisi) -> Status & catatan revisi tampil di Ormawa.
+- [BB09] Serapan < 50% pada bulan ke-5 -> Sistem mengirim notifikasi peringatan.
+- [BB10] Serapan < 50% pada bulan ke-6 -> Sistem membekukan sisa dana.
+- [BB11] DPM eksekusi realokasi yg sudah ACC -> Saldo sumber & tujuan terupdate.
+- [BB12] Publik akses fungsi pengelolaan dana -> Sistem menolak akses (403).
+
+8.2 Grey Box Testing (Integrasi & Integritas Database)
+- [GB01] Ajukan proposal dgn id_anggaran valid -> Relasi tersimpan benar.
+- [GB02] Ajukan proposal dgn id_anggaran invalid -> Sistem menolak data.
+- [GB03] Pencairan setelah proposal ACC -> Data pencairan & saldo konsisten.
+- [GB04] Upload LPJ utk proposal tak ditemukan -> Sistem menolak penyimpanan.
+- [GB05] Cek relasi realokasi sumber & tujuan -> Kedua anggaran terhubung benar 
+         (dan memblokir ID DPM/BEM Univ sebagai tujuan).
+- [GB06] Akses endpoint sensitif tanpa kewenangan -> Data tidak dapat diubah.
+- [GB07] Ulangi request eksekusi realokasi (double-submit) -> Saldo tidak boleh 
+         berpindah dua kali untuk transaksi yang sama.
+
+8.3 Kriteria Keberhasilan (Acceptance Criteria)
+Produk dinyatakan lulus uji dan siap rilis apabila:
+1. 100% skenario Black Box dan Grey Box berjalan sesuai ekspektasi.
+2. Validasi nominal dan kalkulasi saldo tidak memiliki selisih perhitungan.
+3. Perubahan status proposal, pencairan, dan LPJ berjalan konsisten.
+4. Peringatan bulan ke-5 dan pembekuan bulan ke-6 berjalan otomatis via Cron.
+5. Realokasi hanya bisa dieksekusi pasca-ACC Kemahasiswaan & mengecualikan 
+   DPM serta BEM Universitas.
+6. Hak akses (RBAC) terisolasi dengan aman tanpa kebocoran data sensitif.
+7. Tidak terdapat bug kritis (critical/blocker) yang belum terselesaikan.
+
+================================================================================
+                                AKHIR DOKUMEN
+================================================================================

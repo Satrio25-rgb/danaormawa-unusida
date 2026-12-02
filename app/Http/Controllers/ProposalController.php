@@ -1,0 +1,126 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Anggaran;
+use App\Models\Proposal;
+use App\Services\AnggaranService;
+use App\Services\ProposalService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
+
+class ProposalController extends Controller
+{
+    public function __construct(
+        private readonly ProposalService $proposalService,
+        private readonly AnggaranService $anggaranService
+    ) {}
+
+    public function index(Request $request): View
+    {
+        $user = $request->user();
+        $statusFilter = $request->string('status')->toString();
+
+        $proposals = Proposal::with(['ormawa', 'anggaran.kategori', 'pencairan', 'lpj'])
+            ->when($user->role === 'ormawa', fn ($q) => $q->where('id_ormawa', $user->id_ormawa))
+            ->when($statusFilter !== '', fn ($q) => $q->where('status_proposal', $statusFilter))
+            ->latest('created_at')
+            ->get();
+
+        return view('proposal.index', [
+            'proposals' => $proposals,
+            'statusFilter' => $statusFilter,
+        ]);
+    }
+
+    public function create(Request $request): View
+    {
+        Gate::authorize('create', Proposal::class);
+
+        $user = $request->user();
+        $anggaran = Anggaran::with(['ormawa', 'kategori'])
+            ->where('id_ormawa', $user->id_ormawa)
+            ->where('status_anggaran', '!=', 'selesai')
+            ->orderByDesc('periode')
+            ->first()
+            ?? Anggaran::with(['ormawa', 'kategori'])
+                ->where('id_ormawa', $user->id_ormawa)
+                ->orderByDesc('periode')
+                ->first();
+
+        $danaTerpakai = $anggaran ? $this->anggaranService->hitungDanaTerpakai($anggaran) : 0.0;
+        $persentaseSerapan = $anggaran ? $this->anggaranService->hitungPersentaseSerapan($anggaran) : 0.0;
+
+        return view('proposal.create', [
+            'anggaran' => $anggaran,
+            'danaTerpakai' => $danaTerpakai,
+            'persentaseSerapan' => $persentaseSerapan,
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        Gate::authorize('create', Proposal::class);
+
+        $validated = $request->validate([
+            'id_anggaran' => ['required', 'integer', 'exists:anggaran,id_anggaran'],
+            'judul_kegiatan' => ['required', 'string', 'max:200'],
+            'tanggal_kegiatan' => ['required', 'date'],
+            'nominal_pengajuan' => ['required', 'numeric', 'min:1'],
+            'deskripsi' => ['nullable', 'string', 'max:2000'],
+            'file_proposal' => ['required', 'file', 'mimes:pdf', 'max:5120'],
+        ], [
+            'file_proposal.required' => 'Dokumen proposal (PDF) wajib diunggah.',
+            'file_proposal.mimes' => 'File proposal harus berformat PDF.',
+            'file_proposal.max' => 'Ukuran file proposal maksimal 5 MB.',
+        ]);
+
+        $this->proposalService->ajukanProposal(
+            $request->user(),
+            $validated,
+            $request->file('file_proposal')
+        );
+
+        return redirect()->route('proposal.index')
+            ->with('success', 'Proposal kegiatan berhasil diajukan dan diteruskan ke Biro Kemahasiswaan.');
+    }
+
+    public function edit(Proposal $proposal): View
+    {
+        Gate::authorize('update', $proposal);
+
+        $anggaran = $proposal->anggaran()->with(['ormawa', 'kategori'])->firstOrFail();
+
+        return view('proposal.edit', [
+            'proposal' => $proposal,
+            'anggaran' => $anggaran,
+            'danaTerpakai' => $this->anggaranService->hitungDanaTerpakai($anggaran),
+            'persentaseSerapan' => $this->anggaranService->hitungPersentaseSerapan($anggaran),
+        ]);
+    }
+
+    public function update(Request $request, Proposal $proposal): RedirectResponse
+    {
+        Gate::authorize('update', $proposal);
+
+        $validated = $request->validate([
+            'judul_kegiatan' => ['required', 'string', 'max:200'],
+            'tanggal_kegiatan' => ['required', 'date'],
+            'nominal_pengajuan' => ['required', 'numeric', 'min:1'],
+            'deskripsi' => ['nullable', 'string', 'max:2000'],
+            'file_proposal' => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
+        ]);
+
+        $this->proposalService->perbaikiProposal(
+            $proposal,
+            $request->user(),
+            $validated,
+            $request->file('file_proposal')
+        );
+
+        return redirect()->route('proposal.index')
+            ->with('success', 'Revisi proposal berhasil dikirim ulang untuk diverifikasi Biro Kemahasiswaan.');
+    }
+}

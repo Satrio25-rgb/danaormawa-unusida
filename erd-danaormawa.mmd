@@ -1,0 +1,196 @@
+erDiagram
+    ORMAWA {
+        bigint id_ormawa PK
+        varchar nama_ormawa
+        varchar jenis_ormawa
+        boolean status_aktif
+        timestamp created_at
+        timestamp updated_at
+    }
+    USERS {
+        bigint id_user PK
+        varchar nama
+        varchar username UK
+        varchar email UK
+        varchar password
+        enum role
+        bigint id_ormawa FK
+        varchar remember_token
+        timestamp created_at
+        timestamp updated_at
+    }
+    KATEGORI_ANGGARAN {
+        bigint id_kategori PK
+        varchar nama_kategori UK
+        decimal default_pagu
+        text deskripsi
+        timestamp created_at
+        timestamp updated_at
+    }
+    ANGGARAN {
+        bigint id_anggaran PK
+        bigint id_ormawa FK
+        bigint id_kategori FK
+        varchar periode
+        decimal pagu_anggaran
+        decimal saldo_tersedia
+        date tanggal_mulai
+        date tanggal_akhir
+        enum status_anggaran
+        timestamp created_at
+        timestamp updated_at
+    }
+    PROPOSAL {
+        bigint id_proposal PK
+        bigint id_ormawa FK
+        bigint id_anggaran FK
+        varchar judul_kegiatan
+        date tanggal_kegiatan
+        decimal nominal_pengajuan
+        text deskripsi
+        varchar file_proposal
+        text catatan_revisi
+        enum status_proposal
+        bigint id_pengaju FK
+        timestamp created_at
+        timestamp updated_at
+    }
+    PENCAIRAN {
+        bigint id_pencairan PK
+        bigint id_proposal FK
+        decimal nominal_cair
+        date tanggal_cair
+        varchar metode_pencairan
+        enum status_pencairan
+        bigint id_verifikator FK
+        timestamp created_at
+        timestamp updated_at
+    }
+    LPJ {
+        bigint id_lpj PK
+        bigint id_proposal FK_UK
+        decimal total_realisasi
+        varchar file_lpj
+        varchar file_lpj_publik
+        varchar file_nota
+        text catatan_verifikasi
+        enum status_lpj
+        bigint id_pengunggah FK
+        timestamp tanggal_upload
+        timestamp created_at
+        timestamp updated_at
+    }
+    BUKTI_NOTA {
+        bigint id_bukti_nota PK
+        bigint id_lpj FK
+        varchar nama_file
+        varchar file_path
+        varchar keterangan
+        decimal nominal_nota
+        timestamp created_at
+        timestamp updated_at
+    }
+    REALOKASI {
+        bigint id_realokasi PK
+        bigint id_anggaran_asal FK
+        bigint id_anggaran_tujuan FK
+        decimal nominal_realokasi
+        text alasan
+        text catatan_validator
+        enum status_realokasi
+        bigint id_pembuat FK
+        bigint id_validator FK
+        timestamp tanggal_eksekusi
+        timestamp created_at
+        timestamp updated_at
+    }
+    NOTIFIKASI {
+        bigint id_notifikasi PK
+        bigint id_user FK
+        varchar judul
+        text pesan
+        varchar jenis
+        boolean status_baca
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    CACHE {
+        varchar key PK
+        mediumtext value
+        bigint expiration
+    }
+    CACHE_LOCKS {
+        varchar key PK
+        varchar owner
+        bigint expiration
+    }
+    JOBS {
+        bigint id PK
+        varchar queue
+        longtext payload
+        smallint attempts
+        int reserved_at
+        int available_at
+        int created_at
+    }
+    JOB_BATCHES {
+        varchar id PK
+        varchar name
+        int total_jobs
+        int pending_jobs
+        int failed_jobs
+        longtext failed_job_ids
+        mediumtext options
+        int cancelled_at
+        int created_at
+        int finished_at
+    }
+    FAILED_JOBS {
+        bigint id PK
+        varchar uuid UK
+        varchar connection
+        varchar queue
+        longtext payload
+        longtext exception
+        timestamp failed_at
+    }
+    MIGRATIONS {
+        bigint id PK
+        varchar migration
+        int batch
+    }
+    PASSWORD_RESET_TOKENS {
+        varchar email PK
+        varchar token
+        timestamp created_at
+    }
+    SESSIONS {
+        varchar id PK
+        bigint user_id
+        varchar ip_address
+        text user_agent
+        longtext payload
+        int last_activity
+    }
+
+    ORMAWA ||--o{ USERS : "id_ormawa"
+    ORMAWA ||--o{ ANGGARAN : "id_ormawa"
+    KATEGORI_ANGGARAN ||--o{ ANGGARAN : "id_kategori"
+    ORMAWA ||--o{ PROPOSAL : "id_ormawa"
+    ANGGARAN ||--o{ PROPOSAL : "id_anggaran"
+    USERS ||--o{ PROPOSAL : "id_pengaju"
+    PROPOSAL ||--o{ PENCAIRAN : "id_proposal"
+    USERS ||--o{ PENCAIRAN : "id_verifikator"
+    PROPOSAL ||--o| LPJ : "id_proposal unik"
+    USERS ||--o{ LPJ : "id_pengunggah"
+    LPJ ||--o{ BUKTI_NOTA : "id_lpj"
+    ANGGARAN ||--o{ REALOKASI : "id_anggaran_asal"
+    ANGGARAN ||--o{ REALOKASI : "id_anggaran_tujuan"
+    USERS ||--o{ REALOKASI : "id_pembuat"
+    USERS o|--o{ REALOKASI : "id_validator nullable"
+    USERS ||--o{ NOTIFIKASI : "id_user"
+
+    %% CACHE, CACHE_LOCKS, JOBS, JOB_BATCHES, FAILED_JOBS, MIGRATIONS,
+    %% PASSWORD_RESET_TOKENS, and SESSIONS are Laravel infrastructure tables.
+    %% SESSIONS.user_id is indexed but has no declared foreign-key constraint.

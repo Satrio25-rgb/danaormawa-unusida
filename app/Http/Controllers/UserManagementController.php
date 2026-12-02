@@ -1,0 +1,124 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Ormawa;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class UserManagementController extends Controller
+{
+    public function index(): View
+    {
+        $users = User::with('ormawa')->orderBy('role')->orderBy('nama')->get();
+        $ormawas = Ormawa::orderBy('nama_ormawa')->get();
+
+        return view('users.index', [
+            'users' => $users,
+            'ormawas' => $ormawas,
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $request->merge([
+            'email' => strtolower(trim($request->string('email')->toString())),
+        ]);
+
+        $validated = $request->validate([
+            'nama' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:150', 'regex:/^[^@]+@([a-zA-Z0-9-]+\.)?unusida\.ac\.id$/i', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:6'],
+            'role' => ['required', 'in:ormawa,dpm,kemahasiswaan,keuangan'],
+            'id_ormawa' => ['nullable', 'integer', 'exists:ormawa,id_ormawa'],
+        ], [
+            'email.required' => 'Email kampus wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.regex' => 'Gunakan email resmi kampus berdomain unusida.ac.id',
+            'email.unique' => 'Email kampus tersebut sudah terdaftar.',
+        ]);
+
+        $usernameBase = Str::slug(Str::before($validated['email'], '@'), '_');
+        $username = $usernameBase;
+        $counter = 1;
+        while (User::where('username', $username)->exists()) {
+            $username = $usernameBase.'_'.$counter++;
+        }
+
+        User::create([
+            'nama' => $validated['nama'],
+            'username' => $username,
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+            'role' => $validated['role'],
+            'id_ormawa' => in_array($validated['role'], ['ormawa', 'dpm'], true) ? ($validated['id_ormawa'] ?? null) : null,
+        ]);
+
+        return back()->with('success', 'Akun pengguna baru berhasil dibuat.');
+    }
+
+    public function update(Request $request, User $user): RedirectResponse
+    {
+        $request->merge([
+            'email' => strtolower(trim($request->string('email')->toString())),
+        ]);
+
+        $validated = $request->validate([
+            'nama' => ['required', 'string', 'max:100'],
+            'email' => [
+                'required',
+                'email',
+                'max:150',
+                'regex:/^[^@]+@([a-zA-Z0-9-]+\.)?unusida\.ac\.id$/i',
+                Rule::unique('users', 'email')->ignore($user->id_user, 'id_user'),
+            ],
+            'password' => ['nullable', 'string', 'min:6'],
+            'role' => ['required', 'in:ormawa,dpm,kemahasiswaan,keuangan'],
+            'id_ormawa' => ['nullable', 'integer', 'exists:ormawa,id_ormawa'],
+        ], [
+            'email.required' => 'Email kampus wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.regex' => 'Gunakan email resmi kampus berdomain unusida.ac.id',
+            'email.unique' => 'Email kampus tersebut sudah digunakan akun lain.',
+        ]);
+
+        $payload = [
+            'nama' => $validated['nama'],
+            'email' => $validated['email'],
+            'role' => $validated['role'],
+            'id_ormawa' => in_array($validated['role'], ['ormawa', 'dpm'], true) ? ($validated['id_ormawa'] ?? null) : null,
+        ];
+
+        if (! empty($validated['password'])) {
+            $payload['password'] = Hash::make($validated['password']);
+        }
+
+        $user->update($payload);
+
+        return back()->with('success', 'Data pengguna berhasil diperbarui.');
+    }
+
+    public function resetPassword(User $user): RedirectResponse
+    {
+        $tempPassword = 'Unusida-'.Str::upper(Str::random(6));
+
+        $user->update([
+            'password' => Hash::make($tempPassword),
+        ]);
+
+        return back()->with(
+            'success',
+            sprintf(
+                'Password akun %s (%s) berhasil direset. Password sementara: %s — segera salin dan serahkan ke pengurus baru.',
+                $user->nama,
+                $user->email,
+                $tempPassword
+            )
+        );
+    }
+}

@@ -1,0 +1,143 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Anggaran;
+use App\Models\KategoriAnggaran;
+use App\Models\Ormawa;
+use Carbon\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+
+class AnggaranService
+{
+    public function __construct(
+        private readonly NotifikasiService $notifikasiService
+    ) {}
+
+    /**
+     * Generate pagu awal otomatis untuk seluruh Ormawa aktif sesuai aturan kategori baku.
+     *
+     * @return Collection<int, Anggaran>
+     */
+    public function generatePaguAwal(string $periode, Carbon $tanggalMulai, Carbon $tanggalAkhir): Collection
+    {
+        $kategoris = KategoriAnggaran::all()->keyBy('nama_kategori');
+        $ormawas = Ormawa::where('status_aktif', true)->get();
+
+        return DB::transaction(function () use ($ormawas, $kategoris, $periode, $tanggalMulai, $tanggalAkhir): Collection {
+            $created = collect();
+
+            foreach ($ormawas as $ormawa) {
+                $kategori = $this->resolveKategoriForOrmawa($ormawa, $kategoris);
+
+                if (! $kategori) {
+                    continue;
+                }
+
+                $anggaran = Anggaran::firstOrCreate(
+                    [
+                        'id_ormawa' => $ormawa->id_ormawa,
+                        'periode' => $periode,
+                    ],
+                    [
+                        'id_kategori' => $kategori->id_kategori,
+                        'pagu_anggaran' => $kategori->default_pagu,
+                        'saldo_tersedia' => $kategori->default_pagu,
+                        'tanggal_mulai' => $tanggalMulai->toDateString(),
+                        'tanggal_akhir' => $tanggalAkhir->toDateString(),
+                        'status_anggaran' => 'aktif',
+                    ]
+                );
+
+                if ($anggaran->wasRecentlyCreated) {
+                    $created->push($anggaran);
+
+                    $this->notifikasiService->kirimKeOrmawa(
+                        $ormawa->id_ormawa,
+                        'Pagu Anggaran Periode '.$periode.' Disahkan',
+                        sprintf(
+                            'Pagu anggaran awal sebesar Rp %s untuk periode %s telah aktif. Timer evaluasi 6 bulan dimulai per %s.',
+                            number_format((float) $anggaran->pagu_anggaran, 0, ',', '.'),
+                            $periode,
+                            $tanggalMulai->format('d M Y')
+                        ),
+                        'persetujuan'
+                    );
+                }
+            }
+
+            return $created;
+        });
+    }
+
+    /**
+     * Tutup periode anggaran: mengunci seluruh baris anggaran pada periode terpilih menjadi status 'selesai' (Mode Arsip).
+     */
+    public function tutupPeriode(string $periode): int
+    {
+        return DB::transaction(function () use ($periode): int {
+            return Anggaran::where('periode', $periode)
+                ->where('status_anggaran', '!=', 'selesai')
+                ->update([
+                    'status_anggaran' => 'selesai',
+                ]);
+        });
+    }
+
+    public function hitungRealokasiNeto(Anggaran $anggaran): float
+    {
+        return $anggaran->realokasi_neto;
+    }
+
+    public function hitungPaguEfektif(Anggaran $anggaran): float
+    {
+        return $anggaran->pagu_efektif;
+    }
+
+    public function hitungDanaTerpakai(Anggaran $anggaran): float
+    {
+        return $anggaran->dana_terpakai;
+    }
+
+    public function hitungPersentaseSerapan(Anggaran $anggaran): float
+    {
+        $pagu = (float) $anggaran->pagu_anggaran;
+
+        if ($pagu <= 0) {
+            return 0.0;
+        }
+
+        $terpakai = $this->hitungDanaTerpakai($anggaran);
+
+        return round(($terpakai / $pagu) * 100, 2);
+    }
+
+    public function getBatasEvaluasi(Anggaran $anggaran): Carbon
+    {
+        return Carbon::parse($anggaran->tanggal_mulai)->addMonths(6);
+    }
+
+    public function hitungSisaHariEvaluasi(Anggaran $anggaran, ?Carbon $referenceDate = null): int
+    {
+        $now = ($referenceDate ?? now())->copy()->startOfDay();
+        $batas = $this->getBatasEvaluasi($anggaran)->startOfDay();
+
+        return (int) $now->diffInDays($batas, false);
+    }
+
+    /**
+     * @param  Collection<string, KategoriAnggaran>  $kategoris
+     */
+    private function resolveKategoriForOrmawa(Ormawa $ormawa, Collection $kategoris): ?KategoriAnggaran
+    {
+        $jenis = strtolower(trim($ormawa->jenis_ormawa));
+
+        return match (true) {
+            in_array($jenis, ['bem univ', 'bem universitas'], true) => $kategoris->get('BEM Universitas'),
+            $jenis === 'dpm' => $kategoris->get('DPM'),
+            $jenis === 'bem fakultas' => $kategoris->get('BEM Fakultas'),
+            default => $kategoris->get('HIMA & UKM'),
+        };
+    }
+}
