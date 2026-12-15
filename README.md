@@ -7,6 +7,8 @@
 
 Sistem Informasi Pengelolaan dan Transparansi Keuangan Organisasi Mahasiswa (**DanaOrmawa UNUSIDA**) adalah aplikasi web berbasis Laravel (pola **MVC + Service Layer**) yang dirancang untuk mengelola, memverifikasi, mengevaluasi, dan mempublikasikan realisasi subsidi dana bagi **32 Organisasi Mahasiswa** di Universitas Nahdlatul Ulama Sidoarjo dengan total pagu tahunan sebesar **Rp 155.500.000**.
 
+Proyek ini dikembangkan sebagai luaran mata kuliah **Manajemen Proyek Teknologi Informasi (MPTI)**, Program Studi Teknik Informatika, Fakultas Ilmu Komputer — Universitas Nahdlatul Ulama Sidoarjo.
+
 ---
 
 ## Fitur Utama
@@ -58,7 +60,14 @@ Sistem Informasi Pengelolaan dan Transparansi Keuangan Organisasi Mahasiswa (**D
 
 ---
 
-## Panduan Instalasi Lokal (Laragon)
+## Panduan Instalasi Lokal
+
+### Prasyarat
+- PHP 8.2 atau lebih baru
+- Composer
+- MySQL 8.0+ / MariaDB (dapat menggunakan Laragon atau XAMPP)
+
+### Langkah Instalasi
 
 1. **Clone repositori**
    ```bash
@@ -113,7 +122,9 @@ Sistem Informasi Pengelolaan dan Transparansi Keuangan Organisasi Mahasiswa (**D
 
 ## Tim Pengembang
 
-Program Studi Teknik Informatika, Fakultas Ilmu Komputer — Universitas Nahdlatul Ulama Sidoarjo:
+**Mata Kuliah:** Manajemen Proyek Teknologi Informasi (MPTI)  
+**Institusi:** Program Studi Teknik Informatika, Fakultas Ilmu Komputer — Universitas Nahdlatul Ulama Sidoarjo
+
 - M. Satrio Rohmatullah
 - M. Ganis Saputra
 - Ahmad Sabiq Maftukhillah
