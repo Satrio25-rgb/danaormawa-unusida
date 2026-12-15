@@ -25,3 +25,13 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+/.agents
+/.claude
+/AGENTS.md
+/CLAUDE.md
+/boost.json
+/.mcp.json
+/diagram-arsitektur-danaormawa.svg
+/erd-danaormawa.*
+/prd_sistem_informasi_keuangan_ormawa.txt
+/opencode.jso

@@ -1,58 +1,121 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# DanaOrmawa UNUSIDA
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+![Laravel](https://img.shields.io/badge/Laravel-FF2D20?style=flat&logo=laravel&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=flat&logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat&logo=mysql&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat&logo=tailwindcss&logoColor=white)
 
-## About Laravel
+Sistem Informasi Pengelolaan dan Transparansi Keuangan Organisasi Mahasiswa (**DanaOrmawa UNUSIDA**) adalah aplikasi web berbasis Laravel (pola **MVC + Service Layer**) yang dirancang untuk mengelola, memverifikasi, mengevaluasi, dan mempublikasikan realisasi subsidi dana bagi **32 Organisasi Mahasiswa** di Universitas Nahdlatul Ulama Sidoarjo dengan total pagu tahunan sebesar **Rp 155.500.000**.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Fitur Utama
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Autentikasi Domain Kampus & RBAC:** Login khusus menggunakan email resmi institusi (`@unusida.ac.id`) tanpa registrasi mandiri, dengan isolasi hak akses untuk 4 peran internal (**Ormawa**, **Biro Kemahasiswaan**, **Biro Keuangan**, **DPM**) serta 1 **Laman Transparansi Publik** tanpa login.
+- **Alur Proposal, Pencairan Atomik & Multi-Nota LPJ:** Validasi saldo otomatis saat pengajuan proposal, verifikasi berjenjang (ACC/Revisi/Tolak), pencairan dana atomik menggunakan `DB::transaction()` dan `lockForUpdate()`, serta unggah LPJ beserta banyak bukti nota (`bukti_nota`).
+- **Evaluasi Serapan Otomatis (`Task Scheduler`):** Perintah terjadwal `php artisan anggaran:evaluasi` mengirim notifikasi peringatan dini pada **bulan ke-5** dan membekukan anggaran secara otomatis pada **bulan ke-6** jika serapan di bawah **50%**.
+- **Realokasi Dana Beku Anti-Konflik Kepentingan:** DPM dapat menyusun draf realokasi dana beku ke Ormawa lain dengan penguncian sistem yang menolak **DPM** dan **BEM Universitas** sebagai penerima.
+- **Isolasi Berkas & Arsip Lintas Periode:** Pemisahan *Private Disk* (proposal, LPJ lengkap, bukti nota) dan *Public Disk* (ringkasan LPJ tervalidasi) berdasarkan *slug* periode, lengkap dengan mode arsip *read-only* untuk periode yang telah ditutup.
+- **Antarmuka Ramah Pengguna Non-IT:** Tata letak *Bento Grid* minimalis dengan grafik donat serapan anggaran (*Chart.js*).
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Struktur Alokasi Pagu Anggaran (Periode 2026/2027)
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| Kategori Organisasi | Jumlah Unit | Pagu per Unit | Total Pagu Kategori |
+| :--- | :---: | :---: | :---: |
+| BEM Universitas (BEM U) | 1 | Rp 13.749.310 | Rp 13.749.310 |
+| DPM Universitas | 1 | Rp 9.614.565 | Rp 9.614.565 |
+| BEM Fakultas (FT, FIK, FE, FKIP, FAI) | 5 | Rp 5.971.200 | Rp 29.856.000 |
+| Himpunan Mahasiswa Program Studi (HIMA) | 12 | Rp 4.091.205 | Rp 49.094.460 |
+| Unit Kegiatan Mahasiswa (UKM) | 13 | Rp 4.091.205 | Rp 53.185.665 |
+| **Total** | **32** | **-** | **Rp 155.500.000** |
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+---
 
-## Agentic Development
+## Diagram & Arsitektur Sistem
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### Arsitektur Sistem (MVC + Service Layer)
+![Arsitektur Sistem DanaOrmawa UNUSIDA](docs/images/diagram-arsitektur-danaormawa.png)
 
-```bash
-composer require laravel/boost --dev
+### System Flowchart (Alur Keseluruhan Sistem)
+![System Flowchart DanaOrmawa UNUSIDA](docs/images/System%20Flowchart.png)
 
-php artisan boost:install
-```
+### Process Flowchart (Evaluasi Otomatis & Realokasi Dana Beku)
+![Process Flowchart DanaOrmawa UNUSIDA](docs/images/Process%20Flowchart.png)
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### Entity Relationship Diagram (ERD)
+![ERD DanaOrmawa UNUSIDA](docs/images/erd-danaormawa.png)
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Teknologi yang Digunakan
 
-## Code of Conduct
+- **Backend:** PHP 8.2+, Laravel (MVC + Service Layer)
+- **Frontend:** Blade Template, Tailwind CSS, Chart.js
+- **Database:** MySQL (10 tabel relasional: `users`, `ormawa`, `kategori_anggaran`, `anggaran`, `proposal`, `pencairan`, `lpj`, `bukti_nota`, `realokasi`, `notifikasi`)
+- **Testing:** PHPUnit Feature Test (Black Box Testing BB01–BB12)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## Panduan Instalasi Lokal (Laragon)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+1. **Clone repositori**
+   ```bash
+   git clone [https://github.com/Satrio25-rgb/danaormawa-unusida.git](https://github.com/Satrio25-rgb/danaormawa-unusida.git)
+   cd danaormawa-unusida
+   ```
 
-## License
+2. **Instal dependensi PHP & salin konfigurasi lingkungan**
+   ```bash
+   composer install
+   cp .env.example .env
+   php artisan key:generate
+   ```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+3. **Konfigurasi database di `.env`**
+   Buat database MySQL bernama `keuangan_ormawa`, lalu sesuaikan file `.env`:
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=keuangan_ormawa
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+
+4. **Jalankan migrasi, seeder, dan tautan penyimpanan**
+   ```bash
+   php artisan migrate --seed
+   php artisan storage:link
+   ```
+
+5. **Jalankan aplikasi**
+   ```bash
+   php artisan serve
+   ```
+   Akses melalui `http://127.0.0.1:8000`.
+
+---
+
+## Pengujian & Penjadwalan Otomatis
+
+- **Menjalankan pengujian otomatis (Black Box BB01–BB12):**
+  ```bash
+  php artisan test
+  ```
+- **Menjalankan evaluasi serapan anggaran secara manual:**
+  ```bash
+  php artisan anggaran:evaluasi
+  ```
+
+---
+
+## Tim Pengembang
+
+Program Studi Teknik Informatika, Fakultas Ilmu Komputer — Universitas Nahdlatul Ulama Sidoarjo:
+- M. Satrio Rohmatullah
+- M. Ganis Saputra
+- Ahmad Sabiq Maftukhillah
+- Dhini Rizqa Hafizhah
+- Habib Ali D.
