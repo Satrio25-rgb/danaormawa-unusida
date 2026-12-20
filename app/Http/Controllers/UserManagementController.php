@@ -96,9 +96,11 @@ class UserManagementController extends Controller
 
         if (! empty($validated['password'])) {
             $payload['password'] = Hash::make($validated['password']);
+            // Putar token "ingat saya" agar cookie lama di semua perangkat tidak berlaku lagi.
+            $payload['remember_token'] = Str::random(60);
         }
 
-        $user->update($payload);
+        $user->forceFill($payload)->save();
 
         return back()->with('success', 'Data pengguna berhasil diperbarui.');
     }
@@ -107,9 +109,10 @@ class UserManagementController extends Controller
     {
         $tempPassword = 'Unusida-'.Str::upper(Str::random(6));
 
-        $user->update([
+        $user->forceFill([
             'password' => Hash::make($tempPassword),
-        ]);
+            'remember_token' => Str::random(60),
+        ])->save();
 
         return back()->with(
             'success',

@@ -74,6 +74,9 @@ class AuthController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
+        // Cabut sesi & token "ingat saya" di perangkat lain; sesi yang sedang dipakai tetap valid.
+        Auth::logoutOtherDevices($validated['password']);
+
         return back()->with('success', 'Password akun berhasil diperbarui.');
     }
 
