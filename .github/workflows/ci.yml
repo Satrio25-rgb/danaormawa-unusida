@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tes otomatis & format kode (PHP 8.3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Siapkan PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, dom, fileinfo, intl, bcmath, gd, pdo_sqlite, sqlite3, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Siapkan Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Instal dependensi PHP
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Instal dependensi dan build aset frontend
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+
+      - name: Siapkan environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Cek format kode (Laravel Pint)
+        run: ./vendor/bin/pint --test
+
+      - name: Jalankan tes (PHPUnit)
+        run: php artisan test
+
+  audit:
+    # Mode laporan: tidak menggagalkan PR, tetapi hasilnya terlihat di tab Actions.
+    # Hapus `continue-on-error` bila tim sudah ingin menjadikannya syarat merge.
+    name: Audit dependensi (laporan)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Siapkan PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer:v2
+
+      - name: Audit paket Composer
+        run: composer audit --locked
+
+      - name: Siapkan Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Audit paket npm
+        run: npm audit --audit-level=high
