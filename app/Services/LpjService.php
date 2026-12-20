@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class LpjService
 {
@@ -74,71 +75,86 @@ class LpjService
         $ormawaSlug = Str::slug($proposal->ormawa->nama_ormawa);
         $privateLpjNotaFolder = "{$periodeSlug}/{$ormawaSlug}/lpj-nota";
 
-        // LPJ lengkap disimpan terlebih dahulu pada private disk per periode & slug Ormawa
-        $privateLpjPath = $fileLpj->store($privateLpjNotaFolder, 'local');
-
-        // Multiple bukti nota disimpan pada private disk di folder lpj-nota yang sama
-        $storedNotas = [];
-        foreach ($buktiNotaFiles as $index => $notaFile) {
-            if (! $notaFile instanceof UploadedFile) {
-                continue;
-            }
-
-            $storedNotas[] = [
-                'nama_file' => $notaFile->getClientOriginalName(),
-                'file_path' => $notaFile->store($privateLpjNotaFolder, 'local'),
-                'keterangan' => $keteranganNotas[$index] ?? null,
-                'nominal_nota' => isset($nominalNotas[$index]) && $nominalNotas[$index] !== ''
-                    ? round((float) $nominalNotas[$index], 2)
-                    : null,
-            ];
-        }
-
-        if ($existingLpj === null && count($storedNotas) === 0) {
+        // Validasi bukti nota SEBELUM menyimpan berkas apa pun, agar penolakan tidak meninggalkan file yatim.
+        $adaNotaBaru = collect($buktiNotaFiles)->contains(fn ($notaFile) => $notaFile instanceof UploadedFile);
+        if ($existingLpj === null && ! $adaNotaBaru) {
             throw ValidationException::withMessages([
                 'bukti_nota' => 'Minimal 1 file bukti nota/kwitansi wajib dilampirkan.',
             ]);
         }
 
-        $lpj = DB::transaction(function () use ($proposal, $user, $existingLpj, $totalRealisasi, $privateLpjPath, $storedNotas): Lpj {
-            $firstNotaPath = $storedNotas[0]['file_path'] ?? $existingLpj?->file_nota;
+        // Berkas yang dibuat pada permintaan ini; dihapus kembali bila penyimpanan data gagal.
+        $berkasBaru = [];
 
-            if ($existingLpj) {
-                $existingLpj->update([
-                    'total_realisasi' => $totalRealisasi,
-                    'file_lpj' => $privateLpjPath,
-                    'file_lpj_publik' => null,
-                    'file_nota' => $firstNotaPath,
-                    'status_lpj' => 'diajukan',
-                    'id_pengunggah' => $user->id_user,
-                    'tanggal_upload' => now(),
-                ]);
-                $lpj = $existingLpj;
-            } else {
-                $lpj = Lpj::create([
-                    'id_proposal' => $proposal->id_proposal,
-                    'total_realisasi' => $totalRealisasi,
-                    'file_lpj' => $privateLpjPath,
-                    'file_lpj_publik' => null,
-                    'file_nota' => $firstNotaPath,
-                    'status_lpj' => 'diajukan',
-                    'id_pengunggah' => $user->id_user,
-                    'tanggal_upload' => now(),
-                ]);
+        try {
+            // LPJ lengkap disimpan terlebih dahulu pada private disk per periode & slug Ormawa
+            $privateLpjPath = $fileLpj->store($privateLpjNotaFolder, 'local');
+            $berkasBaru[] = $privateLpjPath;
+
+            // Multiple bukti nota disimpan pada private disk di folder lpj-nota yang sama
+            $storedNotas = [];
+            foreach ($buktiNotaFiles as $index => $notaFile) {
+                if (! $notaFile instanceof UploadedFile) {
+                    continue;
+                }
+
+                $notaPath = $notaFile->store($privateLpjNotaFolder, 'local');
+                $berkasBaru[] = $notaPath;
+
+                $storedNotas[] = [
+                    'nama_file' => $notaFile->getClientOriginalName(),
+                    'file_path' => $notaPath,
+                    'keterangan' => $keteranganNotas[$index] ?? null,
+                    'nominal_nota' => isset($nominalNotas[$index]) && $nominalNotas[$index] !== ''
+                        ? round((float) $nominalNotas[$index], 2)
+                        : null,
+                ];
             }
 
-            foreach ($storedNotas as $nota) {
-                BuktiNota::create([
-                    'id_lpj' => $lpj->id_lpj,
-                    'nama_file' => $nota['nama_file'],
-                    'file_path' => $nota['file_path'],
-                    'keterangan' => $nota['keterangan'],
-                    'nominal_nota' => $nota['nominal_nota'],
-                ]);
-            }
+            $lpj = DB::transaction(function () use ($proposal, $user, $existingLpj, $totalRealisasi, $privateLpjPath, $storedNotas): Lpj {
+                $firstNotaPath = $storedNotas[0]['file_path'] ?? $existingLpj?->file_nota;
 
-            return $lpj->fresh(['buktiNotas', 'proposal']);
-        });
+                if ($existingLpj) {
+                    $existingLpj->update([
+                        'total_realisasi' => $totalRealisasi,
+                        'file_lpj' => $privateLpjPath,
+                        'file_lpj_publik' => null,
+                        'file_nota' => $firstNotaPath,
+                        'status_lpj' => 'diajukan',
+                        'id_pengunggah' => $user->id_user,
+                        'tanggal_upload' => now(),
+                    ]);
+                    $lpj = $existingLpj;
+                } else {
+                    $lpj = Lpj::create([
+                        'id_proposal' => $proposal->id_proposal,
+                        'total_realisasi' => $totalRealisasi,
+                        'file_lpj' => $privateLpjPath,
+                        'file_lpj_publik' => null,
+                        'file_nota' => $firstNotaPath,
+                        'status_lpj' => 'diajukan',
+                        'id_pengunggah' => $user->id_user,
+                        'tanggal_upload' => now(),
+                    ]);
+                }
+
+                foreach ($storedNotas as $nota) {
+                    BuktiNota::create([
+                        'id_lpj' => $lpj->id_lpj,
+                        'nama_file' => $nota['nama_file'],
+                        'file_path' => $nota['file_path'],
+                        'keterangan' => $nota['keterangan'],
+                        'nominal_nota' => $nota['nominal_nota'],
+                    ]);
+                }
+
+                return $lpj->fresh(['buktiNotas', 'proposal']);
+            });
+        } catch (Throwable $e) {
+            Storage::disk('local')->delete(array_values(array_filter($berkasBaru)));
+
+            throw $e;
+        }
 
         $pesan = sprintf(
             '%s mengunggah LPJ untuk "%s" dengan realisasi Rp %s.',

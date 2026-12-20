@@ -7,8 +7,10 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class UserManagementController extends Controller
@@ -50,13 +52,21 @@ class UserManagementController extends Controller
             $username = $usernameBase.'_'.$counter++;
         }
 
-        User::create([
+        $created = User::create([
             'nama' => $validated['nama'],
             'username' => $username,
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
             'role' => $validated['role'],
             'id_ormawa' => in_array($validated['role'], ['ormawa', 'dpm'], true) ? ($validated['id_ormawa'] ?? null) : null,
+        ]);
+
+        Log::info('admin.user.created', [
+            'actor_id' => $request->user()->id_user,
+            'target_id' => $created->id_user,
+            'target_email' => $created->email,
+            'role' => $created->role,
+            'id_ormawa' => $created->id_ormawa,
         ]);
 
         return back()->with('success', 'Akun pengguna baru berhasil dibuat.');
@@ -87,6 +97,21 @@ class UserManagementController extends Controller
             'email.unique' => 'Email kampus tersebut sudah digunakan akun lain.',
         ]);
 
+        // Cegah kehilangan akses admin: akun Biro Keuangan terakhir tidak boleh diubah ke peran lain.
+        if ($user->role === 'keuangan' && $validated['role'] !== 'keuangan') {
+            $adaKeuanganLain = User::where('role', 'keuangan')
+                ->where('id_user', '!=', $user->id_user)
+                ->exists();
+
+            if (! $adaKeuanganLain) {
+                throw ValidationException::withMessages([
+                    'role' => 'Peran akun Biro Keuangan terakhir tidak dapat diubah. Buat atau tetapkan akun Biro Keuangan lain terlebih dahulu.',
+                ]);
+            }
+        }
+
+        $roleSebelumnya = $user->role;
+
         $payload = [
             'nama' => $validated['nama'],
             'email' => $validated['email'],
@@ -102,10 +127,25 @@ class UserManagementController extends Controller
 
         $user->forceFill($payload)->save();
 
+        $diubah = array_values(array_diff(
+            array_keys($user->getChanges()),
+            ['password', 'remember_token', 'updated_at']
+        ));
+
+        Log::info('admin.user.updated', [
+            'actor_id' => $request->user()->id_user,
+            'target_id' => $user->id_user,
+            'target_email' => $user->email,
+            'changed_fields' => $diubah,
+            'role_from' => $roleSebelumnya,
+            'role_to' => $user->role,
+            'password_changed' => array_key_exists('password', $payload),
+        ]);
+
         return back()->with('success', 'Data pengguna berhasil diperbarui.');
     }
 
-    public function resetPassword(User $user): RedirectResponse
+    public function resetPassword(Request $request, User $user): RedirectResponse
     {
         $tempPassword = 'Unusida-'.Str::upper(Str::random(6));
 
@@ -113,6 +153,13 @@ class UserManagementController extends Controller
             'password' => Hash::make($tempPassword),
             'remember_token' => Str::random(60),
         ])->save();
+
+        // Password sementara sengaja TIDAK ikut dicatat di log.
+        Log::info('admin.user.password_reset', [
+            'actor_id' => $request->user()->id_user,
+            'target_id' => $user->id_user,
+            'target_email' => $user->email,
+        ]);
 
         return back()->with(
             'success',
