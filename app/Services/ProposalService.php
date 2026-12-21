@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class ProposalService
 {
@@ -75,19 +76,28 @@ class ProposalService
         $folderPath = $this->buildProposalFolder($anggaran);
         $storedPath = $fileProposal->store($folderPath, 'local');
 
-        $proposal = DB::transaction(function () use ($user, $anggaran, $data, $nominal, $storedPath): Proposal {
-            return Proposal::create([
-                'id_ormawa' => $anggaran->id_ormawa,
-                'id_anggaran' => $anggaran->id_anggaran,
-                'judul_kegiatan' => $data['judul_kegiatan'],
-                'tanggal_kegiatan' => $data['tanggal_kegiatan'],
-                'nominal_pengajuan' => $nominal,
-                'deskripsi' => $data['deskripsi'] ?? null,
-                'file_proposal' => $storedPath,
-                'status_proposal' => 'diajukan',
-                'id_pengaju' => $user->id_user,
-            ]);
-        });
+        try {
+            $proposal = DB::transaction(function () use ($user, $anggaran, $data, $nominal, $storedPath): Proposal {
+                return Proposal::create([
+                    'id_ormawa' => $anggaran->id_ormawa,
+                    'id_anggaran' => $anggaran->id_anggaran,
+                    'judul_kegiatan' => $data['judul_kegiatan'],
+                    'tanggal_kegiatan' => $data['tanggal_kegiatan'],
+                    'nominal_pengajuan' => $nominal,
+                    'deskripsi' => $data['deskripsi'] ?? null,
+                    'file_proposal' => $storedPath,
+                    'status_proposal' => 'diajukan',
+                    'id_pengaju' => $user->id_user,
+                ]);
+            });
+        } catch (Throwable $e) {
+            // Penyimpanan data gagal: jangan tinggalkan berkas yatim di private disk.
+            if ($storedPath) {
+                Storage::disk('local')->delete($storedPath);
+            }
+
+            throw $e;
+        }
 
         $this->notifikasiService->kirimKeRole(
             'kemahasiswaan',
@@ -141,22 +151,36 @@ class ProposalService
         }
 
         $filePath = $proposal->file_proposal;
+        $oldPath = null;
+        $newPath = null;
         if ($fileProposal !== null) {
             $oldPath = $proposal->file_proposal;
-            $filePath = $fileProposal->store($this->buildProposalFolder($anggaran), 'local');
-            if ($oldPath && ! str_ends_with($oldPath, 'sample_proposal.pdf') && Storage::disk('local')->exists($oldPath)) {
-                Storage::disk('local')->delete($oldPath);
-            }
+            $newPath = $fileProposal->store($this->buildProposalFolder($anggaran), 'local');
+            $filePath = $newPath;
         }
 
-        $proposal->update([
-            'judul_kegiatan' => $data['judul_kegiatan'],
-            'tanggal_kegiatan' => $data['tanggal_kegiatan'],
-            'nominal_pengajuan' => $nominal,
-            'deskripsi' => $data['deskripsi'] ?? $proposal->deskripsi,
-            'file_proposal' => $filePath,
-            'status_proposal' => 'diajukan',
-        ]);
+        try {
+            $proposal->update([
+                'judul_kegiatan' => $data['judul_kegiatan'],
+                'tanggal_kegiatan' => $data['tanggal_kegiatan'],
+                'nominal_pengajuan' => $nominal,
+                'deskripsi' => $data['deskripsi'] ?? $proposal->deskripsi,
+                'file_proposal' => $filePath,
+                'status_proposal' => 'diajukan',
+            ]);
+        } catch (Throwable $e) {
+            // Gagal menyimpan: buang berkas baru, berkas lama tetap utuh karena data masih menunjuk ke sana.
+            if ($newPath) {
+                Storage::disk('local')->delete($newPath);
+            }
+
+            throw $e;
+        }
+
+        // Berkas lama baru dihapus SETELAH data berhasil tersimpan (perilaku penggantian tetap sama).
+        if ($oldPath && $newPath && ! str_ends_with($oldPath, 'sample_proposal.pdf') && Storage::disk('local')->exists($oldPath)) {
+            Storage::disk('local')->delete($oldPath);
+        }
 
         $this->notifikasiService->kirimKeRole(
             'kemahasiswaan',

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\LoginThrottleService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -10,6 +11,10 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
+    public function __construct(
+        private readonly LoginThrottleService $loginThrottle
+    ) {}
+
     public function showLogin(): View
     {
         return view('auth.login');
@@ -35,12 +40,17 @@ class AuthController extends Controller
             'password' => $validated['password'],
         ];
 
+        $this->loginThrottle->ensureNotLocked($request, $credentials['email']);
+
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
+            $this->loginThrottle->clear($request, $credentials['email']);
             $request->session()->regenerate();
 
             return redirect()->intended(route('dashboard'))
                 ->with('success', 'Selamat datang kembali, '.Auth::user()->nama.'!');
         }
+
+        $this->loginThrottle->recordFailure($request, $credentials['email']);
 
         return back()
             ->withErrors(['email' => 'Email resmi kampus atau password tidak sesuai.'])
@@ -63,6 +73,9 @@ class AuthController extends Controller
         $request->user()->update([
             'password' => Hash::make($validated['password']),
         ]);
+
+        // Cabut sesi & token "ingat saya" di perangkat lain; sesi yang sedang dipakai tetap valid.
+        Auth::logoutOtherDevices($validated['password']);
 
         return back()->with('success', 'Password akun berhasil diperbarui.');
     }

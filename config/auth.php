@@ -114,4 +114,22 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Pembatasan Percobaan Login (Anti Brute Force)
+    |--------------------------------------------------------------------------
+    |
+    | max_attempts    : batas gagal login per kombinasi email + alamat IP.
+    | ip_max_attempts : batas gagal login per alamat IP (menahan password
+    |                   spraying ke banyak akun dari satu sumber).
+    | decay_seconds   : lama penguncian (jendela tetap sejak gagal pertama).
+    |
+    */
+
+    'login_throttle' => [
+        'max_attempts' => (int) env('LOGIN_MAX_ATTEMPTS', 5),
+        'ip_max_attempts' => (int) env('LOGIN_IP_MAX_ATTEMPTS', 20),
+        'decay_seconds' => (int) env('LOGIN_DECAY_SECONDS', 300),
+    ],
+
 ];
