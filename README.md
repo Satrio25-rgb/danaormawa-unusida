@@ -1,230 +1,309 @@
-<div align="center">
-
 # DanaOrmawa UNUSIDA
 
 **Sistem Informasi Pengelolaan dan Transparansi Keuangan Organisasi Mahasiswa**
-berbasis Laravel dengan evaluasi serapan anggaran otomatis.
+
+Aplikasi berbasis web untuk mengelola anggaran, proposal kegiatan, pencairan dana, laporan pertanggungjawaban (LPJ), serta transparansi penggunaan dana organisasi mahasiswa (Ormawa) di Universitas Nahdlatul Ulama Sidoarjo (UNUSIDA).
+
+Dibangun menggunakan Laravel dengan pendekatan MVC dan Service Layer, serta dilengkapi mekanisme evaluasi serapan anggaran otomatis.
 
 ![Laravel](https://img.shields.io/badge/Laravel-MVC%20%2B%20Service%20Layer-FF2D20?logo=laravel&logoColor=white)
 ![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL-10%20tabel-4479A1?logo=mysql&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-10%20Tabel-4479A1?logo=mysql&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-UI-06B6D4?logo=tailwindcss&logoColor=white)
-![Chart.js](https://img.shields.io/badge/Chart.js-Donut%20Chart-FF6384?logo=chartdotjs&logoColor=white)
-![Black Box Test](https://img.shields.io/badge/Black%20Box%20Test-12%2F12%20lulus-brightgreen)
-
-</div>
+![Chart.js](https://img.shields.io/badge/Chart.js-Visualization-FF6384?logo=chartdotjs&logoColor=white)
+![Testing](https://img.shields.io/badge/Black%20Box%20Testing-12%2F12%20Lulus-brightgreen)
 
 ---
 
-Aplikasi web untuk mengelola keuangan organisasi mahasiswa (Ormawa) di Universitas Nahdlatul Ulama Sidoarjo dan menampilkan serapan anggarannya ke publik. Dibangun dengan Laravel.
+## 1. Latar Belakang
 
-Aplikasi ini mencakup 32 Ormawa dengan total pagu tahunan Rp155.500.000. Kami membuatnya karena pengelolaan dana Ormawa sering bermasalah: realisasi sulit dilihat, verifikasi masih manual, serapan baru ketahuan rendah setelah terlambat, dan arsip antarperiode mudah hilang.
+Pengelolaan keuangan organisasi mahasiswa membutuhkan sistem yang transparan, terstruktur, dan dapat dipertanggungjawabkan.
 
-## Fitur
+Beberapa permasalahan yang menjadi dasar pengembangan aplikasi ini antara lain:
 
-- Portal transparansi publik (tanpa login): grafik serapan, filter kategori, dan ringkasan LPJ yang sudah divalidasi.
-- Login hanya untuk email `@unusida.ac.id`. Registrasi mandiri dimatikan.
-- Empat peran internal (Ormawa, DPM, Biro Kemahasiswaan, Biro Keuangan) dengan hak akses berbeda, ditambah akses publik.
-- Alur proposal, pencairan, dan LPJ. Satu LPJ bisa memuat banyak foto nota.
-- Evaluasi serapan otomatis lewat scheduler harian (`php artisan anggaran:evaluasi`).
-- Realokasi dana dari anggaran yang dibekukan: DPM menyusun draf, Biro Kemahasiswaan menyetujui, lalu DPM mengeksekusi.
-- Notifikasi untuk status proposal, LPJ, peringatan dini, dan pembekuan.
-- Berkas disimpan terpisah per periode dan per Ormawa. Periode yang sudah ditutup bersifat read-only.
+- Realisasi penggunaan anggaran sulit dipantau secara langsung.
+- Proses verifikasi proposal dan pencairan dana masih berpotensi dilakukan secara manual.
+- Rendahnya serapan anggaran sering diketahui ketika periode anggaran sudah berjalan cukup lama.
+- Dokumentasi laporan pertanggungjawaban dan bukti transaksi sulit dikelola antarperiode.
+- Informasi penggunaan dana belum sepenuhnya dapat diakses oleh mahasiswa secara terbuka.
 
-## Arsitektur
+DanaOrmawa UNUSIDA dikembangkan sebagai solusi digital untuk membantu pengelolaan keuangan organisasi mahasiswa sekaligus menyediakan portal transparansi bagi publik.
 
-Aplikasi berbentuk monolit Laravel dengan pola MVC dan Service Layer. Logika keuangan ada di service (`AnggaranService`, `ProposalService`, `PencairanService`, `RealokasiService`, `LpjService`, `NotifikasiService`), sehingga scheduler dan aksi pengguna memakai jalur yang sama ke data.
+### Cakupan Sistem
 
-![Arsitektur sistem DanaOrmawa](docs/images/diagram-arsitektur-danaormawa.png)
+- 32 organisasi mahasiswa (Ormawa).
+- Total pagu anggaran tahunan Rp155.500.000.
+- Empat peran pengguna internal.
+- Portal transparansi publik tanpa login.
+- Evaluasi serapan anggaran secara otomatis.
 
-## Alur sistem dan hak akses
+---
 
-Pengunjung tanpa login langsung ke portal publik. Pengguna internal masuk dengan email kampus, lalu diarahkan sesuai perannya.
+## 2. Fitur Utama
 
-![Alur akses dan peran pengguna](docs/images/System%20Flowchart.png)
+### 2.1 Portal Transparansi Publik
 
-## Evaluasi anggaran dan realokasi
+Menyediakan informasi penggunaan anggaran yang dapat diakses tanpa login.
 
-Serapan dihitung dengan rumus `(pagu - saldo tersedia) / pagu x 100%`, dihitung sejak tanggal mulai periode anggaran.
+Fitur meliputi:
+- Grafik serapan anggaran.
+- Filter berdasarkan kategori organisasi.
+- Ringkasan laporan pertanggungjawaban yang telah divalidasi.
+- Informasi realisasi dan sisa anggaran.
 
-- Bulan ke-5: Ormawa mendapat peringatan dini.
+### 2.2 Manajemen Pengguna dan Hak Akses
+
+Sistem menggunakan autentikasi berbasis email institusi dengan domain `@unusida.ac.id`.
+
+Terdapat empat peran internal:
+
+| Peran | Hak Akses |
+|---|---|
+| Ormawa | Mengajukan proposal, melihat anggaran, dan mengunggah LPJ |
+| DPM | Melakukan pengawasan serta menyusun dan mengeksekusi realokasi |
+| Biro Kemahasiswaan | Melakukan verifikasi dan persetujuan sesuai alur sistem |
+| Biro Keuangan | Mengelola proses keuangan sesuai kewenangannya |
+
+Registrasi mandiri dinonaktifkan.
+
+### 2.3 Manajemen Proposal dan Pencairan Dana
+
+Sistem mendukung proses:
+- Pengajuan proposal kegiatan.
+- Pemeriksaan dan persetujuan proposal.
+- Pengajuan pencairan dana.
+- Pencatatan transaksi.
+- Pemantauan status pencairan.
+
+### 2.4 Laporan Pertanggungjawaban (LPJ)
+
+Setiap kegiatan dapat memiliki laporan pertanggungjawaban dengan beberapa bukti nota.
+
+Satu LPJ dapat memuat banyak foto nota sehingga dokumentasi transaksi lebih terstruktur dan mudah diperiksa.
+
+### 2.5 Evaluasi Serapan Anggaran Otomatis
+
+Evaluasi dilakukan berdasarkan persentase penyerapan anggaran.
+
+Rumus perhitungan:
+
+`Serapan = ((Pagu - Saldo Tersedia) / Pagu) x 100%`
+
+Mekanisme evaluasi:
+
+- Bulan ke-5: sistem memberikan peringatan dini kepada Ormawa.
 - Bulan ke-6: anggaran dengan serapan di bawah 50% otomatis dibekukan.
-- Dana beku bisa direalokasi, tetapi DPM dan BEM Universitas tidak boleh menjadi penerima, untuk menghindari benturan kepentingan.
-- Pencairan dan realokasi berjalan dalam `DB::transaction()` dengan `lockForUpdate()` supaya saldo tidak ganda atau salah hitung.
+- Dana yang dibekukan dapat diproses untuk realokasi sesuai mekanisme persetujuan.
 
-![Alur evaluasi serapan dan realokasi dana beku](docs/images/Process%20Flowchart.png)
-
-## Basis data
-
-MySQL, dengan tabel `bukti_nota` dipisah dari `lpj` (satu LPJ, banyak nota) agar mudah diaudit lintas periode.
-
-![ERD DanaOrmawa](docs/images/erd-danaormawa.png)
-
-## Teknologi
-
-PHP 8.2+, Laravel (MVC dengan Service Layer), MySQL, Blade, Tailwind CSS, Chart.js, Vite. Pengujian memakai PHPUnit.
-
-## Instalasi
-
-Kebutuhan: PHP 8.2+, Composer, MySQL, Node.js dan npm. Di Windows kami memakai Laragon.
-
-```bash
-git clone https://github.com/Satrio25-rgb/danaormawa-unusida.git
-cd danaormawa-unusida
-
-composer install
-npm install
-
-cp .env.example .env
-php artisan key:generate
-```
-
-Atur koneksi database di `.env`:
-
-```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=danaormawa
-DB_USERNAME=root
-DB_PASSWORD=
-```
-
-Lalu jalankan:
-
-```bash
-php artisan migrate --seed
-php artisan storage:link
-npm run build        # atau: npm run dev
-php artisan serve
-```
-
-### Scheduler
-
-Untuk mencoba evaluasi serapan secara manual:
+Evaluasi dijalankan melalui perintah Artisan:
 
 ```bash
 php artisan anggaran:evaluasi
 ```
 
-Di server, daftarkan cron berikut agar evaluasi jalan setiap hari:
+### 2.6 Realokasi Dana Beku
 
-```cron
-* * * * * cd /path/ke/danaormawa-unusida && php artisan schedule:run >> /dev/null 2>&1
-```
+Sistem menyediakan mekanisme realokasi dana dari anggaran yang dibekukan.
 
-## Pengujian
+Alur realokasi:
 
-```bash
-php artisan test
-```
+1. DPM menyusun draf realokasi.
+2. Biro Kemahasiswaan melakukan persetujuan.
+3. DPM mengeksekusi realokasi.
+4. Sistem memperbarui alokasi anggaran.
 
-Tes ada di `tests/Feature/KeuanganOrmawaFlowTest.php` dan mencakup login domain kampus, validasi proposal, siklus persetujuan sampai LPJ, perintah `anggaran:evaluasi` (bulan ke-5 dan ke-6), penguncian periode yang sudah selesai, aturan penerima realokasi, serta isolasi akses antarperan.
+DPM dan BEM Universitas tidak diperbolehkan menjadi penerima realokasi untuk menghindari benturan kepentingan.
 
-Yang belum diuji:
+### 2.7 Notifikasi Sistem
 
-- permintaan bersamaan untuk menguji row-level locking (sebaiknya diuji di MySQL, bukan SQLite in-memory)
-- kinerja di bawah beban produksi
-- kegunaan antarmuka bagi pengguna non-IT
+Notifikasi diberikan untuk beberapa kondisi:
 
-## Keterbatasan
+- Perubahan status proposal.
+- Status laporan pertanggungjawaban.
+- Peringatan dini serapan anggaran.
+- Pembekuan anggaran.
 
-- Akun dibuat per unit atau biro, jadi aksi belum bisa dilacak ke individu pengurus. Audit log perlu ada sebelum dipakai di produksi.
-- DPM menyusun sekaligus mengeksekusi realokasi sambil memegang pagu sendiri. Pemisahan kedua peran ini bisa dipertimbangkan.
-- Ambang 50%, bulan evaluasi, dan nilai pagu mengikuti aturan UNUSIDA. Dasar regulasinya perlu didokumentasikan bila dipakai di institusi lain.
-- Baru dicoba di satu institusi.
+### 2.8 Pengarsipan Dokumen
 
-Rencana berikutnya: audit log, UAT dengan pihak kampus, ekspor PDF rekap serapan, dan SSO dengan sistem akademik.
+Dokumen disimpan berdasarkan periode anggaran dan organisasi mahasiswa.
 
-## Tim
+Periode yang telah ditutup bersifat read-only untuk menjaga konsistensi arsip.
 
-Program Studi Informatika, Fakultas Ilmu Komputer, Universitas Nahdlatul Ulama Sidoarjo.
+---
 
-M. Satrio Rohmatullah, M. Ganis Saputra, Ahmad Sabiq Maftukhillah, Dhini Rizqa Hafizhah, dan Habib Ali D.
+## 3. Arsitektur Sistem
 
-## Sitasi
+Aplikasi menggunakan arsitektur monolitik Laravel dengan pola MVC (Model-View-Controller) dan Service Layer.
 
-Rohmatullah, M.S., Saputra, M.G., Maftukhillah, A.S., Hafizhah, D.R. and Habib Ali D. (2025) 'Design and Implementation of a Transparent Financial Management System for Student Organizations', *Journal of Informatics, Game Engineering, and Networking (JIGEN)*, 1(1).
+Logika bisnis keuangan dipisahkan ke dalam beberapa service:
 
-- Portal transparansi publik (tanpa login): grafik serapan, filter kategori, dan ringkasan LPJ yang sudah divalidasi.
-- Login hanya untuk email `@unusida.ac.id`. Registrasi mandiri dimatikan.
-- Empat peran internal (Ormawa, DPM, Biro Kemahasiswaan, Biro Keuangan) dengan hak akses berbeda, ditambah akses publik.
-- Alur proposal, pencairan, dan LPJ. Satu LPJ bisa memuat banyak foto nota.
-- Evaluasi serapan otomatis lewat scheduler harian (`php artisan anggaran:evaluasi`).
-- Realokasi dana dari anggaran yang dibekukan: DPM menyusun draf, Biro Kemahasiswaan menyetujui, lalu DPM mengeksekusi.
-- Notifikasi untuk status proposal, LPJ, peringatan dini, dan pembekuan.
-- Berkas disimpan terpisah per periode dan per Ormawa. Periode yang sudah ditutup bersifat read-only.
+- `AnggaranService`
+- `ProposalService`
+- `PencairanService`
+- `RealokasiService`
+- `LpjService`
+- `NotifikasiService`
 
-## Arsitektur
+Pemisahan ini memungkinkan proses yang dijalankan melalui scheduler maupun aksi pengguna menggunakan jalur logika bisnis yang sama.
 
-Aplikasi berbentuk monolit Laravel dengan pola MVC dan Service Layer. Logika keuangan ada di service (`AnggaranService`, `ProposalService`, `PencairanService`, `RealokasiService`, serta layanan LPJ dan notifikasi), sehingga scheduler dan aksi pengguna memakai jalur yang sama ke data.
+### Gambar 1. Arsitektur Sistem
 
-![Arsitektur sistem DanaOrmawa](docs/images/fig1-arsitektur-sistem.png)
-*Gambar 1. Arsitektur sistem dengan pola MVC dan Service Layer*
+![Arsitektur Sistem DanaOrmawa](docs/images/fig1-arsitektur-sistem.png)
 
-## Evaluasi anggaran dan realokasi
+---
 
-Serapan dihitung dengan rumus `(pagu - saldo tersedia) / pagu x 100%`, dihitung sejak tanggal mulai periode anggaran.
+## 4. Evaluasi Anggaran dan Realokasi
 
-- Bulan ke-5: Ormawa mendapat peringatan dini.
-- Bulan ke-6: anggaran dengan serapan di bawah 50% otomatis dibekukan.
-- Dana beku bisa direalokasi, tetapi DPM dan BEM Universitas tidak boleh menjadi penerima, untuk menghindari benturan kepentingan.
-- Pencairan dan realokasi berjalan dalam `DB::transaction()` dengan `lockForUpdate()` supaya saldo tidak ganda atau salah hitung.
+Evaluasi serapan anggaran dilakukan berdasarkan waktu berjalan dalam periode anggaran.
 
-![Flowchart evaluasi serapan dan realokasi dana beku](docs/images/fig2-evaluasi-realokasi.png)
-*Gambar 2. Evaluasi serapan otomatis dan logika realokasi dana beku*
+### Gambar 2. Evaluasi Serapan dan Realokasi
 
-## Aktor dan alur kerja
+![Evaluasi Serapan dan Realokasi](docs/images/fig2-evaluasi-realokasi.png)
 
-![Use case diagram DanaOrmawa](docs/images/fig3-use-case.png)
-*Gambar 3. Use case diagram*
+Mekanisme utama:
 
-## Basis data
+- Peringatan dini pada bulan ke-5.
+- Pembekuan anggaran dengan serapan di bawah 50% pada bulan ke-6.
+- Realokasi dana beku melalui proses persetujuan.
+- Pencegahan penerima realokasi yang memiliki potensi benturan kepentingan.
 
-MySQL dengan 10 tabel inti. Tabel `bukti_nota` dipisah dari `lpj` (satu LPJ, banyak nota) agar mudah diaudit lintas periode. File sumber ERD tersedia dalam format [Mermaid](erd-danaormawa.mmd) dan [DBML](erd-danaormawa.dbml).
+Proses pencairan dan realokasi menggunakan:
 
-![ERD DanaOrmawa](docs/images/fig4-erd.png)
-*Gambar 4. Entity Relationship Diagram (kolom created_at dan updated_at tidak ditampilkan)*
+- `DB::transaction()`
+- `lockForUpdate()`
 
-![Activity diagram alur proposal, pencairan, LPJ, dan realokasi](docs/images/fig5-activity-diagram.png)
-*Gambar 5. Activity diagram alur proposal, pencairan, LPJ, dan realokasi anggaran*
+Penggunaan transaksi database dan penguncian baris bertujuan menjaga konsistensi saldo serta mencegah perhitungan ganda ketika terjadi transaksi bersamaan.
 
-## Antarmuka
+---
 
-Pada setiap gambar di bawah, (a) adalah wireframe dan (b) adalah halaman yang sudah diimplementasikan.
+## 5. Aktor dan Alur Kerja Sistem
+
+Sistem memiliki empat aktor internal dan satu jenis akses publik.
+
+Pengunjung tanpa login dapat mengakses portal transparansi, sedangkan pengguna internal harus masuk menggunakan akun institusi.
+
+### Gambar 3. Use Case Diagram
+
+![Use Case Diagram DanaOrmawa](docs/images/fig3-use-case.png)
+
+---
+
+## 6. Basis Data
+
+Sistem menggunakan MySQL dengan 10 tabel inti.
+
+Tabel `bukti_nota` dipisahkan dari tabel `lpj` untuk mendukung relasi satu laporan pertanggungjawaban dengan banyak bukti nota.
+
+Pemisahan ini membantu pengelolaan dokumentasi transaksi dan audit antarperiode.
+
+### Gambar 4. Entity Relationship Diagram
+
+![Entity Relationship Diagram DanaOrmawa](docs/images/fig4-erd.png)
+
+---
+
+## 7. Activity Diagram
+
+Activity diagram menggambarkan proses bisnis utama aplikasi, mulai dari pengajuan proposal, proses pencairan, penyampaian LPJ, hingga realokasi anggaran.
+
+### Gambar 5. Activity Diagram
+
+![Activity Diagram DanaOrmawa](docs/images/fig5-activity-diagram.png)
+
+---
+
+## 8. Antarmuka Aplikasi
+
+Bagian ini menampilkan beberapa antarmuka utama aplikasi DanaOrmawa UNUSIDA.
+
+### Gambar 6. Portal Transparansi Publik
+
+Menampilkan informasi penggunaan anggaran yang dapat diakses oleh publik.
 
 ![Portal Transparansi Publik](docs/images/fig6-portal-transparansi-publik.png)
-*Gambar 6. Portal Transparansi Publik*
+
+### Gambar 7. Dashboard Ormawa
+
+Menampilkan informasi anggaran dan aktivitas organisasi mahasiswa.
 
 ![Dashboard Ormawa](docs/images/fig7-dashboard-ormawa.png)
-*Gambar 7. Dashboard Ormawa*
+
+### Gambar 8. Verifikasi dan Pencairan
+
+Menampilkan proses verifikasi dan pencairan dana oleh Biro Kemahasiswaan.
 
 ![Verifikasi dan Pencairan](docs/images/fig8-verifikasi-pencairan.png)
-*Gambar 8. Verifikasi dan Pencairan (Biro Kemahasiswaan)*
+
+### Gambar 9. Realokasi Dana Beku
+
+Menampilkan antarmuka pengelolaan realokasi dana oleh DPM.
 
 ![Realokasi Dana Beku](docs/images/fig9-realokasi-dana-beku.png)
-*Gambar 9. Realokasi Dana Beku (DPM)*
 
-## Teknologi
+---
 
-PHP 8.2+, Laravel (MVC dengan Service Layer), MySQL, Blade, Tailwind CSS, Chart.js, Vite. Pengujian memakai PHPUnit.
+## 9. Teknologi yang Digunakan
 
-## Instalasi
+| Teknologi | Kegunaan |
+|---|---|
+| PHP 8.2+ | Bahasa pemrograman backend |
+| Laravel | Framework aplikasi |
+| MySQL | Basis data |
+| Blade | Template engine |
+| Tailwind CSS | Styling antarmuka |
+| Chart.js | Visualisasi data |
+| Vite | Asset bundling |
+| PHPUnit | Pengujian aplikasi |
 
-Kebutuhan: PHP 8.2+, Composer, MySQL, Node.js dan npm. Di Windows kami memakai Laragon.
+---
+
+## 10. Instalasi dan Konfigurasi
+
+### Persyaratan Sistem
+
+Pastikan perangkat telah memiliki:
+
+- PHP 8.2 atau lebih baru.
+- Composer.
+- MySQL.
+- Node.js dan npm.
+- Git.
+
+Pada lingkungan Windows, Laragon dapat digunakan untuk mempermudah konfigurasi server lokal.
+
+### 10.1 Clone Repository
 
 ```bash
 git clone https://github.com/Satrio25-rgb/danaormawa-unusida.git
+
 cd danaormawa-unusida
+```
 
+### 10.2 Instalasi Dependency
+
+```bash
 composer install
-npm install
 
+npm install
+```
+
+### 10.3 Konfigurasi Environment
+
+Salin file konfigurasi:
+
+```bash
 cp .env.example .env
+```
+
+Buat application key:
+
+```bash
 php artisan key:generate
 ```
 
-Atur koneksi database di `.env`:
+### 10.4 Konfigurasi Database
+
+Sesuaikan konfigurasi database di file `.env`:
 
 ```env
 DB_CONNECTION=mysql
@@ -235,69 +314,143 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Lalu jalankan:
+Pastikan database `danaormawa` sudah dibuat di MySQL.
+
+### 10.5 Migrasi dan Menjalankan Aplikasi
 
 ```bash
 php artisan migrate --seed
+
 php artisan storage:link
-npm run build        # atau: npm run dev
+
+npm run build
+
 php artisan serve
 ```
 
-### Scheduler
+Untuk pengembangan frontend, gunakan:
 
-Untuk mencoba evaluasi serapan secara manual:
+```bash
+npm run dev
+```
+
+Aplikasi dapat diakses melalui:
+
+`http://127.0.0.1:8000`
+
+---
+
+## 11. Scheduler Evaluasi Anggaran
+
+Evaluasi anggaran dapat dijalankan secara manual:
 
 ```bash
 php artisan anggaran:evaluasi
 ```
 
-Di server, daftarkan cron berikut agar evaluasi jalan setiap hari:
+Untuk menjalankan scheduler secara otomatis pada server, tambahkan konfigurasi cron:
 
 ```cron
 * * * * * cd /path/ke/danaormawa-unusida && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-## Pengujian
+Scheduler bertugas menjalankan evaluasi sesuai jadwal yang telah ditentukan dalam aplikasi.
+
+---
+
+## 12. Pengujian Sistem
+
+Pengujian dilakukan menggunakan PHPUnit dan pendekatan Black Box Testing.
+
+Jalankan pengujian dengan perintah:
 
 ```bash
 php artisan test
 ```
 
-Ada 12 skenario black box (BB01 sampai BB12) yang semuanya lulus. Skenario ini mencakup login domain kampus, proposal melebihi saldo, persetujuan dan pencairan, unggah LPJ, portal publik, serta aturan penerima realokasi.
+Terdapat 12 skenario pengujian Black Box (BB01–BB12) yang dilaporkan berhasil.
 
-Yang belum diuji:
+Pengujian mencakup:
 
-- perintah `anggaran:evaluasi` (peringatan bulan ke-5 dan pembekuan bulan ke-6)
-- penguncian read-only pada periode yang sudah ditutup
-- otorisasi unduh berkas privat antar-Ormawa
-- pembatasan akses antarperan di luar BB10
-- permintaan bersamaan untuk menguji row-level locking (sebaiknya diuji di MySQL, bukan SQLite in-memory)
+- Autentikasi menggunakan domain email kampus.
+- Validasi pengajuan proposal.
+- Proposal melebihi saldo.
+- Proses persetujuan dan pencairan.
+- Unggah laporan pertanggungjawaban.
+- Akses portal transparansi publik.
+- Aturan penerima realokasi.
+- Isolasi akses antarperan.
 
-Klaim untuk bagian-bagian itu saat ini bertumpu pada desain dan implementasi, belum pada bukti pengujian.
+### Pengujian yang Belum Dilakukan
 
-## Keterbatasan
+Beberapa bagian masih memerlukan pengujian lanjutan:
 
-- Akun dibuat per unit atau biro, jadi aksi belum bisa dilacak ke individu pengurus. Audit log perlu ada sebelum dipakai di produksi.
-- DPM menyusun sekaligus mengeksekusi realokasi sambil memegang pagu sendiri. Pemisahan kedua peran ini bisa dipertimbangkan.
-- Ambang 50%, bulan evaluasi, dan nilai pagu mengikuti aturan UNUSIDA. Dasar regulasinya perlu didokumentasikan bila dipakai di institusi lain.
-- Baru dicoba di satu institusi dan belum diuji di bawah beban produksi. Kegunaan antarmuka bagi pengguna non-IT juga belum dievaluasi.
+- Perintah evaluasi serapan bulan ke-5 dan bulan ke-6.
+- Penguncian read-only pada periode yang sudah ditutup.
+- Otorisasi pengunduhan berkas privat antar-Ormawa.
+- Pembatasan akses antarperan secara menyeluruh.
+- Pengujian row-level locking pada MySQL dengan permintaan bersamaan.
+- Pengujian kinerja di bawah beban produksi.
+- Evaluasi kegunaan antarmuka oleh pengguna non-IT.
 
-Rencana berikutnya: tes untuk poin yang belum tercakup di atas (BB13 sampai BB19), audit log, UAT dengan pihak kampus, ekspor PDF rekap serapan, dan SSO dengan sistem akademik.
+Klaim untuk bagian yang belum diuji masih didasarkan pada desain dan implementasi, bukan bukti hasil pengujian.
 
-## Dokumentasi tambahan
+---
 
-- [Diagram arsitektur (SVG)](diagram-arsitektur-danaormawa.svg)
-- [Product Requirements Document](prd_sistem_informasi_keuangan_ormawa.txt)
+## 13. Keterbatasan Sistem
 
-## Tim
+Beberapa keterbatasan yang masih perlu diperhatikan:
 
-Program Studi Informatika, Fakultas Ilmu Komputer, Universitas Nahdlatul Ulama Sidoarjo.
+1. Akun dibuat berdasarkan unit atau biro, sehingga aktivitas belum dapat ditelusuri secara spesifik ke individu pengurus.
+2. Audit log belum tersedia dan perlu dikembangkan sebelum aplikasi digunakan dalam lingkungan produksi.
+3. DPM memiliki kewenangan menyusun sekaligus mengeksekusi realokasi. Pemisahan kedua kewenangan dapat dipertimbangkan.
+4. Ambang batas serapan 50%, bulan evaluasi, dan nilai pagu mengikuti ketentuan UNUSIDA.
+5. Sistem baru diuji pada satu institusi dan belum diuji dalam skala produksi.
 
-M. Satrio Rohmatullah, M. Ganis Saputra, Ahmad Sabiq Maftukhillah, Dhini Rizqa Hafizhah, dan Habib Ali D.
+---
 
-## Sitasi
+## 14. Pengembangan Selanjutnya
 
-Rohmatullah, M.S., Saputra, M.G., Maftukhillah, A.S., Hafizhah, D.R. and Habib Ali D. (2025) 'Design and Implementation of a Transparent Financial Management System for Student Organizations', *Journal of Informatics, Game Engineering, and Networking (JIGEN)*, 1(1).
+Rencana pengembangan berikutnya meliputi:
+
+- Implementasi audit log untuk pelacakan aktivitas pengguna.
+- Pengujian lanjutan BB13–BB19.
+- User Acceptance Testing (UAT) bersama pihak kampus.
+- Fitur ekspor laporan rekapitulasi serapan anggaran dalam format PDF.
+- Integrasi Single Sign-On (SSO) dengan sistem akademik.
+- Pengujian performa dan keamanan aplikasi secara lebih menyeluruh.
+
+---
+
+## 15. Tim Pengembang
+
+**Program Studi Informatika**  
+Fakultas Ilmu Komputer  
+Universitas Nahdlatul Ulama Sidoarjo (UNUSIDA)
+
+Anggota tim:
+
+1. M. Satrio Rohmatullah
+2. M. Ganis Saputra
+3. Ahmad Sabiq Maftukhillah
+4. Dhini Rizqa Hafizhah
+5. Habib Ali D.
+
+---
+
+## 16. Sitasi
+
+Rohmatullah, M.S., Saputra, M.G., Maftukhillah, A.S., Hafizhah, D.R. and Habib Ali D. (2025). 'Design and Implementation of a Transparent Financial Management System for Student Organizations'. *Journal of Informatics, Game Engineering, and Networking (JIGEN)*, 1(1).
+
+---
+
+<div align="center">
+
+**DanaOrmawa UNUSIDA**
+
+*Transparansi, Akuntabilitas, dan Digitalisasi Keuangan Organisasi Mahasiswa.*
+
+Developed by Informatics Study Program  
+Universitas Nahdlatul Ulama Sidoarjo
 
 </div>
