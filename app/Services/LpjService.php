@@ -192,19 +192,31 @@ class LpjService
             ]);
         }
 
-        $publicPath = $lpj->file_lpj_publik;
+        DB::transaction(function () use (&$lpj, &$proposal, $keputusan, $catatan): void {
+            // Baca ulang dengan kunci baris: status di objek lama bisa sudah basi.
+            $lpj = Lpj::with(['proposal.anggaran', 'proposal.ormawa'])
+                ->lockForUpdate()
+                ->findOrFail($lpj->id_lpj);
+            $proposal = $lpj->proposal;
 
-        if ($keputusan === 'valid' && $proposal !== null) {
-            $periodeSlug = $proposal->anggaran->periodeSlug();
-            $ormawaSlug = Str::slug($proposal->ormawa->nama_ormawa);
-            $publicPath = "{$periodeSlug}/ringkasan-lpj/{$ormawaSlug}-lpj-{$lpj->id_lpj}.pdf";
-
-            if ($lpj->file_lpj && Storage::disk('local')->exists($lpj->file_lpj)) {
-                Storage::disk('public')->put($publicPath, Storage::disk('local')->get($lpj->file_lpj));
+            if (! in_array($lpj->status_lpj, ['diajukan', 'revisi'], true)) {
+                throw ValidationException::withMessages([
+                    'keputusan' => 'LPJ ini sudah selesai diverifikasi dan tidak dapat diubah lagi.',
+                ]);
             }
-        }
 
-        DB::transaction(function () use ($lpj, $keputusan, $catatan, $publicPath): void {
+            $publicPath = $lpj->file_lpj_publik;
+
+            if ($keputusan === 'valid' && $proposal !== null) {
+                $periodeSlug = $proposal->anggaran->periodeSlug();
+                $ormawaSlug = Str::slug($proposal->ormawa->nama_ormawa);
+                $publicPath = "{$periodeSlug}/ringkasan-lpj/{$ormawaSlug}-lpj-{$lpj->id_lpj}.pdf";
+
+                if ($lpj->file_lpj && Storage::disk('local')->exists($lpj->file_lpj)) {
+                    Storage::disk('public')->put($publicPath, Storage::disk('local')->get($lpj->file_lpj));
+                }
+            }
+
             $lpj->update([
                 'status_lpj' => $keputusan,
                 'catatan_verifikasi' => $catatan,

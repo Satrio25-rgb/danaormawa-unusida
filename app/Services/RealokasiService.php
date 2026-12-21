@@ -257,43 +257,50 @@ class RealokasiService
      */
     public function validasiDraf(Realokasi $realokasi, User $validator, string $keputusan, ?string $catatan = null): Realokasi
     {
-        if (! in_array($keputusan, ['disetujui', 'revisi', 'ditolak'], true)) {
-            throw ValidationException::withMessages([
-                'keputusan' => 'Keputusan validasi realokasi tidak valid.',
+        $realokasi = DB::transaction(function () use ($realokasi, $validator, $keputusan, $catatan): Realokasi {
+            if (! in_array($keputusan, ['disetujui', 'revisi', 'ditolak'], true)) {
+                throw ValidationException::withMessages([
+                    'keputusan' => 'Keputusan validasi realokasi tidak valid.',
+                ]);
+            }
+
+            // Baca ulang dengan kunci baris: status di objek lama bisa sudah basi.
+            $realokasi = Realokasi::lockForUpdate()->findOrFail($realokasi->id_realokasi);
+
+            if (! in_array($realokasi->status_realokasi, ['draf', 'revisi'], true)) {
+                throw ValidationException::withMessages([
+                    'status_realokasi' => 'Draf realokasi ini sudah diproses dan tidak dapat divalidasi ulang.',
+                ]);
+            }
+
+            if (in_array($keputusan, ['revisi', 'ditolak'], true) && blank($catatan)) {
+                throw ValidationException::withMessages([
+                    'catatan_validator' => 'Catatan wajib diisi apabila draf dikembalikan untuk revisi atau ditolak.',
+                ]);
+            }
+
+            $realokasi->loadMissing(['anggaranAsal.ormawa', 'anggaranTujuan.ormawa']);
+
+            if ($realokasi->anggaranAsal?->isSelesai() || $realokasi->anggaranTujuan?->isSelesai()) {
+                throw ValidationException::withMessages([
+                    'status_realokasi' => 'Periode anggaran ini sudah ditutup (Mode Arsip) sehingga validasi realokasi tidak diizinkan.',
+                ]);
+            }
+
+            if ($realokasi->anggaranTujuan->ormawa->isDilarangRealokasi()) {
+                throw ValidationException::withMessages([
+                    'id_anggaran_tujuan' => 'DPM dan BEM Universitas tidak diperbolehkan menerima realokasi dana.',
+                ]);
+            }
+
+            $realokasi->update([
+                'status_realokasi' => $keputusan,
+                'id_validator' => $validator->id_user,
+                'catatan_validator' => $catatan,
             ]);
-        }
 
-        if (! in_array($realokasi->status_realokasi, ['draf', 'revisi'], true)) {
-            throw ValidationException::withMessages([
-                'status_realokasi' => 'Draf realokasi ini sudah diproses dan tidak dapat divalidasi ulang.',
-            ]);
-        }
-
-        if (in_array($keputusan, ['revisi', 'ditolak'], true) && blank($catatan)) {
-            throw ValidationException::withMessages([
-                'catatan_validator' => 'Catatan wajib diisi apabila draf dikembalikan untuk revisi atau ditolak.',
-            ]);
-        }
-
-        $realokasi->loadMissing(['anggaranAsal.ormawa', 'anggaranTujuan.ormawa']);
-
-        if ($realokasi->anggaranAsal?->isSelesai() || $realokasi->anggaranTujuan?->isSelesai()) {
-            throw ValidationException::withMessages([
-                'status_realokasi' => 'Periode anggaran ini sudah ditutup (Mode Arsip) sehingga validasi realokasi tidak diizinkan.',
-            ]);
-        }
-
-        if ($realokasi->anggaranTujuan->ormawa->isDilarangRealokasi()) {
-            throw ValidationException::withMessages([
-                'id_anggaran_tujuan' => 'DPM dan BEM Universitas tidak diperbolehkan menerima realokasi dana.',
-            ]);
-        }
-
-        $realokasi->update([
-            'status_realokasi' => $keputusan,
-            'id_validator' => $validator->id_user,
-            'catatan_validator' => $catatan,
-        ]);
+            return $realokasi;
+        });
 
         $judulNotif = match ($keputusan) {
             'disetujui' => 'Draf Realokasi Disetujui Kemahasiswaan',
