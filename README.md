@@ -338,6 +338,26 @@ Aplikasi dapat diakses melalui:
 
 `http://127.0.0.1:8000`
 
+### 10.6 Deploy ke Production
+
+Gunakan `.env.production.example` (`APP_ENV=production`). Seeder demo ditolak di production, jadi **jangan** pakai `migrate --seed`. Isi hanya data kategori, lalu buat akun Biro Keuangan pertama:
+
+```bash
+php artisan migrate --force
+
+php artisan db:seed --class=KategoriAnggaranSeeder --force
+
+php artisan tinker
+```
+
+Di dalam Tinker (ganti password dengan password kuat):
+
+```php
+App\Models\User::create(['nama' => 'Biro Keuangan UNUSIDA', 'email' => 'birokeuangan@unusida.ac.id', 'username' => 'birokeuangan', 'password' => Illuminate\Support\Facades\Hash::make('GANTI_PASSWORD_KUAT'), 'role' => 'keuangan']);
+```
+
+Ormawa dan akun lain ditambahkan lewat aplikasi setelah login. Jika database sudah telanjur diisi data demo, ganti semua password bawaan atau mulai dari database kosong.
+
 ---
 
 ## 11. Scheduler Evaluasi Anggaran
