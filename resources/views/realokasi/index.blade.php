@@ -136,7 +136,7 @@
                             <option value="">-- Pilih Anggaran Sumber --</option>
                             @foreach($anggaranBeku as $beku)
                                 <option value="{{ $beku->id_anggaran }}" @selected((int) old('id_anggaran_asal') === (int) $beku->id_anggaran)>
-                                    {{ $beku->ormawa->nama_ormawa }} (Sisa: Rp {{ number_format((float) $beku->saldo_tersedia, 0, ',', '.') }})
+                                    {{ $beku->ormawa->nama_ormawa }} &bull; {{ $beku->periode }} (Sisa: Rp {{ number_format((float) $beku->saldo_tersedia, 0, ',', '.') }})
                                 </option>
                             @endforeach
                         </select>
@@ -148,7 +148,7 @@
                             <option value="">-- Pilih Ormawa Penerima --</option>
                             @foreach($eligibleTargets as $target)
                                 <option value="{{ $target->id_anggaran }}" @selected((int) old('id_anggaran_tujuan') === (int) $target->id_anggaran)>
-                                    {{ $target->ormawa->nama_ormawa }} ({{ $target->ormawa->jenis_ormawa }} &bull; {{ number_format((float) $target->computed_serapan, 1) }}%)
+                                    {{ $target->ormawa->nama_ormawa }} &bull; {{ $target->periode }} ({{ $target->ormawa->jenis_ormawa }} &bull; {{ number_format((float) $target->computed_serapan, 1) }}%)
                                 </option>
                             @endforeach
                             @foreach($lockedTargets as $locked)
@@ -326,7 +326,7 @@
                 <select id="edit_id_anggaran_asal" name="id_anggaran_asal" required class="w-full h-11 px-4 rounded-2xl bg-[#F3F5F7] text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#0E8A4E]/30">
                     @foreach($anggaranBeku as $beku)
                         <option value="{{ $beku->id_anggaran }}">
-                            {{ $beku->ormawa->nama_ormawa }} (Sisa: Rp {{ number_format((float) $beku->saldo_tersedia, 0, ',', '.') }})
+                            {{ $beku->ormawa->nama_ormawa }} &bull; {{ $beku->periode }} (Sisa: Rp {{ number_format((float) $beku->saldo_tersedia, 0, ',', '.') }})
                         </option>
                     @endforeach
                 </select>
@@ -337,7 +337,7 @@
                 <select id="edit_id_anggaran_tujuan" name="id_anggaran_tujuan" required class="w-full h-11 px-4 rounded-2xl bg-[#F3F5F7] text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#0E8A4E]/30">
                     @foreach($eligibleTargets as $target)
                         <option value="{{ $target->id_anggaran }}">
-                            {{ $target->ormawa->nama_ormawa }} ({{ $target->ormawa->jenis_ormawa }} &bull; {{ number_format((float) $target->computed_serapan, 1) }}%)
+                            {{ $target->ormawa->nama_ormawa }} &bull; {{ $target->periode }} ({{ $target->ormawa->jenis_ormawa }} &bull; {{ number_format((float) $target->computed_serapan, 1) }}%)
                         </option>
                     @endforeach
                 </select>
