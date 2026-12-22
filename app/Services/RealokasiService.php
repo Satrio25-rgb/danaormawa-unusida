@@ -79,6 +79,8 @@ class RealokasiService
             ]);
         }
 
+        $this->pastikanPeriodeSama($anggaranAsal, $anggaranTujuan);
+
         if ($anggaranTujuan->status_anggaran !== 'aktif' || ! $anggaranTujuan->ormawa?->status_aktif) {
             throw ValidationException::withMessages([
                 'id_anggaran_tujuan' => 'Anggaran tujuan wajib milik Ormawa aktif dengan status anggaran aktif.',
@@ -197,6 +199,8 @@ class RealokasiService
             ]);
         }
 
+        $this->pastikanPeriodeSama($anggaranAsal, $anggaranTujuan);
+
         if ($anggaranTujuan->status_anggaran !== 'aktif' || ! $anggaranTujuan->ormawa?->status_aktif) {
             throw ValidationException::withMessages([
                 'id_anggaran_tujuan' => 'Anggaran tujuan wajib milik Ormawa aktif dengan status anggaran aktif.',
@@ -281,6 +285,10 @@ class RealokasiService
             throw ValidationException::withMessages([
                 'status_realokasi' => 'Periode anggaran ini sudah ditutup (Mode Arsip) sehingga validasi realokasi tidak diizinkan.',
             ]);
+        }
+
+        if ($keputusan === 'disetujui') {
+            $this->pastikanPeriodeSama($realokasi->anggaranAsal, $realokasi->anggaranTujuan);
         }
 
         if ($realokasi->anggaranTujuan->ormawa->isDilarangRealokasi()) {
@@ -374,6 +382,8 @@ class RealokasiService
                 ]);
             }
 
+            $this->pastikanPeriodeSama($anggaranAsal, $anggaranTujuan);
+
             if ($anggaranAsal->status_anggaran !== 'dibekukan') {
                 throw ValidationException::withMessages([
                     'id_anggaran_asal' => 'Anggaran sumber wajib berstatus dibekukan saat eksekusi.',
@@ -451,6 +461,22 @@ class RealokasiService
         );
 
         return $executed;
+    }
+
+    /**
+     * Dana tidak boleh berpindah tahun anggaran, walaupun kedua periode masih terbuka.
+     */
+    private function pastikanPeriodeSama(Anggaran $asal, Anggaran $tujuan): void
+    {
+        if ($asal->periode !== $tujuan->periode) {
+            throw ValidationException::withMessages([
+                'id_anggaran_tujuan' => sprintf(
+                    'Periode anggaran sumber (%s) dan tujuan (%s) berbeda. Realokasi hanya boleh dalam periode yang sama.',
+                    $asal->periode,
+                    $tujuan->periode
+                ),
+            ]);
+        }
     }
 
     private function hitungSisaBelumDiplot(Anggaran $anggaranAsal, ?int $excludeRealokasiId = null): float
