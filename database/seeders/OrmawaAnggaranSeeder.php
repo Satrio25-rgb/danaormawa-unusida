@@ -5,15 +5,20 @@ namespace Database\Seeders;
 use App\Models\Anggaran;
 use App\Models\KategoriAnggaran;
 use App\Models\Ormawa;
+use Database\Seeders\Concerns\DitolakDiProduksi;
 use Illuminate\Database\Seeder;
 
 class OrmawaAnggaranSeeder extends Seeder
 {
+    use DitolakDiProduksi;
+
     /**
      * Run the database seeds.
      */
     public function run(): void
     {
+        $this->tolakDiProduksi();
+
         $katHimaUkm = KategoriAnggaran::where('nama_kategori', 'HIMA & UKM')->firstOrFail();
         $katBemFak = KategoriAnggaran::where('nama_kategori', 'BEM Fakultas')->firstOrFail();
         $katDpm = KategoriAnggaran::where('nama_kategori', 'DPM')->firstOrFail();

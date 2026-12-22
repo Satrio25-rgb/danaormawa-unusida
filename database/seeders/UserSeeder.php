@@ -4,17 +4,22 @@ namespace Database\Seeders;
 
 use App\Models\Ormawa;
 use App\Models\User;
+use Database\Seeders\Concerns\DitolakDiProduksi;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 class UserSeeder extends Seeder
 {
+    use DitolakDiProduksi;
+
     /**
      * Run the database seeds.
      */
     public function run(): void
     {
+        $this->tolakDiProduksi();
+
         $ormawasByName = Ormawa::all()->keyBy('nama_ormawa');
 
         // Akun resmi unit/organisasi UNUSIDA (tanpa nama pribadi sebagai identitas utama)

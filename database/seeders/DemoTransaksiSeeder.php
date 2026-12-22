@@ -11,17 +11,22 @@ use App\Models\Pencairan;
 use App\Models\Proposal;
 use App\Models\Realokasi;
 use App\Models\User;
+use Database\Seeders\Concerns\DitolakDiProduksi;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class DemoTransaksiSeeder extends Seeder
 {
+    use DitolakDiProduksi;
+
     /**
      * Run the database seeds.
      */
     public function run(): void
     {
+        $this->tolakDiProduksi();
+
         $keuangan = User::where('email', 'birokeuangan@unusida.ac.id')->firstOrFail();
         $kemahasiswaan = User::where('email', 'birokemahasiswaan@unusida.ac.id')->firstOrFail();
         $dpm = User::where('email', 'dpm@unusida.ac.id')->firstOrFail();

@@ -24,6 +24,8 @@
                 </div>
             </div>
 
+            {{-- Akun demo hanya untuk development di laptop --}}
+            @env('local')
             <div class="relative z-10 pt-8 mt-8 border-t border-white/15 space-y-3">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-white/70 block">Akun Demo (Password: password)</span>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
@@ -45,6 +47,7 @@
                     </button>
                 </div>
             </div>
+            @endenv
         </div>
 
         {{-- Right Login Form --}}
@@ -101,11 +104,13 @@
         </div>
     </div>
 
+    @env('local')
     <script>
         function fillDemo(email) {
             document.getElementById('email').value = email;
             document.getElementById('password').value = 'password';
         }
     </script>
+    @endenv
 </body>
 </html>
