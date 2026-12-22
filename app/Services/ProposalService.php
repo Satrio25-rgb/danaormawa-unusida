@@ -200,36 +200,43 @@ class ProposalService
 
     public function verifikasiProposal(Proposal $proposal, User $verifikator, string $keputusan, ?string $catatan = null): Proposal
     {
-        $proposal->loadMissing(['anggaran', 'ormawa']);
+        $proposal = DB::transaction(function () use ($proposal, $keputusan, $catatan): Proposal {
+            // Baca ulang dengan kunci baris: status di objek lama bisa sudah basi.
+            $proposal = Proposal::with(['anggaran', 'ormawa'])
+                ->lockForUpdate()
+                ->findOrFail($proposal->id_proposal);
 
-        if ($proposal->anggaran?->isSelesai()) {
-            throw ValidationException::withMessages([
-                'id_anggaran' => 'Periode anggaran ini sudah ditutup (Mode Arsip) sehingga verifikasi proposal tidak diizinkan.',
+            if ($proposal->anggaran?->isSelesai()) {
+                throw ValidationException::withMessages([
+                    'id_anggaran' => 'Periode anggaran ini sudah ditutup (Mode Arsip) sehingga verifikasi proposal tidak diizinkan.',
+                ]);
+            }
+
+            if (! in_array($keputusan, ['disetujui', 'revisi', 'ditolak'], true)) {
+                throw ValidationException::withMessages([
+                    'keputusan' => 'Keputusan verifikasi tidak valid.',
+                ]);
+            }
+
+            if (! in_array($proposal->status_proposal, ['diajukan', 'revisi'], true)) {
+                throw ValidationException::withMessages([
+                    'status_proposal' => 'Proposal ini sudah selesai diverifikasi dan tidak dapat diubah lagi.',
+                ]);
+            }
+
+            if (in_array($keputusan, ['revisi', 'ditolak'], true) && blank($catatan)) {
+                throw ValidationException::withMessages([
+                    'catatan_revisi' => 'Catatan wajib diisi ketika meminta revisi atau menolak proposal.',
+                ]);
+            }
+
+            $proposal->update([
+                'status_proposal' => $keputusan,
+                'catatan_revisi' => $catatan,
             ]);
-        }
 
-        if (! in_array($keputusan, ['disetujui', 'revisi', 'ditolak'], true)) {
-            throw ValidationException::withMessages([
-                'keputusan' => 'Keputusan verifikasi tidak valid.',
-            ]);
-        }
-
-        if (! in_array($proposal->status_proposal, ['diajukan', 'revisi'], true)) {
-            throw ValidationException::withMessages([
-                'status_proposal' => 'Proposal ini sudah selesai diverifikasi dan tidak dapat diubah lagi.',
-            ]);
-        }
-
-        if (in_array($keputusan, ['revisi', 'ditolak'], true) && blank($catatan)) {
-            throw ValidationException::withMessages([
-                'catatan_revisi' => 'Catatan wajib diisi ketika meminta revisi atau menolak proposal.',
-            ]);
-        }
-
-        $proposal->update([
-            'status_proposal' => $keputusan,
-            'catatan_revisi' => $catatan,
-        ]);
+            return $proposal;
+        });
 
         $label = match ($keputusan) {
             'disetujui' => 'Disetujui Kemahasiswaan',
