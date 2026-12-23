@@ -8,6 +8,7 @@ use App\Models\Proposal;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -27,6 +28,7 @@ class LpjService
      * @param  array<int, UploadedFile>  $buktiNotaFiles
      * @param  array<int, string|null>  $keteranganNotas
      * @param  array<int, numeric-string|int|float|null>  $nominalNotas
+     * @param  array<int, numeric-string|int>  $hapusNotaIds  Nota lama yang dibuang saat revisi.
      */
     public function uploadLpj(
         Proposal $proposal,
@@ -35,7 +37,8 @@ class LpjService
         UploadedFile $fileLpj,
         array $buktiNotaFiles = [],
         array $keteranganNotas = [],
-        array $nominalNotas = []
+        array $nominalNotas = [],
+        array $hapusNotaIds = []
     ): Lpj {
         $proposal->loadMissing(['anggaran', 'ormawa', 'lpj']);
 
@@ -83,6 +86,30 @@ class LpjService
             ]);
         }
 
+        $hapusNotaIds = array_values(array_unique(array_map('intval', $hapusNotaIds)));
+        $notaDihapus = collect();
+
+        if ($hapusNotaIds !== []) {
+            if ($existingLpj?->status_lpj !== 'revisi') {
+                throw ValidationException::withMessages([
+                    'hapus_nota' => 'Bukti nota hanya dapat dihapus saat LPJ dikembalikan untuk revisi.',
+                ]);
+            }
+
+            $notaDihapus = $existingLpj->buktiNotas()->whereKey($hapusNotaIds)->get();
+            if ($notaDihapus->count() !== count($hapusNotaIds)) {
+                throw ValidationException::withMessages([
+                    'hapus_nota' => 'Bukti nota yang dipilih tidak ditemukan pada LPJ ini.',
+                ]);
+            }
+
+            if (! $adaNotaBaru && $existingLpj->buktiNotas()->count() === $notaDihapus->count()) {
+                throw ValidationException::withMessages([
+                    'bukti_nota' => 'Minimal 1 bukti nota harus tersisa. Unggah pengganti bila semua nota lama dihapus.',
+                ]);
+            }
+        }
+
         // Berkas yang dibuat pada permintaan ini; dihapus kembali bila penyimpanan data gagal.
         $berkasBaru = [];
 
@@ -111,7 +138,19 @@ class LpjService
                 ];
             }
 
-            $lpj = DB::transaction(function () use ($proposal, $user, $existingLpj, $totalRealisasi, $privateLpjPath, $storedNotas): Lpj {
+            $lpj = DB::transaction(function () use ($proposal, $user, $existingLpj, $totalRealisasi, $privateLpjPath, $storedNotas, $notaDihapus): Lpj {
+                if ($existingLpj) {
+                    // Baca ulang dengan kunci baris: LPJ bisa sudah diverifikasi sejak halaman dibuka.
+                    $existingLpj = Lpj::lockForUpdate()->findOrFail($existingLpj->id_lpj);
+
+                    if ($existingLpj->status_lpj === 'valid'
+                        || ($notaDihapus->isNotEmpty() && $existingLpj->status_lpj !== 'revisi')) {
+                        throw ValidationException::withMessages([
+                            'id_proposal' => 'Status LPJ sudah berubah. Muat ulang halaman lalu periksa kembali.',
+                        ]);
+                    }
+                }
+
                 $firstNotaPath = $storedNotas[0]['file_path'] ?? $existingLpj?->file_nota;
 
                 if ($existingLpj) {
@@ -148,12 +187,37 @@ class LpjService
                     ]);
                 }
 
+                if ($notaDihapus->isNotEmpty()) {
+                    BuktiNota::whereKey($notaDihapus->modelKeys())->delete();
+
+                    if ($storedNotas === []) {
+                        $lpj->update([
+                            'file_nota' => $lpj->buktiNotas()->oldest('id_bukti_nota')->value('file_path'),
+                        ]);
+                    }
+                }
+
                 return $lpj->fresh(['buktiNotas', 'proposal']);
             });
         } catch (Throwable $e) {
             Storage::disk('local')->delete(array_values(array_filter($berkasBaru)));
 
             throw $e;
+        }
+
+        // Berkas lama baru dibuang setelah data tersimpan, dan hanya bila tidak dirujuk baris lain.
+        if ($notaDihapus->isNotEmpty()) {
+            $berkasTakTerpakai = $notaDihapus->pluck('file_path')->unique()->reject(
+                fn (string $path): bool => BuktiNota::where('file_path', $path)->exists()
+                    || Lpj::where('file_nota', $path)->orWhere('file_lpj', $path)->exists()
+            );
+            Storage::disk('local')->delete($berkasTakTerpakai->values()->all());
+
+            Log::info('Bukti nota dihapus saat revisi LPJ.', [
+                'id_lpj' => $lpj->id_lpj,
+                'id_bukti_nota' => $notaDihapus->modelKeys(),
+                'id_user' => $user->id_user,
+            ]);
         }
 
         $pesan = sprintf(

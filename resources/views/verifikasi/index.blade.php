@@ -66,7 +66,7 @@
                     </span>
                 </div>
                 <span class="px-3 py-1 rounded-full bg-[#F3F5F7] text-xs font-bold text-slate-500">
-                    {{ $tab === 'lpj' ? $lpjs->count() : $proposals->count() }} item
+                    {{ $tab === 'lpj' ? $lpjs->total() : $proposals->total() }} item
                 </span>
             </div>
 
@@ -84,7 +84,7 @@
                         @if($tab === 'lpj')
                             @forelse($lpjs as $item)
                                 @php $isSelected = $selectedLpj && $selectedLpj->id_lpj === $item->id_lpj; @endphp
-                                <tr onclick="window.location='{{ route('verifikasi.index', ['tab' => 'lpj', 'selected' => $item->id_lpj, 'q' => $search]) }}'"
+                                <tr onclick="window.location='{{ route('verifikasi.index', ['tab' => 'lpj', 'selected' => $item->id_lpj, 'q' => $search, 'page' => $lpjs->currentPage()]) }}'"
                                     class="cursor-pointer transition-colors {{ $isSelected ? 'bg-[#E7F5EE]/75' : 'hover:bg-[#F7F9FA]' }}">
                                     <td class="py-3.5 pl-3 pr-3 rounded-l-2xl">
                                         <span class="text-[11px] font-bold text-[#0E8A4E] block">{{ $item->proposal->ormawa->nama_ormawa }}</span>
@@ -107,7 +107,7 @@
                         @else
                             @forelse($proposals as $item)
                                 @php $isSelected = $selectedProposal && $selectedProposal->id_proposal === $item->id_proposal; @endphp
-                                <tr onclick="window.location='{{ route('verifikasi.index', ['tab' => $tab, 'selected' => $item->id_proposal, 'q' => $search]) }}'"
+                                <tr onclick="window.location='{{ route('verifikasi.index', ['tab' => $tab, 'selected' => $item->id_proposal, 'q' => $search, 'page' => $proposals->currentPage()]) }}'"
                                     class="cursor-pointer transition-colors {{ $isSelected ? 'bg-[#E7F5EE]/75' : 'hover:bg-[#F7F9FA]' }}">
                                     <td class="py-3.5 pl-3 pr-3 rounded-l-2xl">
                                         <span class="text-[11px] font-bold text-[#0E8A4E] block">{{ $item->ormawa->nama_ormawa }}</span>
@@ -131,6 +131,8 @@
                     </tbody>
                 </table>
             </div>
+
+            {{ ($tab === 'lpj' ? $lpjs : $proposals)->links('layouts.partials.pagination') }}
         </div>
 
         {{-- RIGHT: Pinned Detail & Action Panel --}}

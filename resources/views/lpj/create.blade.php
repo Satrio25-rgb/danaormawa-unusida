@@ -75,6 +75,27 @@
                     </button>
                 </div>
 
+                @if($proposal->lpj?->status_lpj === 'revisi' && $proposal->lpj->buktiNotas->isNotEmpty())
+                    <div class="space-y-2">
+                        <span class="text-[11px] font-bold text-slate-500 block">Nota yang sudah terunggah. Centang yang salah untuk menghapusnya saat LPJ dikirim.</span>
+                        @foreach($proposal->lpj->buktiNotas as $nota)
+                            <div class="p-3 rounded-2xl bg-[#F3F5F7] flex flex-wrap items-center justify-between gap-3">
+                                <a href="{{ route('files.nota', $nota) }}" target="_blank" class="text-xs font-bold text-slate-800 hover:text-[#0E8A4E] break-all">
+                                    {{ $nota->nama_file }}
+                                    @if($nota->nominal_nota)
+                                        <span class="font-medium text-slate-400 tabular-nums">(Rp {{ number_format((float) $nota->nominal_nota, 0, ',', '.') }})</span>
+                                    @endif
+                                </a>
+                                <label class="inline-flex items-center gap-2 text-xs font-bold text-rose-600 cursor-pointer">
+                                    <input type="checkbox" name="hapus_nota[]" value="{{ $nota->id_bukti_nota }}" class="w-4 h-4 rounded-md"
+                                           @checked(in_array($nota->id_bukti_nota, old('hapus_nota', [])))/>
+                                    <span>Hapus</span>
+                                </label>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+
                 <div id="nota-container" class="space-y-3">
                     <div class="nota-row p-4 rounded-2xl bg-[#F3F5F7] grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
                         <div class="md:col-span-5">

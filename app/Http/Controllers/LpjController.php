@@ -56,6 +56,8 @@ class LpjController extends Controller
             'keterangan_nota.*' => ['nullable', 'string', 'max:255'],
             'nominal_nota' => ['nullable', 'array'],
             'nominal_nota.*' => ['nullable', 'numeric', 'min:0'],
+            'hapus_nota' => ['nullable', 'array'],
+            'hapus_nota.*' => ['integer'],
         ], [
             'file_lpj.required' => 'Dokumen LPJ (PDF) wajib diunggah.',
             'file_lpj.mimes' => 'File LPJ harus berformat PDF.',
@@ -69,7 +71,8 @@ class LpjController extends Controller
             $request->file('file_lpj'),
             $request->file('bukti_nota', []),
             $request->input('keterangan_nota', []),
-            $request->input('nominal_nota', [])
+            $request->input('nominal_nota', []),
+            $request->input('hapus_nota', [])
         );
 
         return redirect()->route('lpj.index')
