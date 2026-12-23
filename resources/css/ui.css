@@ -1,0 +1,115 @@
+/* Gaya pengganti kontrol bawaan browser (lihat resources/js/ui). */
+
+.ui-native {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ui-select { position: relative; display: inline-block; max-width: 100%; }
+.ui-select-block { display: block; width: 100%; }
+.ui-select-button { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; cursor: pointer; }
+.ui-select-button > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ui-select-button::after {
+    content: '';
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border: solid #64748B;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+}
+.ui-select-button:focus-visible,
+.ui-file-button:focus-visible,
+.ui-dialog button:focus-visible { outline: 2px solid #0E8A4E; outline-offset: 2px; }
+
+.ui-listbox {
+    position: fixed;
+    z-index: 1000;
+    margin: 0;
+    padding: 6px;
+    overflow-y: auto;
+    list-style: none;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: var(--shadow-pill);
+    font-size: 12px;
+    font-weight: 600;
+}
+.ui-listbox li { padding: 9px 12px; border-radius: 10px; cursor: pointer; outline: none; }
+.ui-listbox li:hover, .ui-listbox li:focus { background: #EEF1F4; }
+.ui-listbox li[aria-selected='true'] { background: #E7F5EE; color: #0B703F; }
+.ui-listbox li[aria-disabled='true'] { color: #94A3B8; cursor: not-allowed; }
+
+.ui-file { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ui-file-button {
+    flex: none;
+    padding: 8px 16px;
+    border-radius: 9999px;
+    background: #0E8A4E;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.ui-file-button:hover { background: #0B703F; }
+.ui-file-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; color: #64748B; }
+
+.ui-error { margin-top: 6px; font-size: 12px; font-weight: 600; color: #E11D48; }
+
+.ui-tooltip {
+    position: fixed;
+    z-index: 1000;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #0F172A;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.ui-dialog {
+    margin: auto;
+    width: min(400px, calc(100vw - 32px));
+    padding: 24px;
+    border: 0;
+    border-radius: 24px;
+    box-shadow: var(--shadow-card-hover);
+    color: #0F172A;
+}
+.ui-dialog::backdrop { background: rgba(15, 23, 42, 0.5); }
+.ui-dialog h2 { font-size: 16px; font-weight: 800; }
+.ui-dialog p { margin-top: 8px; font-size: 13px; color: #475569; overflow-wrap: anywhere; }
+.ui-dialog div { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+.ui-dialog button { padding: 10px 18px; border-radius: 9999px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.ui-dialog-cancel { background: #EEF1F4; color: #334155; }
+.ui-dialog-ok { background: #0E8A4E; color: #fff; }
+
+input[type='checkbox'] {
+    appearance: none;
+    flex: none;
+    border: 1px solid #CBD5E1;
+    background: #fff center / 80% no-repeat;
+    cursor: pointer;
+}
+input[type='checkbox']:checked {
+    border-color: #0E8A4E;
+    background-color: #0E8A4E;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.5'%3E%3Cpath d='M3 8.5l3.5 3.5L13 4.5'/%3E%3C/svg%3E");
+}
+
+input[type='number'] { appearance: textfield; }
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button { appearance: none; margin: 0; }
+
+.flatpickr-calendar .flatpickr-day.selected,
+.flatpickr-calendar .flatpickr-day.selected:hover { background: #0E8A4E; border-color: #0E8A4E; }
+
+/* Hanya untuk Firefox: di Chrome, properti ini akan menimpa ::-webkit-scrollbar. */
+@supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-width: thin; scrollbar-color: rgba(148, 163, 184, 0.4) transparent; }
+}

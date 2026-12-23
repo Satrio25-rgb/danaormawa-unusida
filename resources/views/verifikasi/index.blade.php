@@ -302,7 +302,8 @@
                             </div>
                         </form>
                     @elseif($tab === 'pencairan' && $user->hasRole('keuangan') && $selectedProposal->status_proposal === 'disetujui')
-                        <form action="{{ route('verifikasi.pencairan', $selectedProposal) }}" method="POST" class="space-y-4 pt-4 border-t border-slate-100">
+                        <form action="{{ route('verifikasi.pencairan', $selectedProposal) }}" method="POST" class="space-y-4 pt-4 border-t border-slate-100"
+                              data-confirm="Konfirmasi catat pencairan dana sebesar Rp {nominal_cair}? Saldo tersedia Ormawa akan langsung dikurangi secara atomik.">
                             @csrf
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
@@ -324,7 +325,7 @@
                                     <option value="Virtual Account Kampus">Virtual Account Kampus</option>
                                 </select>
                             </div>
-                            <button type="submit" onclick="return confirm('Konfirmasi catat pencairan dana sebesar Rp ' + Number(this.form.nominal_cair.value).toLocaleString('id-ID') + '? Saldo tersedia Ormawa akan langsung dikurangi secara atomik.')"
+                            <button type="submit"
                                     class="w-full py-3 rounded-full bg-[#0E8A4E] hover:bg-[#0B703F] text-white text-xs font-bold inline-flex items-center justify-center gap-2 shadow-emerald transition-all">
                                 <span class="material-symbols-outlined text-base">payments</span>
                                 <span>Catat Pencairan &amp; Potong Saldo</span>

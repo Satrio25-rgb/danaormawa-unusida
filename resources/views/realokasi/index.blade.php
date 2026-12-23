@@ -166,7 +166,7 @@
                         </label>
                         <div class="relative flex items-center">
                             <span class="absolute left-4 text-xs font-bold text-slate-400">Rp</span>
-                            <input id="nominal_realokasi" name="nominal_realokasi" type="number" min="1" step="1000" value="{{ old('nominal_realokasi') }}" required
+                            <input id="nominal_realokasi" name="nominal_realokasi" type="number" min="1" step="1" value="{{ old('nominal_realokasi') }}" required
                                    class="w-full h-12 pl-12 pr-4 rounded-2xl bg-[#F3F5F7] text-right text-sm font-bold tabular-nums focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#0E8A4E]/30" placeholder="0"/>
                         </div>
                     </div>
@@ -270,7 +270,7 @@
                                     </button>
                                 @elseif($user->hasRole('dpm') && $rel->status_realokasi === 'disetujui')
                                     <form action="{{ route('realokasi.eksekusi', $rel) }}" method="POST"
-                                          onsubmit="return confirm('Pindahkan dana Rp {{ number_format((float) $rel->nominal_realokasi, 0, ',', '.') }} dari {{ $rel->anggaranAsal->ormawa->nama_ormawa }} ke {{ $rel->anggaranTujuan->ormawa->nama_ormawa }}?');">
+                                          data-confirm="Pindahkan dana Rp {{ number_format((float) $rel->nominal_realokasi, 0, ',', '.') }} dari {{ $rel->anggaranAsal->ormawa->nama_ormawa }} ke {{ $rel->anggaranTujuan->ormawa->nama_ormawa }}?">
                                         @csrf
                                         <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0E8A4E] hover:bg-[#0B703F] text-white text-xs font-bold shadow-emerald transition-all">
                                             <span class="material-symbols-outlined text-sm">bolt</span>
@@ -347,7 +347,7 @@
                 <label for="edit_nominal_realokasi" class="text-xs font-bold text-slate-700 block">Nominal Realokasi (Rp) <span class="text-rose-500">*</span></label>
                 <div class="relative flex items-center">
                     <span class="absolute left-4 text-xs font-bold text-slate-400">Rp</span>
-                    <input id="edit_nominal_realokasi" name="nominal_realokasi" type="number" min="1" step="1000" required
+                    <input id="edit_nominal_realokasi" name="nominal_realokasi" type="number" min="1" step="1" required
                            class="w-full h-11 pl-12 pr-4 rounded-2xl bg-[#F3F5F7] text-right text-sm font-bold tabular-nums focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#0E8A4E]/30"/>
                 </div>
             </div>
