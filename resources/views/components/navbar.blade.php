@@ -14,21 +14,21 @@
     $canRealokasi = $user && $user->hasRole('dpm', 'kemahasiswaan', 'keuangan');
 @endphp
 
-<header class="sticky top-4 z-40 px-4 md:px-6">
-    <div class="max-w-7xl mx-auto h-16 bg-white/95 backdrop-blur-xl rounded-full shadow-pill px-4 md:px-6 flex items-center justify-between gap-4">
+<header class="sticky top-4 z-40 px-3 sm:px-4 md:px-6">
+    <div class="max-w-7xl mx-auto h-16 bg-white/95 backdrop-blur-xl rounded-full shadow-pill px-2.5 sm:px-4 md:px-6 flex items-center justify-between gap-2 sm:gap-4">
         {{-- Left: Mobile Menu Button + Logo --}}
-        <div class="flex items-center gap-2.5 shrink-0">
-            <button type="button" onclick="toggleMobileNav()" class="lg:hidden w-10 h-10 rounded-full bg-[#F3F5F7] hover:bg-slate-200/70 text-slate-700 flex items-center justify-center transition-colors" aria-label="Buka menu navigasi">
+        <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+            <button type="button" onclick="toggleMobileNav()" class="lg:hidden shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#F3F5F7] hover:bg-slate-200/70 text-slate-700 flex items-center justify-center transition-colors" aria-label="Buka menu navigasi">
                 <span class="material-symbols-outlined text-xl">menu</span>
             </button>
 
-            <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 group">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0E8A4E] to-[#085E34] text-white flex items-center justify-center shadow-emerald transition-transform group-hover:scale-105">
+            <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 min-w-0 group">
+                <div class="hidden min-[400px]:flex shrink-0 w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0E8A4E] to-[#085E34] text-white items-center justify-center shadow-emerald transition-transform group-hover:scale-105">
                     <span class="material-symbols-outlined text-[21px]">account_balance</span>
                 </div>
-                <div class="flex flex-col">
+                <div class="flex flex-col min-w-0">
                     <div class="flex items-center gap-1.5">
-                        <span class="text-[17px] font-extrabold tracking-tight text-slate-900 leading-none">DanaOrmawa</span>
+                        <span class="text-[17px] font-extrabold tracking-tight text-slate-900 leading-none truncate">DanaOrmawa</span>
                         <span class="hidden sm:inline-block px-1.5 py-0.5 rounded-full bg-[#E7F5EE] text-[#0E8A4E] text-[10px] font-bold tracking-wide">UNUSIDA</span>
                     </div>
                     <span class="text-[11px] font-medium text-slate-400 leading-tight mt-0.5 hidden sm:block max-w-[170px] truncate">{{ $roleLabel }}</span>
@@ -79,12 +79,12 @@
         </nav>
 
         {{-- Right: Search, Notification Bell, Profile Dropdown --}}
-        <div class="flex items-center gap-2 shrink-0">
-            <button type="button" onclick="toggleQuickSearch()" class="w-10 h-10 rounded-full bg-[#F3F5F7] hover:bg-slate-200/70 text-slate-600 hover:text-slate-900 flex items-center justify-center transition-colors" title="Pencarian Cepat">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button type="button" onclick="toggleQuickSearch()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#F3F5F7] hover:bg-slate-200/70 text-slate-600 hover:text-slate-900 flex items-center justify-center transition-colors" title="Pencarian Cepat">
                 <span class="material-symbols-outlined text-[20px]">search</span>
             </button>
 
-            <a href="{{ route('notifikasi.index') }}" class="w-10 h-10 rounded-full bg-[#F3F5F7] hover:bg-slate-200/70 text-slate-600 hover:text-slate-900 flex items-center justify-center transition-colors relative" title="Notifikasi">
+            <a href="{{ route('notifikasi.index') }}" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#F3F5F7] hover:bg-slate-200/70 text-slate-600 hover:text-slate-900 flex items-center justify-center transition-colors relative" title="Notifikasi">
                 <span class="material-symbols-outlined text-[20px]">notifications</span>
                 @if($unreadCount > 0)
                     <span class="absolute top-2 right-2.5 w-2.5 h-2.5 rounded-full bg-[#0E8A4E] ring-2 ring-white"></span>
@@ -92,12 +92,12 @@
             </a>
 
             <div class="relative">
-                <button type="button" onclick="toggleProfileMenu()" class="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-[#F3F5F7] hover:bg-slate-200/70 transition-colors">
+                <button type="button" onclick="toggleProfileMenu()" class="flex items-center gap-2 pl-1 pr-1 xl:pr-2.5 py-1 rounded-full bg-[#F3F5F7] hover:bg-slate-200/70 transition-colors">
                     <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#0E8A4E] to-[#075931] text-white text-xs font-bold flex items-center justify-center shadow-sm">
                         {{ $user?->initials ?? 'US' }}
                     </div>
                     <span class="hidden xl:inline text-xs font-bold text-slate-800 max-w-[110px] truncate">{{ $user?->nama }}</span>
-                    <span class="material-symbols-outlined text-base text-slate-400 hidden xl:inline">expand_more</span>
+                    <span class="hidden xl:inline-flex text-slate-400"><span class="material-symbols-outlined text-base">expand_more</span></span>
                 </button>
 
                 <div id="profile-dropdown" class="hidden absolute right-0 mt-3 w-64 bg-white rounded-3xl shadow-card-hover p-2 z-50 ring-1 ring-slate-900/[0.05]">

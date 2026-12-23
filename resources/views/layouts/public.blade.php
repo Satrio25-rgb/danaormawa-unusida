@@ -5,17 +5,17 @@
 </head>
 <body class="bg-canvas text-slate-900 antialiased min-h-screen flex flex-col">
     {{-- Top Floating Navigation Bar --}}
-    <header class="sticky top-4 z-40 px-4 md:px-6">
-        <div class="max-w-7xl mx-auto h-16 bg-white/95 backdrop-blur-xl rounded-full shadow-pill px-4 md:px-6 flex items-center justify-between gap-4">
+    <header class="sticky top-4 z-40 px-3 sm:px-4 md:px-6">
+        <div class="max-w-7xl mx-auto h-16 bg-white/95 backdrop-blur-xl rounded-full shadow-pill px-2.5 sm:px-4 md:px-6 flex items-center justify-between gap-2 sm:gap-4">
             {{-- Left: Logo --}}
             <a href="{{ route('public.transparansi') }}" class="flex items-center gap-2.5 shrink-0 group">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0E8A4E] to-[#085E34] text-white flex items-center justify-center shadow-emerald transition-transform group-hover:scale-105">
+                <div class="hidden min-[340px]:flex w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0E8A4E] to-[#085E34] text-white items-center justify-center shadow-emerald transition-transform group-hover:scale-105">
                     <span class="material-symbols-outlined text-[21px]">account_balance</span>
                 </div>
                 <div class="flex flex-col">
                     <div class="flex items-center gap-1.5">
                         <span class="text-[17px] font-extrabold tracking-tight text-slate-900 leading-none">DanaOrmawa</span>
-                        <span class="px-2 py-0.5 rounded-full bg-[#E7F5EE] text-[#0E8A4E] text-[10px] font-bold tracking-wide">UNUSIDA</span>
+                        <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-[#E7F5EE] text-[#0E8A4E] text-[10px] font-bold tracking-wide">UNUSIDA</span>
                     </div>
                     <span class="text-[11px] font-medium text-slate-400 leading-tight mt-0.5 hidden sm:block">Portal Transparansi Publik</span>
                 </div>
@@ -32,20 +32,20 @@
             </nav>
 
             {{-- Right: Quick Search Focus + Login Internal --}}
-            <div class="flex items-center gap-2.5 shrink-0">
-                <button type="button" onclick="focusOrmawaSearch()" class="w-10 h-10 rounded-full bg-[#F3F5F7] hover:bg-slate-200/70 text-slate-600 hover:text-slate-900 flex items-center justify-center transition-colors" title="Cari nama Ormawa">
+            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                <button type="button" onclick="focusOrmawaSearch()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#F3F5F7] hover:bg-slate-200/70 text-slate-600 hover:text-slate-900 flex items-center justify-center transition-colors" title="Cari nama Ormawa">
                     <span class="material-symbols-outlined text-[20px]">search</span>
                 </button>
 
                 @auth
-                    <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0E8A4E] hover:bg-[#0B703F] text-white text-xs font-bold shadow-emerald transition-all">
+                    <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full bg-[#0E8A4E] hover:bg-[#0B703F] text-white text-xs font-bold shadow-emerald transition-all">
                         <span class="material-symbols-outlined text-base">grid_view</span>
                         <span>Workspace</span>
                     </a>
                 @else
-                    <a href="{{ route('login') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0E8A4E] hover:bg-[#0B703F] text-white text-xs font-bold shadow-emerald transition-all">
+                    <a href="{{ route('login') }}" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full bg-[#0E8A4E] hover:bg-[#0B703F] text-white text-xs font-bold shadow-emerald transition-all">
                         <span class="material-symbols-outlined text-base">login</span>
-                        <span>Login Pengurus</span>
+                        <span>Login<span class="hidden sm:inline"> Pengurus</span></span>
                     </a>
                 @endauth
             </div>
