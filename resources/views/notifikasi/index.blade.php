@@ -32,8 +32,8 @@
                     default => 'notifications',
                 };
             @endphp
-            <div class="fintech-card p-5 flex items-start justify-between gap-4 {{ $notif->status_baca ? 'opacity-85' : 'ring-1 ring-[#0E8A4E]/15' }}">
-                <div class="flex items-start gap-4">
+            <div class="fintech-card p-5 flex flex-col sm:flex-row items-stretch sm:items-start justify-between gap-3 sm:gap-4 {{ $notif->status_baca ? 'opacity-85' : 'ring-1 ring-[#0E8A4E]/15' }}">
+                <div class="flex items-start gap-3 sm:gap-4 min-w-0">
                     <div class="w-11 h-11 rounded-2xl {{ $iconStyle }} flex items-center justify-center shrink-0">
                         <span class="material-symbols-outlined text-xl">{{ $iconName }}</span>
                     </div>
@@ -49,7 +49,7 @@
                     </div>
                 </div>
                 @if(! $notif->status_baca)
-                    <form action="{{ route('notifikasi.read', $notif) }}" method="POST" class="shrink-0">
+                    <form action="{{ route('notifikasi.read', $notif) }}" method="POST" class="shrink-0 self-end sm:self-auto">
                         @csrf
                         <button type="submit" class="px-3.5 py-2 rounded-full bg-[#F3F5F7] hover:bg-[#E7F5EE] text-[#0E8A4E] text-xs font-bold transition-colors">
                             Tandai Dibaca

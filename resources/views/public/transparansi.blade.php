@@ -161,7 +161,7 @@
             </div>
 
             {{-- 5 Tab Kategori: Semua, BEM, DPM, HIMA, UKM --}}
-            <div class="inline-flex items-center gap-1 bg-[#F3F5F7] p-1 rounded-full overflow-x-auto max-w-full" id="kategori-tabs" role="tablist">
+            <div class="flex flex-wrap sm:inline-flex items-center gap-1 bg-[#F3F5F7] p-1 rounded-3xl sm:rounded-full max-w-full" id="kategori-tabs" role="tablist">
                 <button type="button" data-filter="all" class="kategori-tab px-4 py-2 rounded-full bg-[#0E8A4E] text-white text-xs font-bold whitespace-nowrap transition-all">
                     Semua ({{ $categoryCounts['all'] }})
                 </button>
@@ -276,8 +276,8 @@
                         </div>
 
                         {{-- Kolom 2-4: Pagu Awal, Dana Terpakai, Sisa Dana --}}
-                        <div class="grid grid-cols-3 lg:contents gap-3 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100">
-                            <div class="lg:col-span-2 lg:text-right">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 lg:contents gap-1.5 sm:gap-3 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+                            <div class="flex flex-wrap items-baseline justify-between gap-x-3 sm:block lg:col-span-2 lg:text-right">
                                 <span class="text-[11px] font-medium text-slate-400 block lg:hidden">Pagu Awal</span>
                                 <span class="text-xs sm:text-sm font-bold text-slate-700 tabular-nums block">
                                     Rp {{ number_format($pagu, 0, ',', '.') }}
@@ -290,14 +290,14 @@
                                 @endif
                             </div>
 
-                            <div class="lg:col-span-2 lg:text-right">
+                            <div class="flex flex-wrap items-baseline justify-between gap-x-3 sm:block lg:col-span-2 lg:text-right">
                                 <span class="text-[11px] font-medium text-slate-400 block lg:hidden">Dana Terpakai</span>
                                 <span class="text-xs sm:text-sm font-extrabold text-[#0E8A4E] tabular-nums">
                                     Rp {{ number_format($terpakai, 0, ',', '.') }}
                                 </span>
                             </div>
 
-                            <div class="lg:col-span-2 lg:text-right">
+                            <div class="flex flex-wrap items-baseline justify-between gap-x-3 sm:block lg:col-span-2 lg:text-right">
                                 <span class="text-[11px] font-medium text-slate-400 block lg:hidden">Sisa Dana</span>
                                 <span class="text-xs sm:text-sm font-bold text-slate-900 tabular-nums">
                                     Rp {{ number_format($sisa, 0, ',', '.') }}

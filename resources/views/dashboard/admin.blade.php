@@ -232,7 +232,7 @@
         </div>
 
         <div class="overflow-x-auto -mx-2 px-2">
-            <table class="w-full text-left border-separate border-spacing-y-1.5">
+            <table class="tabel-kartu w-full text-left border-separate border-spacing-y-1.5">
                 <thead>
                     <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                         <th class="pb-2 pl-3">Kegiatan &amp; Ormawa</th>
@@ -255,13 +255,13 @@
                                     </div>
                                 </div>
                             </td>
-                            <td class="py-3.5 px-3 text-xs font-medium text-slate-500 whitespace-nowrap">
+                            <td data-label="Tanggal" class="py-3.5 px-3 text-xs font-medium text-slate-500 whitespace-nowrap">
                                 {{ $prop->tanggal_kegiatan->translatedFormat('d M Y') }}
                             </td>
-                            <td class="py-3.5 px-3 whitespace-nowrap">
+                            <td data-label="Status" class="py-3.5 px-3 whitespace-nowrap">
                                 <x-status-badge :status="$prop->status_proposal" variant="minimal" />
                             </td>
-                            <td class="py-3.5 pr-3 pl-3 text-right font-extrabold text-slate-900 tabular-nums whitespace-nowrap rounded-r-2xl text-[13.5px]">
+                            <td data-label="Nominal" class="py-3.5 pr-3 pl-3 text-right font-extrabold text-slate-900 tabular-nums whitespace-nowrap rounded-r-2xl text-[13.5px]">
                                 Rp {{ number_format((float) $prop->nominal_pengajuan, 0, ',', '.') }}
                             </td>
                         </tr>

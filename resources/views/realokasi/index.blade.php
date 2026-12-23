@@ -87,16 +87,16 @@
                             </span>
                         </div>
 
-                        <div class="grid grid-cols-3 gap-2 bg-white p-3.5 rounded-2xl text-center shadow-xs">
-                            <div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-white p-3.5 rounded-2xl sm:text-center shadow-xs">
+                            <div class="flex items-center justify-between gap-3 sm:block">
                                 <span class="text-[10px] font-bold uppercase text-slate-400 block">Pagu Awal</span>
                                 <span class="text-xs font-extrabold text-slate-800 tabular-nums">Rp {{ number_format((float) $beku->pagu_anggaran, 0, ',', '.') }}</span>
                             </div>
-                            <div>
+                            <div class="flex items-center justify-between gap-3 sm:block">
                                 <span class="text-[10px] font-bold uppercase text-slate-400 block">Terpakai</span>
                                 <span class="text-xs font-extrabold text-rose-600 tabular-nums">Rp {{ number_format((float) $beku->computed_terpakai, 0, ',', '.') }}</span>
                             </div>
-                            <div>
+                            <div class="flex items-center justify-between gap-3 sm:block">
                                 <span class="text-[10px] font-bold uppercase text-[#0E8A4E] block">Sisa Beku</span>
                                 <span class="text-xs font-extrabold text-[#0E8A4E] tabular-nums">Rp {{ number_format((float) $beku->saldo_tersedia, 0, ',', '.') }}</span>
                             </div>
@@ -201,10 +201,10 @@
     <div class="fintech-card p-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
             <h2 class="text-base font-extrabold text-slate-900">Riwayat Realokasi</h2>
-            <div class="inline-flex flex-wrap items-center gap-1 bg-[#F3F5F7] p-1 rounded-full">
+            <div class="grid grid-cols-3 sm:inline-flex sm:flex-wrap items-center gap-1 bg-[#F3F5F7] p-1 rounded-3xl sm:rounded-full">
                 @foreach(['' => 'Semua', 'draf' => 'Menunggu', 'revisi' => 'Revisi', 'disetujui' => 'Disetujui', 'ditolak' => 'Ditolak', 'dieksekusi' => 'Dieksekusi'] as $k => $v)
                     <a href="{{ route('realokasi.index', $k !== '' ? ['status' => $k] : []) }}"
-                       class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all {{ $statusFilter === $k ? 'bg-[#0E8A4E] text-white shadow-sm' : 'text-slate-500 hover:text-slate-900' }}">
+                       class="px-2 sm:px-3.5 py-1.5 rounded-full text-center text-xs font-bold transition-all {{ $statusFilter === $k ? 'bg-[#0E8A4E] text-white shadow-sm' : 'text-slate-500 hover:text-slate-900' }}">
                         {{ $v }}
                     </a>
                 @endforeach
@@ -212,7 +212,7 @@
         </div>
 
         <div class="overflow-x-auto -mx-2 px-2 pt-3">
-            <table class="w-full text-left border-separate border-spacing-y-2">
+            <table class="tabel-kartu w-full text-left border-separate border-spacing-y-2">
                 <thead>
                     <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                         <th class="pb-2 pl-3">Sumber</th>
@@ -225,15 +225,15 @@
                 <tbody class="text-sm">
                     @forelse($riwayatRealokasi as $rel)
                         <tr class="hover:bg-[#F7F9FA] transition-colors">
-                            <td class="py-4 pl-3 pr-3 rounded-l-2xl">
+                            <td data-label="Sumber" class="py-4 pl-3 pr-3 rounded-l-2xl">
                                 <span class="font-bold text-slate-900 block">{{ $rel->anggaranAsal->ormawa->nama_ormawa }}</span>
                                 <span class="text-xs text-slate-400">{{ $rel->pembuat->nama }}</span>
                             </td>
-                            <td class="py-4 px-3">
+                            <td data-label="Penerima" class="py-4 px-3">
                                 <span class="font-bold text-[#0E8A4E] block">{{ $rel->anggaranTujuan->ormawa->nama_ormawa }}</span>
                                 <span class="text-xs text-slate-400">{{ $rel->anggaranTujuan->ormawa->jenis_ormawa }}</span>
                             </td>
-                            <td class="py-4 px-3 max-w-xs">
+                            <td data-lebar data-label="Status & alasan" class="py-4 px-3 max-w-xs">
                                 <x-status-badge :status="$rel->status_realokasi" type="realokasi" variant="minimal" />
                                 <p class="text-xs text-slate-600 mt-1">{{ $rel->alasan }}</p>
                                 @if($rel->catatan_validator)
@@ -243,10 +243,10 @@
                                     <p class="text-[11px] text-slate-400 mt-0.5">{{ $rel->tanggal_eksekusi->translatedFormat('d M Y H:i') }}</p>
                                 @endif
                             </td>
-                            <td class="py-4 px-3 text-right font-extrabold text-slate-900 tabular-nums whitespace-nowrap">
+                            <td data-label="Nominal" class="py-4 px-3 text-right font-extrabold text-slate-900 tabular-nums whitespace-nowrap">
                                 Rp {{ number_format((float) $rel->nominal_realokasi, 0, ',', '.') }}
                             </td>
-                            <td class="py-4 pr-3 pl-3 text-right whitespace-nowrap rounded-r-2xl">
+                            <td data-aksi class="py-4 pr-3 pl-3 text-right whitespace-nowrap rounded-r-2xl">
                                 @if($user->hasRole('kemahasiswaan') && in_array($rel->status_realokasi, ['draf', 'revisi']))
                                     <form action="{{ route('realokasi.validasi', $rel) }}" method="POST" class="inline-flex flex-wrap items-center justify-end gap-1.5">
                                         @csrf
