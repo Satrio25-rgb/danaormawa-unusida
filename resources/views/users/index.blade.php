@@ -56,7 +56,7 @@
         <div class="lg:col-span-8 fintech-card p-6">
             <div class="flex items-center justify-between pb-4 mb-2 border-b border-slate-100">
                 <h2 class="text-base font-extrabold text-slate-900">Daftar Akun Kampus</h2>
-                <span class="px-3 py-1 rounded-full bg-[#E7F5EE] text-[#0E8A4E] text-xs font-bold">{{ $users->count() }} Akun</span>
+                <span class="px-3 py-1 rounded-full bg-[#E7F5EE] text-[#0E8A4E] text-xs font-bold">{{ $users->total() }} Akun</span>
             </div>
 
             <div class="overflow-x-auto -mx-2 px-2">
@@ -115,6 +115,8 @@
                     </tbody>
                 </table>
             </div>
+
+            {{ $users->links('layouts.partials.pagination') }}
         </div>
     </div>
 </div>

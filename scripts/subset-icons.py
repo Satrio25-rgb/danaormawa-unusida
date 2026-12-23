@@ -32,7 +32,7 @@ def candidates():
     return names
 
 
-font = TTFont(sys.argv[1])
+font = TTFont(sys.argv[1], recalcTimestamp=False)
 char_of = {glyph: chr(code) for code, glyph in font.getBestCmap().items()}
 wanted = candidates()
 found = set()
@@ -65,6 +65,8 @@ subsetter.subset(font)
 # Sumbu yang dipakai app.css: FILL 0-1, wght 400-500, GRAD 0, opsz 24.
 font = instancer.instantiateVariableFont(font, {"wght": (400, 500), "GRAD": 0, "opsz": 24})
 font.flavor = "woff2"
+font.recalcTimestamp = False
 font.save(OUT)
+OUT.with_name("icons.txt").write_text("\n".join(sorted(found)) + "\n", encoding="utf-8")
 print(f"{len(found)} ikon -> {OUT.relative_to(ROOT)} ({OUT.stat().st_size / 1024:.0f} KB)")
 print(" ".join(sorted(found)))

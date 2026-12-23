@@ -17,7 +17,7 @@ class UserManagementController extends Controller
 {
     public function index(): View
     {
-        $users = User::with('ormawa')->orderBy('role')->orderBy('nama')->get();
+        $users = User::with('ormawa')->orderBy('role')->orderBy('nama')->orderBy('id_user')->paginate(50);
         $ormawas = Ormawa::orderBy('nama_ormawa')->get();
 
         return view('users.index', [

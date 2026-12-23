@@ -108,5 +108,7 @@
             </table>
         </div>
     </div>
+
+    {{ $proposals->links('layouts.partials.pagination') }}
 </div>
 @endsection

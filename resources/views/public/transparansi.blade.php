@@ -1,5 +1,9 @@
 @extends('layouts.public', ['title' => 'DanaOrmawa UNUSIDA - Portal Transparansi Dana Ormawa'])
 
+@push('vendor-scripts')
+<script src="{{ asset('vendor/chartjs/chart.umd.min.js') }}"></script>
+@endpush
+
 @section('content')
 <div class="flex flex-col gap-7">
     {{-- Header Sederhana & Minim Teks --}}
