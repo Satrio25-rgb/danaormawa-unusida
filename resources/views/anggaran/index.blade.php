@@ -31,16 +31,16 @@
     </div>
 
     {{-- Standar Pagu Baku --}}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
         @foreach($kategoris as $kat)
-            <div class="fintech-card fintech-card-hover p-5 flex flex-col justify-between gap-3">
+            <div class="fintech-card fintech-card-hover p-4 sm:p-5 flex flex-col justify-between gap-3">
                 <div class="flex items-center justify-between">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">{{ $kat->nama_kategori }}</span>
                     <span class="w-8 h-8 rounded-full bg-[#E7F5EE] text-[#0E8A4E] flex items-center justify-center">
                         <span class="material-symbols-outlined text-base">account_balance_wallet</span>
                     </span>
                 </div>
-                <div class="text-xl font-extrabold text-[#0E8A4E] tabular-nums">Rp {{ number_format((float) $kat->default_pagu, 0, ',', '.') }}</div>
+                <div class="text-base sm:text-xl font-extrabold text-[#0E8A4E] tabular-nums">Rp {{ number_format((float) $kat->default_pagu, 0, ',', '.') }}</div>
             </div>
         @endforeach
     </div>
@@ -135,7 +135,7 @@
     {{-- Tabel Anggaran --}}
     <div class="fintech-card p-6">
         <div class="overflow-x-auto -mx-2 px-2">
-            <table class="w-full text-left border-separate border-spacing-y-1.5">
+            <table class="tabel-kartu w-full text-left border-separate border-spacing-y-1.5">
                 <thead>
                     <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                         <th class="pb-2 pl-3">Ormawa &amp; Kategori</th>
@@ -154,8 +154,8 @@
                                 <span class="font-bold text-slate-900 block">{{ $ang->ormawa->nama_ormawa }}</span>
                                 <span class="text-xs text-slate-400">{{ $ang->kategori->nama_kategori }}</span>
                             </td>
-                            <td class="py-3.5 px-3 text-xs font-medium text-slate-500 whitespace-nowrap">{{ $ang->periode }}</td>
-                            <td class="py-3.5 px-3 text-right text-xs font-semibold text-slate-600 tabular-nums whitespace-nowrap">
+                            <td data-label="Periode" class="py-3.5 px-3 text-xs font-medium text-slate-500 whitespace-nowrap">{{ $ang->periode }}</td>
+                            <td data-label="Pagu awal" class="py-3.5 px-3 text-right text-xs font-semibold text-slate-600 tabular-nums whitespace-nowrap">
                                 <span class="block">Rp {{ number_format((float) $ang->pagu_anggaran, 0, ',', '.') }}</span>
                                 @if((float) ($ang->computed_realokasi_neto ?? 0) !== 0.0)
                                     @php $neto = (float) $ang->computed_realokasi_neto; @endphp
@@ -164,9 +164,9 @@
                                     </span>
                                 @endif
                             </td>
-                            <td class="py-3.5 px-3 text-right text-xs font-semibold text-slate-600 tabular-nums whitespace-nowrap">Rp {{ number_format((float) $ang->computed_terpakai, 0, ',', '.') }}</td>
-                            <td class="py-3.5 px-3 text-right font-extrabold text-[#0E8A4E] tabular-nums whitespace-nowrap">Rp {{ number_format((float) $ang->saldo_tersedia, 0, ',', '.') }}</td>
-                            <td class="py-3.5 px-3 min-w-[150px]">
+                            <td data-label="Terpakai" class="py-3.5 px-3 text-right text-xs font-semibold text-slate-600 tabular-nums whitespace-nowrap">Rp {{ number_format((float) $ang->computed_terpakai, 0, ',', '.') }}</td>
+                            <td data-label="Saldo tersedia" class="py-3.5 px-3 text-right font-extrabold text-[#0E8A4E] tabular-nums whitespace-nowrap">Rp {{ number_format((float) $ang->saldo_tersedia, 0, ',', '.') }}</td>
+                            <td data-label="Serapan" class="py-3.5 px-3 min-w-[150px]">
                                 <div class="flex items-center justify-between text-xs font-bold mb-1.5">
                                     <span class="{{ $ang->computed_serapan < 50 ? 'text-rose-600' : 'text-[#0E8A4E]' }}">{{ number_format((float) $ang->computed_serapan, 1, ',', '.') }}%</span>
                                     <span class="text-[11px] font-medium text-slate-400">
@@ -181,7 +181,7 @@
                                     <div class="{{ $ang->computed_serapan < 50 ? 'bg-rose-500' : 'bg-[#0E8A4E]' }} h-full rounded-full" style="width: {{ min(100, $ang->computed_serapan) }}%"></div>
                                 </div>
                             </td>
-                            <td class="py-3.5 pr-3 pl-3 text-right rounded-r-2xl whitespace-nowrap">
+                            <td data-label="Status" class="py-3.5 pr-3 pl-3 text-right rounded-r-2xl whitespace-nowrap">
                                 @if($ang->isSelesai())
                                     <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500">
                                         <span class="w-2 h-2 rounded-full bg-slate-400"></span>

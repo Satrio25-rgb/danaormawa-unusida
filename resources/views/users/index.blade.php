@@ -69,7 +69,7 @@
             </form>
 
             <div class="overflow-x-auto -mx-2 px-2">
-                <table class="w-full text-left border-separate border-spacing-y-1.5">
+                <table class="tabel-kartu w-full text-left border-separate border-spacing-y-1.5">
                     <thead>
                         <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                             <th class="pb-2 pl-3">Pengguna &amp; Email</th>
@@ -92,11 +92,11 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td class="py-3.5 px-3 whitespace-nowrap">
+                                <td data-label="Role" class="py-3.5 px-3 whitespace-nowrap">
                                     <span class="px-3 py-1 rounded-full bg-[#F3F5F7] text-slate-700 text-[11px] font-bold uppercase">{{ $u->role }}</span>
                                 </td>
-                                <td class="py-3.5 px-3 text-xs font-medium text-slate-600">{{ $u->ormawa?->nama_ormawa ?? '-' }}</td>
-                                <td class="py-3.5 pr-3 pl-3 text-right rounded-r-2xl whitespace-nowrap">
+                                <td data-label="Ormawa" class="py-3.5 px-3 text-xs font-medium text-slate-600">{{ $u->ormawa?->nama_ormawa ?? '-' }}</td>
+                                <td data-aksi class="py-3.5 pr-3 pl-3 text-right rounded-r-2xl whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1.5">
                                         <button
                                             type="button"

@@ -17,13 +17,13 @@
     </div>
 
     {{-- Pill Status Filter Bar --}}
-    <div class="flex flex-wrap items-center gap-1.5 bg-white p-2 rounded-full shadow-pill w-fit max-w-full overflow-x-auto">
+    <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 bg-white p-2 rounded-3xl sm:rounded-full shadow-pill w-full sm:w-fit max-w-full">
         @php
             $statuses = ['' => 'Semua Status', 'diajukan' => 'Diajukan', 'revisi' => 'Perlu Revisi', 'disetujui' => 'Disetujui', 'dicairkan' => 'Dicairkan', 'selesai' => 'Selesai', 'ditolak' => 'Ditolak'];
         @endphp
         @foreach($statuses as $key => $label)
             <a href="{{ route('proposal.index', $key !== '' ? ['status' => $key] : []) }}"
-               class="px-4 py-2 rounded-full text-xs font-bold transition-all whitespace-nowrap {{ $statusFilter === $key ? 'bg-[#0E8A4E] text-white shadow-sm' : 'text-slate-500 hover:bg-[#F3F5F7] hover:text-slate-900' }}">
+               class="px-2 sm:px-4 py-2 rounded-full text-center text-xs font-bold transition-all whitespace-nowrap {{ $statusFilter === $key ? 'bg-[#0E8A4E] text-white shadow-sm' : 'text-slate-500 hover:bg-[#F3F5F7] hover:text-slate-900' }}">
                 {{ $label }}
             </a>
         @endforeach
@@ -32,7 +32,7 @@
     {{-- Airy Borderless Table Card --}}
     <div class="fintech-card p-6">
         <div class="overflow-x-auto -mx-2 px-2">
-            <table class="w-full text-left border-separate border-spacing-y-2">
+            <table class="tabel-kartu w-full text-left border-separate border-spacing-y-2">
                 <thead>
                     <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                         <th class="pb-2 pl-4">Ormawa &amp; Judul Kegiatan</th>
@@ -69,16 +69,16 @@
                                     </div>
                                 </div>
                             </td>
-                            <td class="py-4 px-4 whitespace-nowrap text-xs font-medium text-slate-500">
+                            <td data-label="Tanggal" class="py-4 px-4 whitespace-nowrap text-xs font-medium text-slate-500">
                                 {{ $proposal->tanggal_kegiatan->translatedFormat('d M Y') }}
                             </td>
-                            <td class="py-4 px-4 whitespace-nowrap">
+                            <td data-label="Status" class="py-4 px-4 whitespace-nowrap">
                                 <x-status-badge :status="$proposal->status_proposal" variant="minimal" />
                             </td>
-                            <td class="py-4 px-4 text-right font-extrabold text-slate-900 tabular-nums whitespace-nowrap">
+                            <td data-label="Nominal pengajuan" class="py-4 px-4 text-right font-extrabold text-slate-900 tabular-nums whitespace-nowrap">
                                 Rp {{ number_format((float) $proposal->nominal_pengajuan, 0, ',', '.') }}
                             </td>
-                            <td class="py-4 pr-4 pl-4 text-right whitespace-nowrap rounded-r-2xl">
+                            <td data-aksi class="py-4 pr-4 pl-4 text-right whitespace-nowrap rounded-r-2xl">
                                 <div class="inline-flex items-center gap-2">
                                     <a href="{{ route('files.proposal', $proposal) }}" target="_blank" class="px-3.5 py-2 rounded-full bg-[#F3F5F7] hover:bg-slate-200/80 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 transition-colors">
                                         <span class="material-symbols-outlined text-sm text-rose-500">picture_as_pdf</span>

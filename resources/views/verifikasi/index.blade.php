@@ -19,28 +19,28 @@
 
     {{-- Pill Navigation Tabs + Search Bar Row --}}
     <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-        <div class="flex flex-wrap items-center gap-1.5 bg-white p-2 rounded-full shadow-pill w-fit max-w-full overflow-x-auto">
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 bg-white p-2 rounded-3xl sm:rounded-full shadow-pill w-full sm:w-fit max-w-full">
             <a href="{{ route('verifikasi.index', ['tab' => 'proposal']) }}"
-               class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all whitespace-nowrap {{ $tab === 'proposal' ? 'bg-[#0E8A4E] text-white shadow-sm' : 'text-slate-500 hover:bg-[#F3F5F7] hover:text-slate-900' }}">
-                <span class="material-symbols-outlined text-base">inbox</span>
+               class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-2 rounded-full text-xs font-bold text-center transition-all sm:whitespace-nowrap {{ $tab === 'proposal' ? 'bg-[#0E8A4E] text-white shadow-sm' : 'text-slate-500 hover:bg-[#F3F5F7] hover:text-slate-900' }}">
+                <span class="material-symbols-outlined text-base hidden sm:inline">inbox</span>
                 <span>Proposal Masuk</span>
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold {{ $tab === 'proposal' ? 'bg-white/20 text-white' : 'bg-[#F3F5F7] text-slate-600' }}">{{ $counts['proposal'] }}</span>
             </a>
             <a href="{{ route('verifikasi.index', ['tab' => 'pencairan']) }}"
-               class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all whitespace-nowrap {{ $tab === 'pencairan' ? 'bg-[#0E8A4E] text-white shadow-sm' : 'text-slate-500 hover:bg-[#F3F5F7] hover:text-slate-900' }}">
-                <span class="material-symbols-outlined text-base">payments</span>
+               class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-2 rounded-full text-xs font-bold text-center transition-all sm:whitespace-nowrap {{ $tab === 'pencairan' ? 'bg-[#0E8A4E] text-white shadow-sm' : 'text-slate-500 hover:bg-[#F3F5F7] hover:text-slate-900' }}">
+                <span class="material-symbols-outlined text-base hidden sm:inline">payments</span>
                 <span>Menunggu Pencairan</span>
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold {{ $tab === 'pencairan' ? 'bg-white/20 text-white' : 'bg-[#F3F5F7] text-slate-600' }}">{{ $counts['pencairan'] }}</span>
             </a>
             <a href="{{ route('verifikasi.index', ['tab' => 'lpj']) }}"
-               class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all whitespace-nowrap {{ $tab === 'lpj' ? 'bg-[#0E8A4E] text-white shadow-sm' : 'text-slate-500 hover:bg-[#F3F5F7] hover:text-slate-900' }}">
-                <span class="material-symbols-outlined text-base">receipt_long</span>
+               class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-2 rounded-full text-xs font-bold text-center transition-all sm:whitespace-nowrap {{ $tab === 'lpj' ? 'bg-[#0E8A4E] text-white shadow-sm' : 'text-slate-500 hover:bg-[#F3F5F7] hover:text-slate-900' }}">
+                <span class="material-symbols-outlined text-base hidden sm:inline">receipt_long</span>
                 <span>Verifikasi LPJ</span>
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold {{ $tab === 'lpj' ? 'bg-white/20 text-white' : 'bg-[#F3F5F7] text-slate-600' }}">{{ $counts['lpj'] }}</span>
             </a>
             <a href="{{ route('verifikasi.index', ['tab' => 'arsip']) }}"
-               class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all whitespace-nowrap {{ $tab === 'arsip' ? 'bg-[#0E8A4E] text-white shadow-sm' : 'text-slate-500 hover:bg-[#F3F5F7] hover:text-slate-900' }}">
-                <span class="material-symbols-outlined text-base">inventory_2</span>
+               class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-2 rounded-full text-xs font-bold text-center transition-all sm:whitespace-nowrap {{ $tab === 'arsip' ? 'bg-[#0E8A4E] text-white shadow-sm' : 'text-slate-500 hover:bg-[#F3F5F7] hover:text-slate-900' }}">
+                <span class="material-symbols-outlined text-base hidden sm:inline">inventory_2</span>
                 <span>Arsip</span>
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold {{ $tab === 'arsip' ? 'bg-white/20 text-white' : 'bg-[#F3F5F7] text-slate-600' }}">{{ $counts['arsip'] }}</span>
             </a>
@@ -71,7 +71,7 @@
             </div>
 
             <div class="overflow-x-auto -mx-2 px-2">
-                <table class="w-full text-left border-separate border-spacing-y-1.5">
+                <table class="tabel-kartu w-full text-left border-separate border-spacing-y-1.5">
                     <thead>
                         <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                             <th class="pb-2 pl-3">Ormawa &amp; Kegiatan</th>
@@ -91,13 +91,13 @@
                                         <span class="font-bold text-slate-900 text-[13.5px] block leading-snug">{{ $item->proposal->judul_kegiatan }}</span>
                                         <span class="text-[11px] text-slate-400">{{ $item->buktiNotas->count() }} bukti nota</span>
                                     </td>
-                                    <td class="py-3.5 px-3 text-xs text-slate-500 whitespace-nowrap">
+                                    <td data-label="Tanggal" class="py-3.5 px-3 text-xs text-slate-500 whitespace-nowrap">
                                         {{ $item->tanggal_upload?->translatedFormat('d M Y') }}
                                     </td>
-                                    <td class="py-3.5 px-3 whitespace-nowrap">
+                                    <td data-label="Status" class="py-3.5 px-3 whitespace-nowrap">
                                         <x-status-badge :status="$item->status_lpj" type="lpj" variant="minimal" />
                                     </td>
-                                    <td class="py-3.5 pr-3 pl-3 text-right font-extrabold text-slate-900 tabular-nums whitespace-nowrap rounded-r-2xl">
+                                    <td data-label="Nominal" class="py-3.5 pr-3 pl-3 text-right font-extrabold text-slate-900 tabular-nums whitespace-nowrap rounded-r-2xl">
                                         Rp {{ number_format((float) $item->total_realisasi, 0, ',', '.') }}
                                     </td>
                                 </tr>
@@ -114,13 +114,13 @@
                                         <span class="font-bold text-slate-900 text-[13.5px] block leading-snug">{{ $item->judul_kegiatan }}</span>
                                         <span class="text-[11px] text-slate-400">PROP-{{ str_pad((string) $item->id_proposal, 4, '0', STR_PAD_LEFT) }}</span>
                                     </td>
-                                    <td class="py-3.5 px-3 text-xs text-slate-500 whitespace-nowrap">
+                                    <td data-label="Tanggal" class="py-3.5 px-3 text-xs text-slate-500 whitespace-nowrap">
                                         {{ $item->tanggal_kegiatan->translatedFormat('d M Y') }}
                                     </td>
-                                    <td class="py-3.5 px-3 whitespace-nowrap">
+                                    <td data-label="Status" class="py-3.5 px-3 whitespace-nowrap">
                                         <x-status-badge :status="$item->status_proposal" variant="minimal" />
                                     </td>
-                                    <td class="py-3.5 pr-3 pl-3 text-right font-extrabold text-slate-900 tabular-nums whitespace-nowrap rounded-r-2xl">
+                                    <td data-label="Nominal" class="py-3.5 pr-3 pl-3 text-right font-extrabold text-slate-900 tabular-nums whitespace-nowrap rounded-r-2xl">
                                         Rp {{ number_format((float) $item->nominal_pengajuan, 0, ',', '.') }}
                                     </td>
                                 </tr>
@@ -136,7 +136,7 @@
         </div>
 
         {{-- RIGHT: Pinned Detail & Action Panel --}}
-        <div class="lg:col-span-5 fintech-card p-6 sticky top-24">
+        <div id="detail" class="lg:col-span-5 fintech-card p-6 lg:sticky lg:top-24 scroll-mt-24">
             @if($tab === 'lpj' && $selectedLpj)
                 <div class="space-y-5">
                     <div class="pb-4 border-b border-slate-100">
@@ -361,3 +361,12 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+// Di layar sempit, langsung tampilkan detail berkas yang baru diketuk.
+if (new URLSearchParams(location.search).has('selected') && matchMedia('(max-width: 1023px)').matches) {
+    document.getElementById('detail')?.scrollIntoView();
+}
+</script>
+@endpush
