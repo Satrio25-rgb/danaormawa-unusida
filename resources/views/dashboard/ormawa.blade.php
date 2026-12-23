@@ -1,5 +1,9 @@
 @extends('layouts.app', ['title' => 'Dashboard Ormawa - DanaOrmawa UNUSIDA', 'pageTitle' => 'Beranda Ormawa'])
 
+@push('vendor-scripts')
+<script src="{{ asset('vendor/chartjs/chart.umd.min.js') }}"></script>
+@endpush
+
 @section('content')
 @php
     $displayOrmawa = $user->ormawa?->nama_ormawa ?? $user->nama;

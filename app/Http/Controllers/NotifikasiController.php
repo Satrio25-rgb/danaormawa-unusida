@@ -13,7 +13,8 @@ class NotifikasiController extends Controller
     {
         $notifikasis = Notifikasi::where('id_user', $request->user()->id_user)
             ->latest('created_at')
-            ->get();
+            ->orderByDesc('id_notifikasi')
+            ->paginate(15);
 
         return view('notifikasi.index', [
             'notifikasis' => $notifikasis,

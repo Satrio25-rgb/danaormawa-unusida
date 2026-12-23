@@ -24,7 +24,8 @@ class LpjController extends Controller
             ->whereIn('status_proposal', ['dicairkan', 'selesai'])
             ->when($user->role === 'ormawa', fn ($q) => $q->where('id_ormawa', $user->id_ormawa))
             ->latest('created_at')
-            ->get();
+            ->orderByDesc('id_proposal')
+            ->paginate(10);
 
         return view('lpj.index', [
             'proposals' => $proposalsSiapLpj,

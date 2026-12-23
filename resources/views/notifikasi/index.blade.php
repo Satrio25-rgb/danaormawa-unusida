@@ -66,5 +66,7 @@
             </div>
         @endforelse
     </div>
+
+    {{ $notifikasis->links('layouts.partials.pagination') }}
 </div>
 @endsection

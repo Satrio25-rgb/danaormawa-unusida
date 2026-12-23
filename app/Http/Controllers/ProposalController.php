@@ -27,7 +27,9 @@ class ProposalController extends Controller
             ->when($user->role === 'ormawa', fn ($q) => $q->where('id_ormawa', $user->id_ormawa))
             ->when($statusFilter !== '', fn ($q) => $q->where('status_proposal', $statusFilter))
             ->latest('created_at')
-            ->get();
+            ->orderByDesc('id_proposal')
+            ->paginate(15)
+            ->withQueryString();
 
         return view('proposal.index', [
             'proposals' => $proposals,

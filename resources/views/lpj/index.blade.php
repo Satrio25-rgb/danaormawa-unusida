@@ -81,5 +81,7 @@
             </div>
         @endforelse
     </div>
+
+    {{ $proposals->links('layouts.partials.pagination') }}
 </div>
 @endsection

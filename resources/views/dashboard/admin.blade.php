@@ -1,5 +1,9 @@
 @extends('layouts.app', ['title' => 'Dashboard Internal - DanaOrmawa UNUSIDA', 'pageTitle' => 'Beranda'])
 
+@push('vendor-scripts')
+<script src="{{ asset('vendor/chartjs/chart.umd.min.js') }}"></script>
+@endpush
+
 @section('content')
 @php
     $persenGlobal = $stats['total_pagu'] > 0 ? round(($stats['total_terpakai'] / $stats['total_pagu']) * 100, 1) : 0.0;
