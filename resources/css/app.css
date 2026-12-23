@@ -145,3 +145,10 @@
 ::-webkit-scrollbar-thumb:hover {
     background: rgba(100, 116, 139, 0.6);
 }
+
+/* Fade halus antarhalaman (diabaikan browser yang belum mendukung) */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+}
