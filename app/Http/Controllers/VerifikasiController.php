@@ -37,13 +37,13 @@ class VerifikasiController extends Controller
             'arsip' => Proposal::whereIn('status_proposal', ['dicairkan', 'selesai', 'ditolak'])->count(),
         ];
 
-        $proposals = collect();
-        $lpjs = collect();
+        $proposals = null;
+        $lpjs = null;
         $selectedProposal = null;
         $selectedLpj = null;
 
         if ($tab === 'lpj') {
-            $lpjs = Lpj::with(['proposal.ormawa', 'proposal.anggaran.kategori', 'proposal.pencairan', 'buktiNotas', 'pengunggah'])
+            $query = Lpj::with(['proposal.ormawa', 'proposal.anggaran.kategori', 'proposal.pencairan', 'buktiNotas', 'pengunggah'])
                 ->whereIn('status_lpj', ['diajukan', 'revisi'])
                 ->when($search !== '', function ($q) use ($search): void {
                     $q->whereHas('proposal', function ($p) use ($search): void {
@@ -52,11 +52,10 @@ class VerifikasiController extends Controller
                     });
                 })
                 ->latest('tanggal_upload')
-                ->get();
+                ->orderByDesc('id_lpj');
 
-            $selectedLpj = $selectedId
-                ? $lpjs->firstWhere('id_lpj', $selectedId)
-                : $lpjs->first();
+            $lpjs = (clone $query)->paginate(10)->appends($this->parameterHalaman($tab, $search));
+            $selectedLpj = $selectedId ? $query->find($selectedId) : $lpjs->first();
         } else {
             $statusList = match ($tab) {
                 'pencairan' => ['disetujui'],
@@ -64,18 +63,20 @@ class VerifikasiController extends Controller
                 default => ['diajukan', 'revisi'],
             };
 
-            $proposals = Proposal::with(['ormawa', 'anggaran.kategori', 'pengaju', 'pencairan.verifikator', 'lpj.buktiNotas'])
+            $query = Proposal::with(['ormawa', 'anggaran.kategori', 'pengaju', 'pencairan.verifikator', 'lpj.buktiNotas'])
                 ->whereIn('status_proposal', $statusList)
                 ->when($search !== '', function ($q) use ($search): void {
-                    $q->where('judul_kegiatan', 'like', "%{$search}%")
-                        ->orWhereHas('ormawa', fn ($o) => $o->where('nama_ormawa', 'like', "%{$search}%"));
+                    // Dikelompokkan agar "atau nama Ormawa" tidak menembus filter status tab.
+                    $q->where(function ($w) use ($search): void {
+                        $w->where('judul_kegiatan', 'like', "%{$search}%")
+                            ->orWhereHas('ormawa', fn ($o) => $o->where('nama_ormawa', 'like', "%{$search}%"));
+                    });
                 })
                 ->latest('created_at')
-                ->get();
+                ->orderByDesc('id_proposal');
 
-            $selectedProposal = $selectedId
-                ? $proposals->firstWhere('id_proposal', $selectedId)
-                : $proposals->first();
+            $proposals = (clone $query)->paginate(10)->appends($this->parameterHalaman($tab, $search));
+            $selectedProposal = $selectedId ? $query->find($selectedId) : $proposals->first();
         }
 
         $selectedSerapan = 0.0;
@@ -95,6 +96,16 @@ class VerifikasiController extends Controller
             'selectedLpj' => $selectedLpj,
             'selectedSerapan' => $selectedSerapan,
         ]);
+    }
+
+    /**
+     * Parameter yang dibawa tautan halaman; "selected" sengaja tidak ikut.
+     *
+     * @return array<string, string|null>
+     */
+    private function parameterHalaman(string $tab, string $search): array
+    {
+        return ['tab' => $tab, 'q' => $search !== '' ? $search : null];
     }
 
     public function prosesProposal(Request $request, Proposal $proposal): RedirectResponse

@@ -5,14 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Anggaran;
 use App\Models\Lpj;
 use App\Models\Notifikasi;
-use App\Models\Ormawa;
-use App\Models\Pencairan;
 use App\Models\Proposal;
 use App\Models\Realokasi;
 use App\Services\AnggaranService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -45,53 +42,6 @@ class DashboardController extends Controller
 
         $selectedPeriode = $request->string('periode')->toString() ?: $defaultPeriode;
 
-        $ormawaAktif = Ormawa::where('status_aktif', true)
-            ->orderBy('nama_ormawa')
-            ->get();
-
-        $allAnggaransPeriode = Anggaran::with(['ormawa', 'kategori'])
-            ->withRingkasanKeuangan()
-            ->where('periode', $selectedPeriode)
-            ->get()
-            ->map(function (Anggaran $anggaran): Anggaran {
-                $anggaran->setAttribute('computed_terpakai', $this->anggaranService->hitungDanaTerpakai($anggaran));
-                $anggaran->setAttribute('computed_serapan', $this->anggaranService->hitungPersentaseSerapan($anggaran));
-                $anggaran->setAttribute('computed_realokasi_neto', $this->anggaranService->hitungRealokasiNeto($anggaran));
-
-                return $anggaran;
-            });
-
-        $totalRealisasiKampus = (float) $allAnggaransPeriode->sum('computed_terpakai');
-        $totalPaguKampus = (float) $allAnggaransPeriode->sum('pagu_anggaran');
-
-        $chartKategori = $allAnggaransPeriode
-            ->groupBy(fn (Anggaran $a): string => $a->kategori->nama_kategori ?? 'Lainnya')
-            ->map(function (Collection $group, string $namaKategori): array {
-                $pagu = (float) $group->sum('pagu_anggaran');
-                $realisasi = (float) $group->sum('computed_terpakai');
-
-                return [
-                    'label' => $namaKategori,
-                    'pagu' => $pagu,
-                    'realisasi' => $realisasi,
-                    'persentase' => $pagu > 0 ? round(($realisasi / $pagu) * 100, 1) : 0.0,
-                ];
-            })
-            ->values();
-
-        $pencairanKampus = Pencairan::query()
-            ->where('status_pencairan', 'berhasil')
-            ->whereHas('proposal.anggaran', fn ($q) => $q->where('periode', $selectedPeriode))
-            ->orderBy('tanggal_cair')
-            ->get();
-
-        $anchorDate = $allAnggaransPeriode->min('tanggal_mulai')
-            ? Carbon::parse($allAnggaransPeriode->min('tanggal_mulai'))->startOfMonth()
-            : now()->startOfYear();
-
-        $chartBulanan = $this->buildMonthlySeries($pencairanKampus, $anchorDate, $totalPaguKampus);
-        $sparklineData = $this->buildSparklineSeries($pencairanKampus, $anchorDate, $totalRealisasiKampus);
-
         if ($user->role === 'ormawa') {
             $anggaran = Anggaran::with(['ormawa', 'kategori'])
                 ->withRingkasanKeuangan()
@@ -120,20 +70,6 @@ class DashboardController extends Controller
                 ->latest('created_at')
                 ->get();
 
-            $pencairanOrmawa = $proposals
-                ->pluck('pencairan')
-                ->filter(fn ($p): bool => $p !== null && $p->status_pencairan === 'berhasil');
-
-            $ormawaAnchor = $anggaran?->tanggal_mulai
-                ? Carbon::parse($anggaran->tanggal_mulai)->startOfMonth()
-                : $anchorDate;
-
-            $chartBulananOrmawa = $this->buildMonthlySeries(
-                $pencairanOrmawa,
-                $ormawaAnchor,
-                (float) ($anggaran?->pagu_anggaran ?? 0)
-            );
-
             $proposalButuhLpj = $isArsipPeriode
                 ? null
                 : $proposals->first(
@@ -154,27 +90,26 @@ class DashboardController extends Controller
                 'notifikasis' => $notifikasis,
                 'periodes' => $periodes,
                 'selectedPeriode' => $anggaran?->periode ?? $selectedPeriode,
-                'ormawaAktif' => $ormawaAktif,
-                'totalRealisasiKampus' => $totalRealisasiKampus,
-                'chartBulanan' => $chartBulananOrmawa,
-                'chartKategori' => $chartKategori,
-                'sparklineData' => $sparklineData,
                 'proposalButuhLpj' => $proposalButuhLpj,
             ]);
         }
 
         // Dashboard Eksekutif untuk DPM, Biro Kemahasiswaan, dan Biro Keuangan
-        $anggarans = $allAnggaransPeriode->isNotEmpty()
-            ? $allAnggaransPeriode
-            : Anggaran::with(['ormawa', 'kategori'])
-                ->latest('id_anggaran')
-                ->get()
-                ->map(function (Anggaran $anggaran): Anggaran {
-                    $anggaran->setAttribute('computed_terpakai', $this->anggaranService->hitungDanaTerpakai($anggaran));
-                    $anggaran->setAttribute('computed_serapan', $this->anggaranService->hitungPersentaseSerapan($anggaran));
+        $anggarans = Anggaran::with(['ormawa', 'kategori'])
+            ->withRingkasanKeuangan()
+            ->where('periode', $selectedPeriode)
+            ->get();
 
-                    return $anggaran;
-                });
+        if ($anggarans->isEmpty()) {
+            $anggarans = Anggaran::with(['ormawa', 'kategori'])
+                ->latest('id_anggaran')
+                ->get();
+        }
+
+        $anggarans->each(fn (Anggaran $anggaran) => $anggaran->setAttribute(
+            'computed_terpakai',
+            $this->anggaranService->hitungDanaTerpakai($anggaran)
+        ));
 
         $isArsipPeriode = $anggarans->isNotEmpty() && $anggarans->every(fn (Anggaran $a): bool => $a->isSelesai());
         $anggaranIds = $anggarans->pluck('id_anggaran');
@@ -217,93 +152,8 @@ class DashboardController extends Controller
             'notifikasis' => $notifikasis,
             'periodes' => $periodes,
             'selectedPeriode' => $selectedPeriode,
-            'ormawaAktif' => $ormawaAktif,
-            'chartBulanan' => $chartBulanan,
-            'chartKategori' => $chartKategori,
-            'sparklineData' => $sparklineData,
             'minSisaHari' => $minSisaHari,
             'batasEvaluasiTerdekat' => $batasEvaluasiTerdekat,
         ]);
-    }
-
-    /**
-     * @param  Collection<int, Pencairan>  $pencairans
-     * @return list<array{label: string, realisasi: float, persentase: float}>
-     */
-    private function buildMonthlySeries(Collection $pencairans, Carbon $anchorDate, float $paguBasis): array
-    {
-        $buckets = [];
-        for ($i = 0; $i < 6; $i++) {
-            $month = $anchorDate->copy()->addMonths($i);
-            $key = $month->format('Y-m');
-            $buckets[$key] = [
-                'label' => $month->translatedFormat('M'),
-                'realisasi' => 0.0,
-            ];
-        }
-
-        foreach ($pencairans as $pencairan) {
-            if (! $pencairan->tanggal_cair) {
-                continue;
-            }
-            $key = Carbon::parse($pencairan->tanggal_cair)->format('Y-m');
-            if (isset($buckets[$key])) {
-                $buckets[$key]['realisasi'] += (float) $pencairan->nominal_cair;
-            } else {
-                $monthLabel = Carbon::parse($pencairan->tanggal_cair)->translatedFormat('M');
-                $firstKey = array_key_first($buckets);
-                if ($firstKey !== null) {
-                    $buckets[$key] = [
-                        'label' => $monthLabel,
-                        'realisasi' => (float) $pencairan->nominal_cair,
-                    ];
-                }
-            }
-        }
-
-        $buckets = array_slice($buckets, -6, 6, true);
-        $totalSeries = array_sum(array_column($buckets, 'realisasi'));
-        $denominator = $paguBasis > 0 ? $paguBasis : max(1.0, $totalSeries);
-
-        return array_values(array_map(function (array $row) use ($denominator): array {
-            return [
-                'label' => $row['label'],
-                'realisasi' => round($row['realisasi'], 2),
-                'persentase' => round(($row['realisasi'] / $denominator) * 100, 1),
-            ];
-        }, $buckets));
-    }
-
-    /**
-     * @param  Collection<int, Pencairan>  $pencairans
-     * @return list<array{label: string, value: float}>
-     */
-    private function buildSparklineSeries(Collection $pencairans, Carbon $anchorDate, float $totalRealisasi): array
-    {
-        $points = [];
-        $running = 0.0;
-
-        for ($i = 0; $i < 6; $i++) {
-            $month = $anchorDate->copy()->addMonths($i);
-            $key = $month->format('Y-m');
-            $monthSum = (float) $pencairans
-                ->filter(fn (Pencairan $p): bool => $p->tanggal_cair && Carbon::parse($p->tanggal_cair)->format('Y-m') === $key)
-                ->sum('nominal_cair');
-
-            $running += $monthSum;
-            $points[] = [
-                'label' => $month->translatedFormat('M Y'),
-                'value' => round($running, 2),
-            ];
-        }
-
-        if ($running <= 0 && $totalRealisasi > 0) {
-            $multipliers = [0.15, 0.32, 0.48, 0.66, 0.84, 1.0];
-            foreach ($points as $idx => $pt) {
-                $points[$idx]['value'] = round($totalRealisasi * $multipliers[$idx], 2);
-            }
-        }
-
-        return $points;
     }
 }
