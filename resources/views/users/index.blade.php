@@ -59,6 +59,15 @@
                 <span class="px-3 py-1 rounded-full bg-[#E7F5EE] text-[#0E8A4E] text-xs font-bold">{{ $users->total() }} Akun</span>
             </div>
 
+            <form method="GET" action="{{ route('users.index') }}" class="flex flex-wrap items-center gap-2 py-3">
+                <input type="text" name="cari" value="{{ $cari }}" aria-label="Cari pengguna" placeholder="Cari nama, email, atau Ormawa"
+                       class="flex-1 min-w-0 px-4 py-2.5 rounded-full bg-[#F3F5F7] text-sm focus:outline-none focus:ring-2 focus:ring-[#0E8A4E]">
+                <button type="submit" class="px-5 py-2.5 rounded-full bg-[#0E8A4E] text-white text-xs font-bold">Cari</button>
+                @if ($cari !== '')
+                    <a href="{{ route('users.index') }}" class="px-3 py-2.5 text-xs font-bold text-slate-500">Hapus</a>
+                @endif
+            </form>
+
             <div class="overflow-x-auto -mx-2 px-2">
                 <table class="w-full text-left border-separate border-spacing-y-1.5">
                     <thead>
@@ -70,7 +79,7 @@
                         </tr>
                     </thead>
                     <tbody class="text-sm">
-                        @foreach($users as $u)
+                        @forelse($users as $u)
                             <tr class="hover:bg-[#F7F9FA] transition-colors">
                                 <td class="py-3.5 pl-3 pr-3 rounded-l-2xl">
                                     <div class="flex items-center gap-3">
@@ -111,7 +120,11 @@
                                     </div>
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="4" class="py-10 text-center text-sm text-slate-400">Tidak ada akun yang cocok dengan pencarian.</td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
