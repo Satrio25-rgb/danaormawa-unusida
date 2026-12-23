@@ -102,7 +102,7 @@
                                             Edit
                                         </button>
                                         <form action="{{ route('users.reset-password', $u) }}" method="POST"
-                                              onsubmit="return confirm('Reset password untuk akun {{ $u->email }}? Password sementara baru akan dibuat untuk estafet kepengurusan.');">
+                                              data-confirm="Reset password untuk akun {{ $u->email }}? Password sementara baru akan dibuat untuk estafet kepengurusan.">
                                             @csrf
                                             <button type="submit" class="px-3.5 py-1.5 rounded-full bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white text-xs font-bold transition-colors">
                                                 Reset Password
