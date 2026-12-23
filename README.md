@@ -7,7 +7,7 @@ Aplikasi berbasis web untuk mengelola anggaran, proposal kegiatan, pencairan dan
 Dibangun menggunakan Laravel dengan pendekatan MVC dan Service Layer, serta dilengkapi mekanisme evaluasi serapan anggaran otomatis.
 
 ![Laravel](https://img.shields.io/badge/Laravel-MVC%20%2B%20Service%20Layer-FF2D20?logo=laravel&logoColor=white)
-![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-10%20Tabel-4479A1?logo=mysql&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-UI-06B6D4?logo=tailwindcss&logoColor=white)
 ![Chart.js](https://img.shields.io/badge/Chart.js-Visualization-FF6384?logo=chartdotjs&logoColor=white)
@@ -246,7 +246,7 @@ Menampilkan antarmuka pengelolaan realokasi dana oleh DPM.
 
 | Teknologi | Kegunaan |
 |---|---|
-| PHP 8.2+ | Bahasa pemrograman backend |
+| PHP 8.3+ | Bahasa pemrograman backend |
 | Laravel | Framework aplikasi |
 | MySQL | Basis data |
 | Blade | Template engine |
@@ -263,7 +263,7 @@ Menampilkan antarmuka pengelolaan realokasi dana oleh DPM.
 
 Pastikan perangkat telah memiliki:
 
-- PHP 8.2 atau lebih baru.
+- PHP 8.3 atau lebih baru.
 - Composer.
 - MySQL.
 - Node.js dan npm.

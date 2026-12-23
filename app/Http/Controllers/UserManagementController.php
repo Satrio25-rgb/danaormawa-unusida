@@ -15,14 +15,24 @@ use Illuminate\View\View;
 
 class UserManagementController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $users = User::with('ormawa')->orderBy('role')->orderBy('nama')->orderBy('id_user')->paginate(50);
+        $cari = trim($request->string('cari')->toString());
+
+        $users = User::with('ormawa')
+            ->when($cari !== '', fn ($query) => $query->where(fn ($q) => $q
+                ->where('nama', 'like', "%{$cari}%")
+                ->orWhere('email', 'like', "%{$cari}%")
+                ->orWhereHas('ormawa', fn ($o) => $o->where('nama_ormawa', 'like', "%{$cari}%"))))
+            ->orderBy('role')->orderBy('nama')->orderBy('id_user')
+            ->paginate(50)
+            ->withQueryString();
         $ormawas = Ormawa::orderBy('nama_ormawa')->get();
 
         return view('users.index', [
             'users' => $users,
             'ormawas' => $ormawas,
+            'cari' => $cari,
         ]);
     }
 
