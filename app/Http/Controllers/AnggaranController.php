@@ -125,6 +125,8 @@ class AnggaranController extends Controller
         $validated = $request->validate([
             'nama_ormawa' => ['required', 'string', 'max:150', 'unique:ormawa,nama_ormawa'],
             'jenis_ormawa' => ['required', 'string', 'in:HIMA,UKM,BEM Fakultas,BEM Univ,DPM,KPU'],
+        ], [
+            'nama_ormawa.unique' => 'Nama Ormawa sudah terdaftar.',
         ]);
 
         Ormawa::create([
