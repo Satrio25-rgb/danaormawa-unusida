@@ -77,7 +77,7 @@
                                 <label for="nominal_pengajuan" class="text-xs font-bold text-slate-700 block">Nominal Pengajuan (IDR) <span class="text-rose-500">*</span></label>
                                 <div class="relative flex items-center">
                                     <span class="absolute left-4 text-xs font-bold text-slate-400 pointer-events-none">Rp</span>
-                                    <input id="nominal_pengajuan" name="nominal_pengajuan" value="{{ old('nominal_pengajuan') }}" required min="1" step="1000"
+                                    <input id="nominal_pengajuan" name="nominal_pengajuan" value="{{ old('nominal_pengajuan') }}" required min="1" step="1"
                                            data-max-saldo="{{ (float) $anggaran->saldo_tersedia }}"
                                            class="w-full h-12 pl-11 pr-4 rounded-2xl bg-[#F3F5F7] text-sm font-bold text-slate-900 text-right tabular-nums focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#0E8A4E]/30 transition-all"
                                            placeholder="0" type="number"/>

@@ -293,6 +293,16 @@ class RealokasiService
 
             if ($keputusan === 'disetujui') {
                 $this->pastikanPeriodeSama($realokasi->anggaranAsal, $realokasi->anggaranTujuan);
+
+                // Draf berstatus revisi tidak ikut terhitung sebagai dana terplot,
+                // jadi sisa dana beku harus diperiksa ulang saat akan disetujui.
+                $asal = Anggaran::lockForUpdate()->findOrFail($realokasi->id_anggaran_asal);
+
+                if ((float) $realokasi->nominal_realokasi > $this->hitungSisaBelumDiplot($asal, $realokasi->id_realokasi)) {
+                    throw ValidationException::withMessages([
+                        'nominal_realokasi' => 'Nominal draf melebihi sisa dana beku yang belum di-plotting. Kembalikan atau tolak draf ini.',
+                    ]);
+                }
             }
 
             if ($realokasi->anggaranTujuan->ormawa->isDilarangRealokasi()) {

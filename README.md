@@ -360,6 +360,17 @@ Ormawa dan akun lain ditambahkan lewat aplikasi setelah login. Jika database sud
 
 ---
 
+### Batas Unggah PHP
+
+Aplikasi menerima proposal dan bukti nota hingga 5 MB serta LPJ hingga 10 MB, sedangkan batas bawaan PHP hanya 2 MB per berkas. Atur pada `php.ini` server:
+
+```ini
+upload_max_filesize = 12M
+post_max_size = 64M
+```
+
+---
+
 ## 11. Scheduler Evaluasi Anggaran
 
 Evaluasi anggaran dapat dijalankan secara manual:
