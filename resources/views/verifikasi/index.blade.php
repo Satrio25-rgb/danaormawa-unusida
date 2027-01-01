@@ -191,6 +191,8 @@
                         @endforeach
                     </div>
 
+                    <x-jejak-persetujuan :jejak="$selectedLpj->proposal->jejakPersetujuan" />
+
                     <form action="{{ route('verifikasi.lpj', $selectedLpj) }}" method="POST" class="space-y-4 pt-4 border-t border-slate-100">
                         @csrf
                         <div>
@@ -279,6 +281,8 @@
                         </div>
                         <span class="px-3 py-1 rounded-full bg-white text-[#0E8A4E] text-xs font-bold shrink-0 shadow-xs">Buka PDF</span>
                     </a>
+
+                    <x-jejak-persetujuan :jejak="$selectedProposal->jejakPersetujuan" />
 
                     {{-- Action Panel by Tab & Role --}}
                     @if($tab === 'proposal' && $user->hasRole('kemahasiswaan') && in_array($selectedProposal->status_proposal, ['diajukan', 'revisi']))

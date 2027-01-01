@@ -43,7 +43,7 @@ class VerifikasiController extends Controller
         $selectedLpj = null;
 
         if ($tab === 'lpj') {
-            $query = Lpj::with(['proposal.ormawa', 'proposal.anggaran.kategori', 'proposal.pencairan', 'buktiNotas', 'pengunggah'])
+            $query = Lpj::with(['proposal.ormawa', 'proposal.anggaran.kategori', 'proposal.pencairan', 'proposal.jejakPersetujuan', 'buktiNotas', 'pengunggah'])
                 ->whereIn('status_lpj', ['diajukan', 'revisi'])
                 ->when($search !== '', function ($q) use ($search): void {
                     $q->whereHas('proposal', function ($p) use ($search): void {
@@ -63,7 +63,7 @@ class VerifikasiController extends Controller
                 default => ['diajukan', 'revisi'],
             };
 
-            $query = Proposal::with(['ormawa', 'anggaran.kategori', 'pengaju', 'pencairan.verifikator', 'lpj.buktiNotas'])
+            $query = Proposal::with(['ormawa', 'anggaran.kategori', 'pengaju', 'pencairan.verifikator', 'lpj.buktiNotas', 'jejakPersetujuan'])
                 ->whereIn('status_proposal', $statusList)
                 ->when($search !== '', function ($q) use ($search): void {
                     // Dikelompokkan agar "atau nama Ormawa" tidak menembus filter status tab.
