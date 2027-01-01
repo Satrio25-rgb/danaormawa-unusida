@@ -259,6 +259,18 @@ Menampilkan antarmuka pengelolaan realokasi dana oleh DPM.
 
 ## 10. Instalasi dan Konfigurasi
 
+### Versi Portable (Windows 64-bit, paling mudah)
+
+Tidak perlu XAMPP, Laragon, PHP, Composer, atau Node.js.
+
+1. Unduh [DanaOrmawa-windows-portable.zip](https://github.com/Satrio25-rgb/danaormawa-unusida/releases/latest/download/DanaOrmawa-windows-portable.zip).
+2. Ekstrak seluruh isi ZIP.
+3. Klik dua kali `mulai.bat`, lalu browser membuka `http://127.0.0.1:8000`.
+
+Jika muncul peringatan SmartScreen, pilih **More info** lalu **Run anyway**. Versi ini berisi data demo dan hanya untuk dicoba di komputer sendiri.
+
+Bagian di bawah ini untuk pengembang yang menjalankan dari source code.
+
 ### Persyaratan Sistem
 
 Pastikan perangkat telah memiliki:
@@ -271,7 +283,7 @@ Pastikan perangkat telah memiliki:
 
 Pada lingkungan Windows, Laragon dapat digunakan untuk mempermudah konfigurasi server lokal.
 
-### Cara Cepat (Windows)
+### Cara Cepat dari Source Code (Windows)
 
 Setelah clone, klik dua kali `jalankan.bat`, atau jalankan dari Terminal Laragon:
 
