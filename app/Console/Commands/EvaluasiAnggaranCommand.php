@@ -107,12 +107,14 @@ class EvaluasiAnggaranCommand extends Command
             } elseif ($bulanBerjalan >= 5) {
                 $judulPeringatan = 'Peringatan Evaluasi Bulan ke-5 (Periode '.$anggaran->periode.')';
 
-                $sudahDikirimHariIni = Notifikasi::where('judul', $judulPeringatan)
+                // Cukup sekali per periode. Nama Ormawa ikut dicocokkan karena akun
+                // bisa saja pindahan dari Ormawa lain yang sudah pernah diperingatkan.
+                $sudahDikirim = Notifikasi::where('judul', $judulPeringatan)
+                    ->where('pesan', 'like', '%Serapan anggaran '.$anggaran->ormawa->nama_ormawa.' saat ini%')
                     ->whereIn('id_user', $anggaran->ormawa->users()->pluck('id_user'))
-                    ->whereDate('created_at', $evalDate->toDateString())
                     ->exists();
 
-                if (! $sudahDikirimHariIni) {
+                if (! $sudahDikirim) {
                     $this->notifikasiService->kirimKeOrmawa(
                         $anggaran->id_ormawa,
                         $judulPeringatan,
