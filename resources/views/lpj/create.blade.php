@@ -54,8 +54,8 @@
             </div>
 
             <div class="space-y-2">
-                <label for="file_lpj" class="text-xs font-bold text-slate-700 block">Dokumen Ringkasan LPJ (PDF — Publik setelah Valid) <span class="text-rose-500">*</span></label>
-                <p class="text-xs text-slate-400">Akan dipublikasikan ke Portal Transparansi Publik setelah status LPJ dinyatakan Valid.</p>
+                <label for="file_lpj" class="text-xs font-bold text-slate-700 block">Dokumen LPJ (PDF — Privat) <span class="text-rose-500">*</span></label>
+                <p class="text-xs text-slate-400">Berkas ini tidak dipublikasikan. Portal publik hanya menampilkan ringkasan otomatis dari data kegiatan.</p>
                 <div class="border-2 border-dashed border-[#82B69A]/60 bg-[#EEF6F1]/50 rounded-3xl p-5">
                     <input id="file_lpj" name="file_lpj" type="file" accept="application/pdf" required
                            class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-[#0E8A4E] file:text-white file:font-bold cursor-pointer"/>

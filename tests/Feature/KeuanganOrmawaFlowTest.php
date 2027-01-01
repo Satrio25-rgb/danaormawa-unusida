@@ -367,7 +367,7 @@ class KeuanganOrmawaFlowTest extends TestCase
         $this->assertSame('revisi', $lpj->fresh()->status_lpj);
         $this->assertStringContainsString('stempel', $lpj->fresh()->catatan_verifikasi);
 
-        // 6. Validasi LPJ -> salin ringkasan ke public disk (2026-2027/ringkasan-lpj/) & muncul di Transparansi Publik
+        // 6. Validasi LPJ -> ringkasan muncul di Transparansi Publik tanpa menyalin berkas
         $this->actingAs($kemahasiswaan)
             ->post(route('verifikasi.lpj', $lpj), [
                 'keputusan' => 'valid',
@@ -378,8 +378,8 @@ class KeuanganOrmawaFlowTest extends TestCase
         $lpjValid = $lpj->fresh();
         $this->assertSame('valid', $lpjValid->status_lpj);
         $this->assertSame('selesai', $proposal->fresh()->status_proposal);
-        $this->assertStringStartsWith('2026-2027/ringkasan-lpj/', (string) $lpjValid->file_lpj_publik);
-        Storage::disk('public')->assertExists($lpjValid->file_lpj_publik);
+        $this->assertNull($lpjValid->file_lpj_publik);
+        $this->assertSame([], Storage::disk('public')->allFiles());
 
         auth()->logout();
         $this->get(route('public.lpj.file', $lpjValid))->assertOk();
@@ -832,10 +832,9 @@ class KeuanganOrmawaFlowTest extends TestCase
         $notaDemo = $lpjDemo->buktiNotas->firstOrFail();
 
         $proposalPdfContent = (string) Storage::disk('local')->get($proposalDemo->file_proposal);
-        $publicLpjContent = (string) Storage::disk('public')->get((string) $lpjDemo->file_lpj_publik);
         $this->assertStringContainsString('DANAORMAWA UNUSIDA', $proposalPdfContent);
         $this->assertStringContainsString('Informatics Welcome Gathering 2026', $proposalPdfContent);
-        $this->assertStringContainsString('RINGKASAN LPJ PUBLIK', $publicLpjContent);
+        $this->get(route('public.lpj.file', $lpjDemo))->assertOk()->assertSee('Realisasi Terverifikasi');
 
         // 3. Konsistensi akses DPM: boleh baca (read-only) proposal, LPJ & bukti nota Ormawa lain; Ormawa lain tetap 403
         $this->actingAs($dpm)->get(route('files.proposal', $proposalDemo))->assertOk();

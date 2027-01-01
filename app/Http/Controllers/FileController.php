@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\BuktiNota;
 use App\Models\Lpj;
 use App\Models\Proposal;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -26,7 +27,7 @@ class FileController extends Controller
     }
 
     /**
-     * Unduh / pratinjau dokumen LPJ lengkap dari private disk dengan otorisasi ketat.
+     * Unduh / pratinjau dokumen LPJ dari private disk dengan otorisasi ketat.
      */
     public function lpjPrivate(Lpj $lpj): StreamedResponse
     {
@@ -35,10 +36,6 @@ class FileController extends Controller
 
         if ($lpj->file_lpj && Storage::disk('local')->exists($lpj->file_lpj)) {
             return Storage::disk('local')->response($lpj->file_lpj);
-        }
-
-        if ($lpj->file_lpj_publik && Storage::disk('public')->exists($lpj->file_lpj_publik)) {
-            return Storage::disk('public')->response($lpj->file_lpj_publik);
         }
 
         abort(404, 'Dokumen LPJ tidak ditemukan.');
@@ -60,9 +57,9 @@ class FileController extends Controller
     }
 
     /**
-     * Unduh / pratinjau ringkasan LPJ publik dari public disk (hanya yang berstatus valid untuk guest).
+     * Tampilkan ringkasan publik dari data sistem, tanpa membuka berkas LPJ.
      */
-    public function lpjPublik(Lpj $lpj): StreamedResponse
+    public function lpjPublik(Lpj $lpj): View|StreamedResponse
     {
         if ($lpj->status_lpj !== 'valid') {
             $user = auth()->user();
@@ -73,12 +70,8 @@ class FileController extends Controller
             return $this->lpjPrivate($lpj);
         }
 
-        $publicPath = $lpj->file_lpj_publik ?: $lpj->file_lpj;
+        $lpj->load(['proposal.ormawa', 'proposal.anggaran', 'proposal.pencairan']);
 
-        if (! $publicPath || ! Storage::disk('public')->exists($publicPath)) {
-            abort(404, 'File ringkasan LPJ publik tidak ditemukan.');
-        }
-
-        return Storage::disk('public')->response($publicPath);
+        return view('public.ringkasan-lpj', ['lpj' => $lpj, 'proposal' => $lpj->proposal]);
     }
 }
