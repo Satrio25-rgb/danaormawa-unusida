@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Anggaran;
+use App\Models\PembatalanPencairan;
 use App\Models\Pencairan;
 use App\Models\Proposal;
 use App\Models\User;
@@ -103,5 +104,82 @@ class PencairanService
         );
 
         return $pencairan;
+    }
+
+    /**
+     * Koreksi pencairan yang salah input: saldo dikembalikan, proposal kembali 'disetujui',
+     * dan data pencairan dipindah ke riwayat pembatalan. Hanya selama LPJ belum diunggah.
+     *
+     * @param  int  $idPencairan  Pencairan yang dilihat pengguna saat menekan tombol batal.
+     */
+    public function batalkanPencairan(Proposal $proposal, User $pembatal, int $idPencairan, string $alasan): PembatalanPencairan
+    {
+        $pembatalan = DB::transaction(function () use ($proposal, $pembatal, $idPencairan, $alasan): PembatalanPencairan {
+            /** @var Proposal $lockedProposal */
+            $lockedProposal = Proposal::where('id_proposal', $proposal->id_proposal)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($lockedProposal->status_proposal !== 'dicairkan' || $lockedProposal->lpj()->exists()) {
+                throw ValidationException::withMessages([
+                    'id_proposal' => 'Pencairan hanya dapat dibatalkan selama LPJ belum diunggah.',
+                ]);
+            }
+
+            /** @var Anggaran $lockedAnggaran */
+            $lockedAnggaran = Anggaran::where('id_anggaran', $lockedProposal->id_anggaran)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($lockedAnggaran->isSelesai()) {
+                throw ValidationException::withMessages([
+                    'id_anggaran' => 'Periode anggaran ini sudah ditutup (Mode Arsip) sehingga pencairan tidak dapat dibatalkan.',
+                ]);
+            }
+
+            $pencairan = $lockedProposal->pencairan()->with('verifikator')->first();
+
+            if ($pencairan === null || $pencairan->id_pencairan !== $idPencairan || $pencairan->status_pencairan !== 'berhasil') {
+                throw ValidationException::withMessages([
+                    'id_pencairan' => 'Data pencairan sudah berubah. Muat ulang halaman lalu periksa kembali.',
+                ]);
+            }
+
+            $pembatalan = PembatalanPencairan::create([
+                'id_proposal' => $lockedProposal->id_proposal,
+                'nominal_cair' => $pencairan->nominal_cair,
+                'tanggal_cair' => $pencairan->tanggal_cair,
+                'metode_pencairan' => $pencairan->metode_pencairan,
+                'id_verifikator' => $pencairan->id_verifikator,
+                'nama_verifikator' => $pencairan->verifikator->nama,
+                'dicairkan_pada' => $pencairan->created_at,
+                'alasan' => $alasan,
+                'id_pembatal' => $pembatal->id_user,
+                'nama_pembatal' => $pembatal->nama,
+            ]);
+
+            $lockedAnggaran->update([
+                'saldo_tersedia' => round((float) $lockedAnggaran->saldo_tersedia + (float) $pencairan->nominal_cair, 2),
+            ]);
+            $lockedProposal->update(['status_proposal' => 'disetujui']);
+            $pencairan->delete();
+
+            return $pembatalan;
+        });
+
+        $this->notifikasiService->kirimKeOrmawa(
+            $proposal->id_ormawa,
+            'Pencairan Dana Dibatalkan',
+            sprintf(
+                'Catatan pencairan Rp %s untuk kegiatan "%s" dibatalkan oleh %s. Alasan: %s. Proposal kembali menunggu pencairan.',
+                number_format((float) $pembatalan->nominal_cair, 0, ',', '.'),
+                $proposal->judul_kegiatan,
+                $pembatal->nama,
+                $alasan
+            ),
+            'peringatan'
+        );
+
+        return $pembatalan;
     }
 }

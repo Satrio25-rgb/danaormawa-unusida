@@ -63,7 +63,7 @@ class VerifikasiController extends Controller
                 default => ['diajukan', 'revisi'],
             };
 
-            $query = Proposal::with(['ormawa', 'anggaran.kategori', 'pengaju', 'pencairan.verifikator', 'lpj.buktiNotas', 'jejakPersetujuan'])
+            $query = Proposal::with(['ormawa', 'anggaran.kategori', 'pengaju', 'pencairan.verifikator', 'lpj.buktiNotas', 'jejakPersetujuan', 'pembatalanPencairan'])
                 ->whereIn('status_proposal', $statusList)
                 ->when($search !== '', function ($q) use ($search): void {
                     // Dikelompokkan agar "atau nama Ormawa" tidak menembus filter status tab.
@@ -142,6 +142,29 @@ class VerifikasiController extends Controller
 
         return redirect()->route('verifikasi.index', ['tab' => 'pencairan'])
             ->with('success', 'Pencairan dana berhasil dicatat dan saldo Ormawa telah dikurangi secara atomik.');
+    }
+
+    public function batalkanPencairan(Request $request, Proposal $proposal): RedirectResponse
+    {
+        Gate::authorize('cancelDisbursement', $proposal);
+
+        $validated = $request->validate([
+            'id_pencairan' => ['required', 'integer'],
+            'alasan' => ['required', 'string', 'max:500'],
+        ], [
+            'alasan.required' => 'Alasan pembatalan wajib diisi.',
+            'alasan.max' => 'Alasan pembatalan maksimal 500 karakter.',
+        ]);
+
+        $this->pencairanService->batalkanPencairan(
+            $proposal,
+            $request->user(),
+            (int) $validated['id_pencairan'],
+            $validated['alasan']
+        );
+
+        return redirect()->route('verifikasi.index', ['tab' => 'pencairan', 'selected' => $proposal->id_proposal])
+            ->with('success', 'Pencairan dibatalkan dan saldo dikembalikan. Catat ulang pencairan dengan data yang benar.');
     }
 
     public function prosesLpj(Request $request, Lpj $lpj): RedirectResponse

@@ -48,6 +48,17 @@ class ProposalPolicy
             && in_array($proposal->status_proposal, ['diajukan', 'revisi'], true);
     }
 
+    public function cancelDisbursement(User $user, Proposal $proposal): Response|bool
+    {
+        if ($proposal->anggaran?->isSelesai()) {
+            return Response::deny('Periode anggaran ini sudah ditutup (Mode Arsip) sehingga pencairan tidak dapat dibatalkan.');
+        }
+
+        return $user->hasRole('keuangan')
+            && $proposal->status_proposal === 'dicairkan'
+            && ! $proposal->lpj()->exists();
+    }
+
     public function disburse(User $user, Proposal $proposal): Response|bool
     {
         if ($proposal->anggaran?->isSelesai()) {

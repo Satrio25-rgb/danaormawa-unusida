@@ -80,6 +80,9 @@ Route::middleware(['auth', 'role:ormawa,dpm,kemahasiswaan,keuangan'])->group(fun
         Route::post('/verifikasi/pencairan/{proposal}', [VerifikasiController::class, 'prosesPencairan'])
             ->middleware('role:keuangan')
             ->name('verifikasi.pencairan');
+        Route::post('/verifikasi/pencairan/{proposal}/batal', [VerifikasiController::class, 'batalkanPencairan'])
+            ->middleware('role:keuangan')
+            ->name('verifikasi.pencairan.batal');
         Route::post('/verifikasi/lpj/{lpj}', [VerifikasiController::class, 'prosesLpj'])
             ->name('verifikasi.lpj');
     });
