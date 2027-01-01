@@ -17,6 +17,16 @@
             @endif
         </div>
 
+        <div class="flex flex-wrap items-center gap-2">
+        <a href="{{ route('anggaran.ekspor.excel', ['periode' => $selectedPeriode]) }}" class="inline-flex items-center gap-1.5 bg-white rounded-full shadow-pill px-4 py-2.5 text-xs font-bold text-slate-700 hover:text-[#0E8A4E]">
+            <span class="material-symbols-outlined text-[18px] text-[#0E8A4E]">description</span>
+            <span>Unduh Excel</span>
+        </a>
+        <a href="{{ route('anggaran.ekspor.cetak', ['periode' => $selectedPeriode]) }}" class="inline-flex items-center gap-1.5 bg-white rounded-full shadow-pill px-4 py-2.5 text-xs font-bold text-slate-700 hover:text-[#0E8A4E]">
+            <span class="material-symbols-outlined text-[18px] text-[#0E8A4E]">picture_as_pdf</span>
+            <span>Cetak / PDF</span>
+        </a>
+
         <form action="{{ route('anggaran.index') }}" method="GET" class="shrink-0">
             <div class="inline-flex items-center gap-2 bg-white rounded-full shadow-pill pl-4 pr-3 py-2.5">
                 <span class="material-symbols-outlined text-[18px] text-[#0E8A4E]">calendar_today</span>
@@ -28,6 +38,7 @@
                 </select>
             </div>
         </form>
+        </div>
     </div>
 
     {{-- Standar Pagu Baku --}}

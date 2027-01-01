@@ -25,16 +25,9 @@ class AnggaranController extends Controller
         $user = $request->user();
         $periodes = Anggaran::query()->select('periode')->distinct()->orderByDesc('periode')->pluck('periode');
 
-        $defaultPeriode = Anggaran::query()
-            ->where('status_anggaran', '!=', 'selesai')
-            ->select('periode')
-            ->distinct()
-            ->orderByDesc('periode')
-            ->value('periode') ?? ($periodes->first() ?? '');
-
         $selectedPeriode = $request->has('periode')
             ? $request->string('periode')->toString()
-            : $defaultPeriode;
+            : Anggaran::periodeBerjalan();
 
         $query = Anggaran::with(['ormawa', 'kategori'])
             ->withRingkasanKeuangan()
