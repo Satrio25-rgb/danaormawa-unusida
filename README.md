@@ -8,7 +8,7 @@ Dibangun menggunakan Laravel dengan pendekatan MVC dan Service Layer, serta dile
 
 ![Laravel](https://img.shields.io/badge/Laravel-MVC%20%2B%20Service%20Layer-FF2D20?logo=laravel&logoColor=white)
 ![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL-10%20Tabel-4479A1?logo=mysql&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-12%20Tabel-4479A1?logo=mysql&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-UI-06B6D4?logo=tailwindcss&logoColor=white)
 ![Chart.js](https://img.shields.io/badge/Chart.js-Visualization-FF6384?logo=chartdotjs&logoColor=white)
 ![Testing](https://img.shields.io/badge/Black%20Box%20Testing-12%2F12%20Lulus-brightgreen)
@@ -190,7 +190,9 @@ Pengunjung tanpa login dapat mengakses portal transparansi, sedangkan pengguna i
 
 ## 6. Basis Data
 
-Sistem menggunakan MySQL dengan 10 tabel inti.
+Sistem memiliki 12 tabel utama (belum termasuk tabel bawaan Laravel). Data dapat disimpan di SQLite (lokal) atau MySQL (produksi).
+
+Selain data transaksi, tabel `jejak_persetujuan` mencatat riwayat keputusan verifikasi proposal dan LPJ, sedangkan `pembatalan_pencairan` mencatat pencairan yang dibatalkan. ERD di bawah belum memuat kedua tabel tersebut.
 
 Tabel `bukti_nota` dipisahkan dari tabel `lpj` untuk mendukung relasi satu laporan pertanggungjawaban dengan banyak bukti nota.
 
@@ -427,9 +429,9 @@ Jalankan pengujian dengan perintah:
 php artisan test
 ```
 
-Terdapat 12 skenario pengujian Black Box (BB01–BB12) yang dilaporkan berhasil.
+Terdapat 12 skenario pengujian Black Box (BB01–BB12) yang dilaporkan berhasil. Selain itu, ada 130 tes otomatis PHPUnit (880 assertion) yang seluruhnya lulus pada 2 Januari 2027 dengan SQLite.
 
-Pengujian mencakup:
+Skenario Black Box mencakup:
 
 - Autentikasi menggunakan domain email kampus.
 - Validasi pengajuan proposal.
@@ -440,13 +442,14 @@ Pengujian mencakup:
 - Aturan penerima realokasi.
 - Isolasi akses antarperan.
 
+Tes otomatis juga mencakup:
+
+- Peringatan serapan bulan ke-5 dan pembekuan bulan ke-6.
+- Penolakan perubahan data pada periode yang sudah ditutup.
+- Penolakan unduhan berkas privat milik Ormawa lain.
+
 ### Pengujian yang Belum Dilakukan
 
-Beberapa bagian masih memerlukan pengujian lanjutan:
-
-- Perintah evaluasi serapan bulan ke-5 dan bulan ke-6.
-- Penguncian read-only pada periode yang sudah ditutup.
-- Otorisasi pengunduhan berkas privat antar-Ormawa.
 - Pembatasan akses antarperan secara menyeluruh.
 - Pengujian row-level locking pada MySQL dengan permintaan bersamaan.
 - Pengujian kinerja di bawah beban produksi.
@@ -461,7 +464,7 @@ Klaim untuk bagian yang belum diuji masih didasarkan pada desain dan implementas
 Beberapa keterbatasan yang masih perlu diperhatikan:
 
 1. Akun dibuat berdasarkan unit atau biro, sehingga aktivitas belum dapat ditelusuri secara spesifik ke individu pengurus.
-2. Audit log belum tersedia dan perlu dikembangkan sebelum aplikasi digunakan dalam lingkungan produksi.
+2. Audit log menyeluruh belum tersedia. Riwayat persetujuan, pembatalan pencairan, dan sebagian aktivitas admin sudah dicatat, tetapi perlu dilengkapi sebelum dipakai di produksi.
 3. DPM memiliki kewenangan menyusun sekaligus mengeksekusi realokasi. Pemisahan kedua kewenangan dapat dipertimbangkan.
 4. Ambang batas serapan 50%, bulan evaluasi, dan nilai pagu mengikuti ketentuan UNUSIDA.
 5. Sistem baru diuji pada satu institusi dan belum diuji dalam skala produksi.
@@ -472,7 +475,7 @@ Beberapa keterbatasan yang masih perlu diperhatikan:
 
 Rencana pengembangan berikutnya meliputi:
 
-- Implementasi audit log untuk pelacakan aktivitas pengguna.
+- Melengkapi audit log untuk pelacakan seluruh aktivitas pengguna.
 - Pengujian lanjutan BB13–BB19.
 - User Acceptance Testing (UAT) bersama pihak kampus.
 - Fitur ekspor laporan rekapitulasi serapan anggaran dalam format PDF.
