@@ -294,6 +294,13 @@ class RealokasiService
             if ($keputusan === 'disetujui') {
                 $this->pastikanPeriodeSama($realokasi->anggaranAsal, $realokasi->anggaranTujuan);
 
+                // Penerima bisa saja dibekukan atau dinonaktifkan setelah draf dibuat.
+                if (! $this->penerimaMasihAktif($realokasi->anggaranTujuan)) {
+                    throw ValidationException::withMessages([
+                        'id_anggaran_tujuan' => 'Anggaran penerima sudah tidak aktif. Kembalikan draf ini untuk revisi atau tolak.',
+                    ]);
+                }
+
                 // Draf berstatus revisi tidak ikut terhitung sebagai dana terplot,
                 // jadi sisa dana beku harus diperiksa ulang saat akan disetujui.
                 $asal = Anggaran::lockForUpdate()->findOrFail($realokasi->id_anggaran_asal);
@@ -413,6 +420,17 @@ class RealokasiService
                 ]);
             }
 
+            // Draf yang sudah disetujui tidak bisa diubah lagi, jadi dibatalkan
+            // supaya dana bekunya bisa di-plotting ke penerima lain.
+            if (! $this->penerimaMasihAktif($anggaranTujuan)) {
+                $lockedRealokasi->update([
+                    'status_realokasi' => 'ditolak',
+                    'catatan_validator' => trim($lockedRealokasi->catatan_validator.' [Dibatalkan sistem: anggaran penerima sudah tidak aktif saat eksekusi.]'),
+                ]);
+
+                return $lockedRealokasi->fresh(['anggaranAsal.ormawa', 'anggaranTujuan.ormawa']);
+            }
+
             $nominal = round((float) $lockedRealokasi->nominal_realokasi, 2);
 
             if ($nominal <= 0) {
@@ -446,6 +464,22 @@ class RealokasiService
             return $lockedRealokasi->fresh(['anggaranAsal.ormawa', 'anggaranTujuan.ormawa']);
         });
 
+        // Dilempar di luar transaksi agar pembatalan di atas tidak ikut di-rollback.
+        if ($executed->status_realokasi === 'ditolak') {
+            $pesanBatal = sprintf(
+                'Realokasi Rp %s ke %s dibatalkan karena anggaran penerima sudah tidak aktif. Dana beku dapat di-plotting ulang.',
+                number_format((float) $executed->nominal_realokasi, 0, ',', '.'),
+                $executed->anggaranTujuan->ormawa->nama_ormawa
+            );
+
+            $this->notifikasiService->kirimKeRole('dpm', 'Realokasi Dibatalkan Sistem', $pesanBatal, 'realokasi');
+            $this->notifikasiService->kirimKeRole('kemahasiswaan', 'Realokasi Dibatalkan Sistem', $pesanBatal, 'realokasi');
+
+            throw ValidationException::withMessages([
+                'id_anggaran_tujuan' => $pesanBatal,
+            ]);
+        }
+
         $nominalFormatted = number_format((float) $executed->nominal_realokasi, 0, ',', '.');
         $asalNama = $executed->anggaranAsal->ormawa->nama_ormawa;
         $tujuanNama = $executed->anggaranTujuan->ormawa->nama_ormawa;
@@ -478,6 +512,11 @@ class RealokasiService
         );
 
         return $executed;
+    }
+
+    private function penerimaMasihAktif(Anggaran $tujuan): bool
+    {
+        return $tujuan->status_anggaran === 'aktif' && (bool) $tujuan->ormawa?->status_aktif;
     }
 
     /**
