@@ -123,7 +123,6 @@ class DemoTransaksiSeeder extends Seeder
                 $proposalPath = "{$periodeSlug}/{$ormawaSlug}/proposal/proposal_{$suffix}.pdf";
                 $privateLpjPath = "{$periodeSlug}/{$ormawaSlug}/lpj-nota/lpj_{$suffix}.pdf";
                 $notaPath = "{$periodeSlug}/{$ormawaSlug}/lpj-nota/nota_{$suffix}.pdf";
-                $publicLpjPath = "{$periodeSlug}/ringkasan-lpj/{$ormawaSlug}_lpj_{$suffix}.pdf";
 
                 $nominalCairRp = 'Rp '.number_format((float) $item['nominal_cair'], 0, ',', '.');
                 $realisasiRp = 'Rp '.number_format((float) $item['total_realisasi'], 0, ',', '.');
@@ -173,21 +172,6 @@ class DemoTransaksiSeeder extends Seeder
                     'Lampiran bukti transaksi belanja resmi terverifikasi Biro Keuangan.'
                 ));
 
-                Storage::disk('public')->put($publicLpjPath, $this->buildReadablePdf(
-                    'RINGKASAN LPJ PUBLIK (TERVERIFIKASI)',
-                    [
-                        'Organisasi Mahasiswa' => $ormawa->nama_ormawa.' ('.$ormawa->jenis_ormawa.')',
-                        'Periode Anggaran' => $anggaran->periode,
-                        'Nama Kegiatan' => $item['judul'],
-                        'Tanggal Pelaksanaan' => $item['tanggal'],
-                        'Dana Dicairkan' => $nominalCairRp,
-                        'Realisasi Terverifikasi' => $realisasiRp,
-                        'Ringkasan Kegiatan' => $item['deskripsi'],
-                        'Status Publikasi' => 'VALID - Dipublikasikan di Portal Transparansi UNUSIDA',
-                    ],
-                    'Ringkasan publik resmi DanaOrmawa UNUSIDA tanpa data nota internal.'
-                ));
-
                 $proposal = Proposal::create([
                     'id_ormawa' => $ormawa->id_ormawa,
                     'id_anggaran' => $anggaran->id_anggaran,
@@ -213,7 +197,6 @@ class DemoTransaksiSeeder extends Seeder
                     'id_proposal' => $proposal->id_proposal,
                     'total_realisasi' => $item['total_realisasi'],
                     'file_lpj' => $privateLpjPath,
-                    'file_lpj_publik' => $publicLpjPath,
                     'file_nota' => $notaPath,
                     'catatan_verifikasi' => 'Seluruh dokumen dan bukti nota telah diverifikasi valid oleh Biro Kemahasiswaan & Keuangan.',
                     'status_lpj' => 'valid',
@@ -500,7 +483,7 @@ class DemoTransaksiSeeder extends Seeder
                 'Total Realisasi' => 'Rp 690.000',
                 'Status LPJ' => 'Menunggu Verifikasi Biro Kemahasiswaan & Keuangan',
             ],
-            'LPJ dalam antrean verifikasi. Ringkasan akan terbit publik setelah disahkan Valid.'
+            'LPJ dalam antrean verifikasi. Ringkasan akan tampil publik setelah disahkan Valid.'
         ));
         Storage::disk('local')->put($sampleHimaNota1, $this->buildReadablePdf(
             'BUKTI NOTA / KWITANSI BELANJA',
@@ -563,7 +546,6 @@ class DemoTransaksiSeeder extends Seeder
             'id_proposal' => $p2->id_proposal,
             'total_realisasi' => 690000.00,
             'file_lpj' => $sampleHimaLpj,
-            'file_lpj_publik' => null,
             'file_nota' => $sampleHimaNota1,
             'status_lpj' => 'diajukan',
             'id_pengunggah' => $userHima->id_user,

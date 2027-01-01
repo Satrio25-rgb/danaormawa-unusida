@@ -21,8 +21,8 @@ class LpjService
     ) {}
 
     /**
-     * Upload LPJ lengkap & bukti nota ke private disk per periode & slug Ormawa.
-     * Ringkasan LPJ baru disalin ke public disk ({periode}/ringkasan-lpj/) setelah berstatus VALID.
+     * Upload LPJ & bukti nota ke private disk per periode & slug Ormawa.
+     * Berkas LPJ tidak pernah disalin ke public disk.
      *
      * @param  array<string, mixed>  $data
      * @param  array<int, UploadedFile>  $buktiNotaFiles
@@ -157,7 +157,6 @@ class LpjService
                     $existingLpj->update([
                         'total_realisasi' => $totalRealisasi,
                         'file_lpj' => $privateLpjPath,
-                        'file_lpj_publik' => null,
                         'file_nota' => $firstNotaPath,
                         'status_lpj' => 'diajukan',
                         'id_pengunggah' => $user->id_user,
@@ -169,7 +168,6 @@ class LpjService
                         'id_proposal' => $proposal->id_proposal,
                         'total_realisasi' => $totalRealisasi,
                         'file_lpj' => $privateLpjPath,
-                        'file_lpj_publik' => null,
                         'file_nota' => $firstNotaPath,
                         'status_lpj' => 'diajukan',
                         'id_pengunggah' => $user->id_user,
@@ -269,22 +267,9 @@ class LpjService
                 ]);
             }
 
-            $publicPath = $lpj->file_lpj_publik;
-
-            if ($keputusan === 'valid' && $proposal !== null) {
-                $periodeSlug = $proposal->anggaran->periodeSlug();
-                $ormawaSlug = Str::slug($proposal->ormawa->nama_ormawa);
-                $publicPath = "{$periodeSlug}/ringkasan-lpj/{$ormawaSlug}-lpj-{$lpj->id_lpj}.pdf";
-
-                if ($lpj->file_lpj && Storage::disk('local')->exists($lpj->file_lpj)) {
-                    Storage::disk('public')->put($publicPath, Storage::disk('local')->get($lpj->file_lpj));
-                }
-            }
-
             $lpj->update([
                 'status_lpj' => $keputusan,
                 'catatan_verifikasi' => $catatan,
-                'file_lpj_publik' => $keputusan === 'valid' ? $publicPath : null,
             ]);
 
             if ($keputusan === 'valid') {
