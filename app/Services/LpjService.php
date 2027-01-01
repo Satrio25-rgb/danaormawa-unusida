@@ -42,12 +42,6 @@ class LpjService
     ): Lpj {
         $proposal->loadMissing(['anggaran', 'ormawa', 'lpj']);
 
-        if ($proposal->anggaran?->isSelesai()) {
-            throw ValidationException::withMessages([
-                'id_proposal' => 'Periode anggaran ini sudah ditutup (Mode Arsip) sehingga pengunggahan LPJ tidak diizinkan.',
-            ]);
-        }
-
         if ($proposal->id_ormawa !== $user->id_ormawa) {
             throw ValidationException::withMessages([
                 'id_proposal' => 'Anda tidak berwenang mengunggah LPJ untuk proposal Ormawa lain.',
@@ -235,12 +229,6 @@ class LpjService
     {
         $lpj->loadMissing(['proposal.anggaran', 'proposal.ormawa']);
         $proposal = $lpj->proposal;
-
-        if ($proposal?->anggaran?->isSelesai()) {
-            throw ValidationException::withMessages([
-                'id_anggaran' => 'Periode anggaran ini sudah ditutup (Mode Arsip) sehingga verifikasi LPJ tidak diizinkan.',
-            ]);
-        }
 
         if (! in_array($keputusan, ['valid', 'revisi'], true)) {
             throw ValidationException::withMessages([

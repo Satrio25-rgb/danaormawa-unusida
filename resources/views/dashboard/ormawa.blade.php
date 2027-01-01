@@ -302,7 +302,7 @@
                                             <span class="material-symbols-outlined text-sm">edit</span>
                                             <span>Perbaiki</span>
                                         </a>
-                                    @elseif(! $isArsip && $proposal->status_proposal === 'dicairkan' && (! $proposal->lpj || $proposal->lpj->status_lpj === 'revisi'))
+                                    @elseif($proposal->status_proposal === 'dicairkan' && (! $proposal->lpj || $proposal->lpj->status_lpj === 'revisi'))
                                         <a href="{{ route('lpj.create', $proposal) }}" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#0E8A4E] hover:bg-[#0B703F] text-white text-xs font-bold transition-colors">
                                             <span class="material-symbols-outlined text-sm">upload_file</span>
                                             <span>{{ $proposal->lpj ? 'Revisi LPJ' : 'Upload LPJ' }}</span>
