@@ -43,6 +43,13 @@ class Anggaran extends Model
         ];
     }
 
+    /** Periode terbaru yang belum ditutup, atau periode terbaru bila semuanya sudah ditutup. */
+    public static function periodeBerjalan(): string
+    {
+        return (string) (static::query()->where('status_anggaran', '!=', 'selesai')->max('periode')
+            ?? static::query()->max('periode'));
+    }
+
     public function ormawa(): BelongsTo
     {
         return $this->belongsTo(Ormawa::class, 'id_ormawa', 'id_ormawa');

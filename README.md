@@ -81,6 +81,10 @@ Setiap kegiatan dapat memiliki laporan pertanggungjawaban dengan beberapa bukti 
 
 Satu LPJ dapat memuat banyak foto nota sehingga dokumentasi transaksi lebih terstruktur dan mudah diperiksa.
 
+### Ekspor Rekap Serapan
+
+Halaman Data Anggaran menyediakan **Unduh Excel** (`.xlsx`) dan **Cetak / PDF** (pilih "Save as PDF" di dialog cetak browser) untuk periode yang sedang dipilih. Akun Ormawa hanya mendapat rekap organisasinya sendiri.
+
 ### 2.5 Evaluasi Serapan Anggaran Otomatis
 
 Evaluasi dilakukan berdasarkan persentase penyerapan anggaran.
@@ -429,7 +433,7 @@ Jalankan pengujian dengan perintah:
 php artisan test
 ```
 
-Terdapat 12 skenario pengujian Black Box (BB01–BB12) yang dilaporkan berhasil. Selain itu, ada 130 tes otomatis PHPUnit (880 assertion) yang seluruhnya lulus pada 2 Januari 2027 dengan SQLite.
+Terdapat 12 skenario pengujian Black Box (BB01–BB12) yang dilaporkan berhasil. Selain itu, ada 134 tes otomatis PHPUnit yang seluruhnya lulus pada 2 Januari 2027 dengan SQLite.
 
 Skenario Black Box mencakup:
 
@@ -478,7 +482,6 @@ Rencana pengembangan berikutnya meliputi:
 - Melengkapi audit log untuk pelacakan seluruh aktivitas pengguna.
 - Pengujian lanjutan BB13–BB19.
 - User Acceptance Testing (UAT) bersama pihak kampus.
-- Fitur ekspor laporan rekapitulasi serapan anggaran dalam format PDF.
 - Integrasi Single Sign-On (SSO) dengan sistem akademik.
 - Pengujian performa dan keamanan aplikasi secara lebih menyeluruh.
 

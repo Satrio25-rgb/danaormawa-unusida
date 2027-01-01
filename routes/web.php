@@ -3,6 +3,7 @@
 use App\Http\Controllers\AnggaranController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EksporAnggaranController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\LpjController;
 use App\Http\Controllers\NotifikasiController;
@@ -31,6 +32,8 @@ Route::middleware(['auth', 'role:ormawa,dpm,kemahasiswaan,keuangan'])->group(fun
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Data Anggaran & Manajemen Periode
+    Route::get('/anggaran/ekspor/excel', [EksporAnggaranController::class, 'excel'])->name('anggaran.ekspor.excel');
+    Route::get('/anggaran/ekspor/cetak', [EksporAnggaranController::class, 'cetak'])->name('anggaran.ekspor.cetak');
     Route::get('/anggaran', [AnggaranController::class, 'index'])->name('anggaran.index');
     Route::post('/anggaran/generate', [AnggaranController::class, 'generatePagu'])
         ->middleware('role:keuangan')
