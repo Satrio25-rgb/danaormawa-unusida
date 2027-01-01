@@ -73,8 +73,7 @@
                     <thead>
                         <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                             <th class="pb-2 pl-3">Pengguna &amp; Email</th>
-                            <th class="pb-2 px-3">Role</th>
-                            <th class="pb-2 px-3">Ormawa</th>
+                            <th class="pb-2 px-3">Role &amp; Ormawa</th>
                             <th class="pb-2 pr-3 text-right">Aksi</th>
                         </tr>
                     </thead>
@@ -87,15 +86,17 @@
                                             {{ $u->initials }}
                                         </div>
                                         <div class="min-w-0">
-                                            <span class="font-bold text-slate-900 block truncate">{{ $u->nama }}</span>
-                                            <span class="text-xs font-mono text-slate-500 block truncate">{{ $u->email }}</span>
+                                            <span class="font-bold text-slate-900 block">{{ $u->nama }}</span>
+                                            <span class="text-xs font-mono text-slate-500 block [overflow-wrap:anywhere]">{{ $u->email }}</span>
                                         </div>
                                     </div>
                                 </td>
-                                <td data-label="Role" class="py-3.5 px-3 whitespace-nowrap">
-                                    <span class="px-3 py-1 rounded-full bg-[#F3F5F7] text-slate-700 text-[11px] font-bold uppercase">{{ $u->role }}</span>
+                                <td data-label="Role &amp; Ormawa" class="py-3.5 px-3">
+                                    <span class="inline-block px-3 py-1 rounded-full bg-[#F3F5F7] text-slate-700 text-[11px] font-bold uppercase whitespace-nowrap">{{ $u->role }}</span>
+                                    @if($u->ormawa && $u->ormawa->nama_ormawa !== $u->nama)
+                                        <span class="block mt-1 text-xs font-medium text-slate-600">{{ $u->ormawa->nama_ormawa }}</span>
+                                    @endif
                                 </td>
-                                <td data-label="Ormawa" class="py-3.5 px-3 text-xs font-medium text-slate-600">{{ $u->ormawa?->nama_ormawa ?? '-' }}</td>
                                 <td data-aksi class="py-3.5 pr-3 pl-3 text-right rounded-r-2xl whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1.5">
                                         <button
@@ -122,7 +123,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="py-10 text-center text-sm text-slate-400">Tidak ada akun yang cocok dengan pencarian.</td>
+                                <td colspan="3" class="py-10 text-center text-sm text-slate-400">Tidak ada akun yang cocok dengan pencarian.</td>
                             </tr>
                         @endforelse
                     </tbody>
