@@ -69,7 +69,7 @@ class EvaluasiAnggaranCommand extends Command
                     $anggaran->id_ormawa,
                     'Anggaran Dibekukan Otomatis (Evaluasi Bulan ke-6)',
                     sprintf(
-                        'Serapan anggaran periode %s hanya mencapai %.2f%% (< 50%%) pada bulan ke-6. Sisa saldo Rp %s telah dibekukan dan tidak dapat diajukan lagi.',
+                        'Serapan anggaran periode %s hanya mencapai %.2f%% (< 50%%) pada bulan ke-6. Sisa saldo Rp %s telah dibekukan dan tidak dapat diajukan lagi. Proposal yang sudah diajukan tetap diproses.',
                         $anggaran->periode,
                         $serapan,
                         $sisaFormatted
@@ -81,10 +81,11 @@ class EvaluasiAnggaranCommand extends Command
                     'dpm',
                     'Anggaran '.$namaOrmawa.' Dibekukan (Siap Realokasi)',
                     sprintf(
-                        'Evaluasi bulan ke-6: serapan %s hanya %.2f%% (< 50%%). Sisa saldo Rp %s telah dibekukan otomatis dan dapat segera di-plotting untuk realokasi.',
+                        'Evaluasi bulan ke-6: serapan %s hanya %.2f%% (< 50%%). Sisa saldo Rp %s telah dibekukan otomatis. Yang dapat di-plotting untuk realokasi Rp %s.',
                         $namaOrmawa,
                         $serapan,
-                        $sisaFormatted
+                        $sisaFormatted,
+                        number_format(max(0.0, (float) $anggaran->saldo_tersedia - $anggaran->danaTertahanProposal()), 0, ',', '.')
                     ),
                     'realokasi'
                 );

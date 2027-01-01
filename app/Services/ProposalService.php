@@ -133,12 +133,6 @@ class ProposalService
             ]);
         }
 
-        if ($anggaran->status_anggaran === 'dibekukan') {
-            throw ValidationException::withMessages([
-                'id_anggaran' => 'Anggaran sedang dibekukan sehingga revisi proposal tidak dapat diproses.',
-            ]);
-        }
-
         $nominal = round((float) $data['nominal_pengajuan'], 2);
 
         if ($nominal <= 0 || $nominal > (float) $anggaran->saldo_tersedia) {
@@ -146,6 +140,16 @@ class ProposalService
                 'nominal_pengajuan' => sprintf(
                     'Nominal pengajuan harus lebih dari 0 dan tidak melebihi saldo tersedia (Rp %s).',
                     number_format((float) $anggaran->saldo_tersedia, 0, ',', '.')
+                ),
+            ]);
+        }
+
+        // Yang dilindungi dari pembekuan hanya nilai yang sudah diajukan sebelumnya.
+        if ($anggaran->isDibekukan() && $nominal > (float) $proposal->nominal_pengajuan) {
+            throw ValidationException::withMessages([
+                'nominal_pengajuan' => sprintf(
+                    'Anggaran sudah dibekukan sehingga nominal revisi tidak boleh melebihi pengajuan sebelumnya (Rp %s).',
+                    number_format((float) $proposal->nominal_pengajuan, 0, ',', '.')
                 ),
             ]);
         }

@@ -102,9 +102,15 @@
                             </div>
                         </div>
 
+                        @if($beku->computed_tertahan > 0)
+                            <p class="text-xs font-semibold text-amber-700">
+                                Rp {{ number_format((float) $beku->computed_tertahan, 0, ',', '.') }} ditahan untuk proposal yang diajukan sebelum pembekuan.
+                            </p>
+                        @endif
+
                         @if($user->hasRole('dpm'))
                             <div class="flex justify-end">
-                                <button type="button" onclick="pilihSumber(@js($beku->id_anggaran), @js($beku->ormawa->nama_ormawa), @js((float) $beku->saldo_tersedia))"
+                                <button type="button" onclick="pilihSumber(@js($beku->id_anggaran), @js($beku->ormawa->nama_ormawa), @js(max(0, (float) $beku->saldo_tersedia - $beku->computed_tertahan)))"
                                         class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0E8A4E] hover:bg-[#0B703F] text-white text-xs font-bold shadow-xs transition-all">
                                     <span class="material-symbols-outlined text-sm">check_circle</span>
                                     <span>Pilih Sumber</span>

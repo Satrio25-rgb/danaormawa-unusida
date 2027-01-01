@@ -439,11 +439,13 @@ class RealokasiService
                 ]);
             }
 
-            if ((float) $anggaranAsal->saldo_tersedia < $nominal) {
+            $bisaDipindah = round(max(0.0, (float) $anggaranAsal->saldo_tersedia - $anggaranAsal->danaTertahanProposal()), 2);
+
+            if ($bisaDipindah < $nominal) {
                 throw ValidationException::withMessages([
                     'nominal_realokasi' => sprintf(
-                        'Saldo anggaran sumber tidak mencukupi (Tersedia: Rp %s).',
-                        number_format((float) $anggaranAsal->saldo_tersedia, 0, ',', '.')
+                        'Saldo anggaran sumber tidak mencukupi (Bisa dipindahkan: Rp %s).',
+                        number_format($bisaDipindah, 0, ',', '.')
                     ),
                 ]);
             }
@@ -542,6 +544,6 @@ class RealokasiService
             ->when($excludeRealokasiId !== null, fn ($q) => $q->where('id_realokasi', '!=', $excludeRealokasiId))
             ->sum('nominal_realokasi');
 
-        return round(max(0.0, (float) $anggaranAsal->saldo_tersedia - $totalPending), 2);
+        return round(max(0.0, (float) $anggaranAsal->saldo_tersedia - $anggaranAsal->danaTertahanProposal() - $totalPending), 2);
     }
 }
