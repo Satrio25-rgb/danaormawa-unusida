@@ -10,6 +10,8 @@ use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AnggaranController extends Controller
@@ -129,7 +131,7 @@ class AnggaranController extends Controller
 
         $validated = $request->validate([
             'nama_ormawa' => ['required', 'string', 'max:150', 'unique:ormawa,nama_ormawa'],
-            'jenis_ormawa' => ['required', 'string', 'in:HIMA,UKM,BEM Fakultas,BEM Univ,DPM,KPU'],
+            'jenis_ormawa' => ['required', 'string', Rule::in(Ormawa::JENIS)],
         ], [
             'nama_ormawa.unique' => 'Nama Ormawa sudah terdaftar.',
         ]);
@@ -141,5 +143,52 @@ class AnggaranController extends Controller
         ]);
 
         return back()->with('success', 'Ormawa baru berhasil ditambahkan.');
+    }
+
+    public function updateOrmawa(Request $request, Ormawa $ormawa): RedirectResponse
+    {
+        Gate::authorize('manage', Anggaran::class);
+
+        $validated = $request->validate([
+            'nama_ormawa' => [
+                'required',
+                'string',
+                'max:150',
+                Rule::unique('ormawa', 'nama_ormawa')->ignore($ormawa->id_ormawa, 'id_ormawa'),
+            ],
+            // Jenis lama di luar daftar baku tetap boleh dipertahankan.
+            'jenis_ormawa' => ['required', 'string', Rule::in([...Ormawa::JENIS, $ormawa->jenis_ormawa])],
+        ], [
+            'nama_ormawa.unique' => 'Nama Ormawa sudah terdaftar.',
+        ]);
+
+        $sebelum = $ormawa->only(['nama_ormawa', 'jenis_ormawa']);
+        $ormawa->update($validated);
+
+        Log::info('admin.ormawa.updated', [
+            'actor_id' => $request->user()->id_user,
+            'id_ormawa' => $ormawa->id_ormawa,
+            'sebelum' => $sebelum,
+            'sesudah' => $ormawa->only(['nama_ormawa', 'jenis_ormawa']),
+        ]);
+
+        return back()->with('success', 'Data Ormawa berhasil diperbarui.');
+    }
+
+    public function ubahStatusOrmawa(Request $request, Ormawa $ormawa): RedirectResponse
+    {
+        Gate::authorize('manage', Anggaran::class);
+
+        // Status tujuan dikirim eksplisit agar kirim ganda tidak membalikkan status.
+        $aktif = (bool) $request->validate(['status_aktif' => ['required', 'boolean']])['status_aktif'];
+        $ormawa->update(['status_aktif' => $aktif]);
+
+        Log::info('admin.ormawa.status', [
+            'actor_id' => $request->user()->id_user,
+            'id_ormawa' => $ormawa->id_ormawa,
+            'status_aktif' => $aktif,
+        ]);
+
+        return back()->with('success', $ormawa->nama_ormawa.($aktif ? ' diaktifkan kembali.' : ' dinonaktifkan.'));
     }
 }

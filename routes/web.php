@@ -41,6 +41,12 @@ Route::middleware(['auth', 'role:ormawa,dpm,kemahasiswaan,keuangan'])->group(fun
     Route::post('/ormawa', [AnggaranController::class, 'storeOrmawa'])
         ->middleware('role:keuangan')
         ->name('ormawa.store');
+    Route::put('/ormawa/{ormawa}', [AnggaranController::class, 'updateOrmawa'])
+        ->middleware('role:keuangan')
+        ->name('ormawa.update');
+    Route::post('/ormawa/{ormawa}/status', [AnggaranController::class, 'ubahStatusOrmawa'])
+        ->middleware('role:keuangan')
+        ->name('ormawa.status');
 
     // Proposal Kegiatan
     Route::get('/proposal', [ProposalController::class, 'index'])->name('proposal.index');
