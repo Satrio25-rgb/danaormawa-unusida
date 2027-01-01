@@ -479,20 +479,25 @@ class KeuanganOrmawaFlowTest extends TestCase
             ])
             ->assertForbidden();
 
-        // 5. Upload LPJ & Verifikasi LPJ arsip -> ditolak (403)
+        // 5. Dana sudah cair, jadi LPJ tetap bisa diunggah dan diverifikasi setelah periode ditutup
         $this->actingAs($ormawaUser)
             ->post(route('lpj.store', $proposalDicairkanArsip), [
                 'total_realisasi' => 190000,
                 'file_lpj' => UploadedFile::fake()->create('lpj.pdf', 100, 'application/pdf'),
                 'bukti_nota' => [UploadedFile::fake()->create('n.pdf', 50, 'application/pdf')],
             ])
-            ->assertForbidden();
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
 
         $this->actingAs($kemahasiswaan)
             ->post(route('verifikasi.lpj', $lpjArsip), [
                 'keputusan' => 'valid',
             ])
-            ->assertForbidden();
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
+
+        $this->assertSame('selesai', $proposalDicairkanArsip->fresh()->status_proposal);
+        $this->assertSame('selesai', $anggaranArsip->fresh()->status_anggaran);
 
         // 6. Realokasi pada anggaran arsip -> ditolak
         $anggaranArsipTujuan = Anggaran::where('periode', '2025/2026')

@@ -25,10 +25,6 @@ class LpjPolicy
 
     public function createForProposal(User $user, Proposal $proposal): Response|bool
     {
-        if ($proposal->anggaran?->isSelesai()) {
-            return Response::deny('Periode anggaran ini sudah ditutup (Mode Arsip) sehingga unggah LPJ tidak diizinkan.');
-        }
-
         return $user->hasRole('ormawa', 'dpm')
             && $user->id_ormawa === $proposal->id_ormawa
             && in_array($proposal->status_proposal, ['dicairkan'], true);
@@ -36,10 +32,6 @@ class LpjPolicy
 
     public function verify(User $user, Lpj $lpj): Response|bool
     {
-        if ($lpj->proposal?->anggaran?->isSelesai()) {
-            return Response::deny('Periode anggaran ini sudah ditutup (Mode Arsip) sehingga verifikasi LPJ tidak diizinkan.');
-        }
-
         return $user->hasRole('kemahasiswaan', 'keuangan')
             && in_array($lpj->status_lpj, ['diajukan', 'revisi'], true);
     }
