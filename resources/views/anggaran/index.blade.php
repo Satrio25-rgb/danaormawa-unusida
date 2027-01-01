@@ -201,5 +201,9 @@
             </table>
         </div>
     </div>
+
+    @if($user->hasRole('keuangan'))
+        <x-kelola-ormawa :ormawas="$ormawas" />
+    @endif
 </div>
 @endsection

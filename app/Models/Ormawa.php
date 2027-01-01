@@ -15,6 +15,8 @@ class Ormawa extends Model
 
     protected $primaryKey = 'id_ormawa';
 
+    public const JENIS = ['HIMA', 'UKM', 'BEM Fakultas', 'BEM Univ', 'DPM', 'KPU'];
+
     /** @var list<string> */
     protected $fillable = [
         'nama_ormawa',
