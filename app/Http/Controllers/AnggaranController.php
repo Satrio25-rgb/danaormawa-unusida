@@ -81,13 +81,14 @@ class AnggaranController extends Controller
         Gate::authorize('manage', Anggaran::class);
 
         $validated = $request->validate([
-            'periode' => ['required', 'string', 'max:20', 'unique:anggaran,periode'],
+            'periode' => ['required', 'string', 'max:20'],
             'tanggal_mulai' => ['required', 'date'],
             'tanggal_akhir' => ['required', 'date', 'after:tanggal_mulai'],
         ], [
-            'periode.unique' => 'Periode anggaran tersebut sudah terdaftar. Gunakan nama periode baru.',
             'tanggal_akhir.after' => 'Tanggal akhir harus lebih lambat dari tanggal mulai.',
         ]);
+
+        $susulan = Anggaran::where('periode', $validated['periode'])->exists();
 
         $created = $this->anggaranService->generatePaguAwal(
             $validated['periode'],
@@ -95,7 +96,11 @@ class AnggaranController extends Controller
             Carbon::parse($validated['tanggal_akhir'])
         );
 
-        return back()->with('success', 'Periode baru '.$validated['periode'].' dibuka: '.$created->count().' pagu Ormawa berhasil dibuat.');
+        $pesan = $susulan
+            ? 'Pagu susulan periode '.$validated['periode'].': '.$created->count().' Ormawa berhasil dibuatkan pagu.'
+            : 'Periode baru '.$validated['periode'].' dibuka: '.$created->count().' pagu Ormawa berhasil dibuat.';
+
+        return back()->with('success', $pesan);
     }
 
     public function closePeriode(Request $request): RedirectResponse

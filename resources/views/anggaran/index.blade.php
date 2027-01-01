@@ -51,6 +51,7 @@
             {{-- Buka Periode Baru (Generate Master Pagu) --}}
             <div class="fintech-card p-6 space-y-4">
                 <h2 class="text-base font-extrabold text-slate-900">Buka Periode Baru</h2>
+                <p class="text-xs text-slate-500">Untuk Ormawa baru di tengah periode, isi nama periode yang sedang berjalan. Evaluasi dihitung dari tanggal mulai, dan tanggal akhir mengikuti periode.</p>
                 <form action="{{ route('anggaran.generate') }}" method="POST" class="space-y-3">
                     @csrf
                     <div>
@@ -64,6 +65,9 @@
                         <div>
                             <label class="text-[11px] font-bold text-slate-500 block mb-1.5">Mulai</label>
                             <input type="date" name="tanggal_mulai" value="{{ old('tanggal_mulai', now()->toDateString()) }}" required class="w-full h-11 px-3 rounded-2xl bg-[#F3F5F7] text-xs font-semibold focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#0E8A4E]/30"/>
+                            @error('tanggal_mulai')
+                                <p class="text-[11px] font-semibold text-rose-600 mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
                         <div>
                             <label class="text-[11px] font-bold text-slate-500 block mb-1.5">Akhir</label>

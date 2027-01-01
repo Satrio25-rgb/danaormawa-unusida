@@ -8,6 +8,7 @@ use App\Models\Ormawa;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class AnggaranService
 {
@@ -17,6 +18,7 @@ class AnggaranService
 
     /**
      * Generate pagu awal otomatis untuk seluruh Ormawa aktif sesuai aturan kategori baku.
+     * Untuk periode yang masih berjalan, hanya Ormawa yang belum punya pagu yang dibuatkan (susulan).
      *
      * @return Collection<int, Anggaran>
      */
@@ -24,6 +26,37 @@ class AnggaranService
     {
         $kategoris = KategoriAnggaran::all()->keyBy('nama_kategori');
         $ormawas = Ormawa::where('status_aktif', true)->get();
+        $berjalan = Anggaran::where('periode', $periode)->orderBy('tanggal_mulai')->get();
+
+        if ($berjalan->isNotEmpty()) {
+            if ($berjalan->every(fn (Anggaran $a): bool => $a->isSelesai())) {
+                throw ValidationException::withMessages([
+                    'periode' => 'Periode '.$periode.' sudah ditutup (Mode Arsip). Gunakan nama periode baru.',
+                ]);
+            }
+
+            if ($ormawas->pluck('id_ormawa')->diff($berjalan->pluck('id_ormawa'))->isEmpty()) {
+                throw ValidationException::withMessages([
+                    'periode' => 'Periode anggaran tersebut sudah terdaftar dan semua Ormawa aktif sudah punya pagu.',
+                ]);
+            }
+
+            // Timer evaluasi Ormawa susulan mulai dari tanggal yang diisi, akhirnya ikut periode.
+            // Rentang periode diambil dari yang paling awal sampai yang paling akhir.
+            $awalPeriode = $berjalan->first()->tanggal_mulai;
+            $tanggalAkhir = $berjalan->sortByDesc('tanggal_akhir')->first()->tanggal_akhir;
+
+            if (! $tanggalMulai->betweenIncluded($awalPeriode, $tanggalAkhir)) {
+                throw ValidationException::withMessages([
+                    'tanggal_mulai' => sprintf(
+                        'Tanggal mulai harus berada dalam periode %s (%s s.d. %s).',
+                        $periode,
+                        $awalPeriode->format('d M Y'),
+                        $tanggalAkhir->format('d M Y')
+                    ),
+                ]);
+            }
+        }
 
         return DB::transaction(function () use ($ormawas, $kategoris, $periode, $tanggalMulai, $tanggalAkhir): Collection {
             $created = collect();
