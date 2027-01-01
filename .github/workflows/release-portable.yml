@@ -1,0 +1,92 @@
+name: Rilis Portable Windows
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  portable:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, fileinfo, gd, mbstring, openssl, pdo_sqlite, sqlite3, zip
+          coverage: none
+          tools: composer:v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Build dependensi dan aset
+        shell: bash
+        run: |
+          composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress
+          npm ci --ignore-scripts
+          npm run build
+
+      - name: Susun paket
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $app = 'dist\DanaOrmawa'
+          New-Item -ItemType Directory -Force $app | Out-Null
+
+          foreach ($item in 'app','bootstrap','config','database','public','resources','routes','storage','vendor','artisan','composer.json','composer.lock','.env.example') {
+            Copy-Item $item $app -Recurse -Force
+          }
+          Remove-Item "$app\public\storage","$app\public\hot" -Recurse -Force -ErrorAction SilentlyContinue
+
+          # PHP dari runner, ditambah runtime Visual C++ agar tidak perlu dipasang pengguna
+          $phpDir = Split-Path (Get-Command php).Source
+          Copy-Item $phpDir "$app\php" -Recurse
+          foreach ($dll in 'vcruntime140.dll','vcruntime140_1.dll','msvcp140.dll') {
+            Copy-Item "$env:SystemRoot\System32\$dll" "$app\php" -Force
+          }
+          Copy-Item portable\php.ini "$app\php\php.ini" -Force
+          Copy-Item portable\BACA-DULU.txt $app
+          Get-Content portable\mulai.bat | Set-Content "$app\mulai.bat" -Encoding ascii
+
+      - name: Uji paket
+        shell: pwsh
+        run: |
+          Copy-Item dist\DanaOrmawa "$env:RUNNER_TEMP\uji" -Recurse
+          Set-Location "$env:RUNNER_TEMP\uji"
+          $env:DANA_PHP = "$PWD\php"
+          $env:PHPRC = "$PWD\php"
+          Copy-Item .env.example .env
+          New-Item database\database.sqlite -ItemType File | Out-Null
+          .\php\php.exe artisan key:generate --force
+          if ($LASTEXITCODE) { exit 1 }
+          .\php\php.exe artisan migrate --seed --force
+          if ($LASTEXITCODE) { exit 1 }
+          Set-Location public
+          $server = Start-Process ..\php\php.exe -ArgumentList '-S','127.0.0.1:8000','..\vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php' -PassThru
+          Start-Sleep 3
+          try { Invoke-WebRequest http://127.0.0.1:8000/login -UseBasicParsing | Out-Null }
+          finally { Stop-Process $server }
+
+      - name: Buat ZIP
+        shell: pwsh
+        run: Compress-Archive dist\DanaOrmawa DanaOrmawa-windows-portable.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DanaOrmawa-windows-portable
+          path: DanaOrmawa-windows-portable.zip
+
+      - name: Terbitkan ke Releases
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" DanaOrmawa-windows-portable.zip --title "DanaOrmawa $GITHUB_REF_NAME" --notes "Unduh ZIP, ekstrak, lalu klik mulai.bat."
