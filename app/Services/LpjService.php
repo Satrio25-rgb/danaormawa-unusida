@@ -144,6 +144,12 @@ class LpjService
                             'id_proposal' => 'Status LPJ sudah berubah. Muat ulang halaman lalu periksa kembali.',
                         ]);
                     }
+                } elseif (Proposal::lockForUpdate()->findOrFail($proposal->id_proposal)->status_proposal !== 'dicairkan') {
+                    // Pencairan bisa dibatalkan sejak halaman dibuka. Kunci baris menahan
+                    // pembatalan yang berbarengan sampai LPJ tersimpan.
+                    throw ValidationException::withMessages([
+                        'id_proposal' => 'Status proposal sudah berubah. Muat ulang halaman lalu periksa kembali.',
+                    ]);
                 }
 
                 $firstNotaPath = $storedNotas[0]['file_path'] ?? $existingLpj?->file_nota;

@@ -66,6 +66,12 @@ class Proposal extends Model
         return $this->hasOne(Lpj::class, 'id_proposal', 'id_proposal');
     }
 
+    public function pembatalanPencairan(): HasMany
+    {
+        return $this->hasMany(PembatalanPencairan::class, 'id_proposal', 'id_proposal')
+            ->orderBy('id_pembatalan');
+    }
+
     public function jejakPersetujuan(): HasMany
     {
         return $this->hasMany(JejakPersetujuan::class, 'id_proposal', 'id_proposal')

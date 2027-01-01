@@ -284,6 +284,8 @@
 
                     <x-jejak-persetujuan :jejak="$selectedProposal->jejakPersetujuan" />
 
+                    <x-riwayat-pembatalan :riwayat="$selectedProposal->pembatalanPencairan" />
+
                     {{-- Action Panel by Tab & Role --}}
                     @if($tab === 'proposal' && $user->hasRole('kemahasiswaan') && in_array($selectedProposal->status_proposal, ['diajukan', 'revisi']))
                         <form action="{{ route('verifikasi.proposal', $selectedProposal) }}" method="POST" class="space-y-4 pt-4 border-t border-slate-100">
@@ -351,6 +353,21 @@
                             <div>Nominal: <strong>Rp {{ number_format((float) $selectedProposal->pencairan->nominal_cair, 0, ',', '.') }}</strong> ({{ $selectedProposal->pencairan->tanggal_cair->translatedFormat('d M Y') }})</div>
                             <div>Metode: {{ $selectedProposal->pencairan->metode_pencairan }} &bull; Verifikator: {{ $selectedProposal->pencairan->verifikator?->nama }}</div>
                         </div>
+
+                        @if($user->hasRole('keuangan') && $selectedProposal->status_proposal === 'dicairkan' && ! $selectedProposal->lpj && ! $selectedProposal->anggaran->isSelesai())
+                            <form action="{{ route('verifikasi.pencairan.batal', $selectedProposal) }}" method="POST" class="space-y-3 pt-4 border-t border-slate-100"
+                                  data-confirm="Batalkan pencairan ini? Saldo Ormawa akan dikembalikan dan proposal kembali menunggu pencairan.">
+                                @csrf
+                                <input type="hidden" name="id_pencairan" value="{{ $selectedProposal->pencairan->id_pencairan }}"/>
+                                <div>
+                                    <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">Alasan Pembatalan (salah input)</label>
+                                    <textarea name="alasan" rows="2" maxlength="500" required class="w-full p-3.5 rounded-2xl bg-[#F3F5F7] text-xs text-slate-800 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#0E8A4E]/30" placeholder="Contoh: nominal seharusnya Rp 1.500.000">{{ old('alasan') }}</textarea>
+                                </div>
+                                <button type="submit" class="w-full py-2.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-colors">
+                                    Batalkan Pencairan
+                                </button>
+                            </form>
+                        @endif
                     @endif
                 </div>
             @else
