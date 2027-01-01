@@ -1,0 +1,10 @@
+DanaOrmawa UNUSIDA - versi portable (Windows 64-bit)
+
+1. Ekstrak seluruh isi ZIP.
+2. Klik dua kali mulai.bat.
+3. Browser terbuka otomatis di http://127.0.0.1:8000
+
+Tidak perlu XAMPP, Laragon, Composer, atau Node.js.
+Jika muncul peringatan SmartScreen: More info > Run anyway.
+Data tersimpan di database\database.sqlite dan berisi data demo.
+Hanya untuk demo di komputer sendiri, bukan untuk server produksi.
