@@ -90,6 +90,17 @@ class Anggaran extends Model
         return $this->status_anggaran === 'selesai';
     }
 
+    /**
+     * Nilai proposal yang masih berjalan. Proposal baru ditolak saat anggaran beku,
+     * jadi pada anggaran beku isinya pasti diajukan sebelum pembekuan.
+     */
+    public function danaTertahanProposal(): float
+    {
+        return round((float) $this->proposals()
+            ->whereIn('status_proposal', ['diajukan', 'revisi', 'disetujui'])
+            ->sum('nominal_pengajuan'), 2);
+    }
+
     public function periodeSlug(): string
     {
         return Str::slug(str_replace('/', '-', $this->periode));

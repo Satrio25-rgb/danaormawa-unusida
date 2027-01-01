@@ -33,6 +33,7 @@ class RealokasiController extends Controller
                 $anggaran->setAttribute('computed_terpakai', $this->anggaranService->hitungDanaTerpakai($anggaran));
                 $anggaran->setAttribute('computed_serapan', $this->anggaranService->hitungPersentaseSerapan($anggaran));
                 $anggaran->setAttribute('computed_realokasi_neto', $this->anggaranService->hitungRealokasiNeto($anggaran));
+                $anggaran->setAttribute('computed_tertahan', $anggaran->danaTertahanProposal());
 
                 return $anggaran;
             });
@@ -62,7 +63,8 @@ class RealokasiController extends Controller
 
         $totalDanaBeku = (float) $anggaranBeku->sum('saldo_tersedia');
         $danaDiplotting = (float) Realokasi::whereIn('status_realokasi', ['draf', 'disetujui'])->sum('nominal_realokasi');
-        $sisaBelumDialokasi = max(0.0, $totalDanaBeku - $danaDiplotting);
+        $danaTertahan = (float) $anggaranBeku->sum('computed_tertahan');
+        $sisaBelumDialokasi = max(0.0, $totalDanaBeku - $danaTertahan - $danaDiplotting);
 
         return view('realokasi.index', [
             'anggaranBeku' => $anggaranBeku,

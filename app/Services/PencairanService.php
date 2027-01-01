@@ -46,12 +46,6 @@ class PencairanService
                 ]);
             }
 
-            if ($lockedAnggaran->status_anggaran === 'dibekukan') {
-                throw ValidationException::withMessages([
-                    'id_anggaran' => 'Anggaran berstatus dibekukan sehingga pencairan tidak dapat diproses.',
-                ]);
-            }
-
             $nominalCair = round((float) ($data['nominal_cair'] ?? $lockedProposal->nominal_pengajuan), 2);
 
             if ($nominalCair <= 0) {
