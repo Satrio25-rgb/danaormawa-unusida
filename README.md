@@ -248,7 +248,7 @@ Menampilkan antarmuka pengelolaan realokasi dana oleh DPM.
 |---|---|
 | PHP 8.3+ | Bahasa pemrograman backend |
 | Laravel | Framework aplikasi |
-| MySQL | Basis data |
+| SQLite / MySQL | Basis data (SQLite untuk lokal, MySQL untuk produksi) |
 | Blade | Template engine |
 | Tailwind CSS | Styling antarmuka |
 | Chart.js | Visualisasi data |
@@ -265,11 +265,21 @@ Pastikan perangkat telah memiliki:
 
 - PHP 8.3 atau lebih baru.
 - Composer.
-- MySQL.
+- MySQL (hanya untuk produksi, tidak perlu untuk lokal).
 - Node.js dan npm.
 - Git.
 
 Pada lingkungan Windows, Laragon dapat digunakan untuk mempermudah konfigurasi server lokal.
+
+### Cara Cepat (Windows)
+
+Setelah clone, klik dua kali `jalankan.bat`, atau jalankan dari Terminal Laragon:
+
+```bat
+jalankan.bat
+```
+
+Skrip ini memasang dependency, membuat `.env`, membuat database SQLite beserta data demo, lalu menjalankan server. Langkah manualnya ada di bawah.
 
 ### 10.1 Clone Repository
 
@@ -303,7 +313,13 @@ php artisan key:generate
 
 ### 10.4 Konfigurasi Database
 
-Sesuaikan konfigurasi database di file `.env`:
+Untuk lokal, gunakan SQLite (sudah menjadi bawaan `.env.example`). Seluruh data tersimpan di satu file, `database/database.sqlite`. Buat file kosongnya:
+
+```bash
+php -r "touch('database/database.sqlite');"
+```
+
+Untuk memakai MySQL (disarankan di produksi), buat database `danaormawa` lalu ubah `.env`:
 
 ```env
 DB_CONNECTION=mysql
@@ -314,7 +330,7 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Pastikan database `danaormawa` sudah dibuat di MySQL.
+Catatan: penguncian baris (`lockForUpdate()`) hanya berlaku di MySQL; SQLite mengabaikannya.
 
 ### 10.5 Migrasi dan Menjalankan Aplikasi
 
