@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\BuktiNota;
+use App\Models\JejakPersetujuan;
 use App\Models\Lpj;
 use App\Models\Proposal;
 use App\Models\User;
@@ -242,7 +243,7 @@ class LpjService
             ]);
         }
 
-        DB::transaction(function () use (&$lpj, &$proposal, $keputusan, $catatan): void {
+        DB::transaction(function () use (&$lpj, &$proposal, $verifikator, $keputusan, $catatan): void {
             // Baca ulang dengan kunci baris: status di objek lama bisa sudah basi.
             $lpj = Lpj::with(['proposal.anggaran', 'proposal.ormawa'])
                 ->lockForUpdate()
@@ -259,6 +260,8 @@ class LpjService
                 'status_lpj' => $keputusan,
                 'catatan_verifikasi' => $catatan,
             ]);
+
+            JejakPersetujuan::catat($lpj->id_proposal, 'lpj', $keputusan, $catatan, $verifikator);
 
             if ($keputusan === 'valid') {
                 $lpj->proposal()->update([

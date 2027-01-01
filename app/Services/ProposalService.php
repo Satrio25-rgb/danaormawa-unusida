@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Anggaran;
+use App\Models\JejakPersetujuan;
 use App\Models\Proposal;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -204,7 +205,7 @@ class ProposalService
 
     public function verifikasiProposal(Proposal $proposal, User $verifikator, string $keputusan, ?string $catatan = null): Proposal
     {
-        $proposal = DB::transaction(function () use ($proposal, $keputusan, $catatan): Proposal {
+        $proposal = DB::transaction(function () use ($proposal, $verifikator, $keputusan, $catatan): Proposal {
             // Baca ulang dengan kunci baris: status di objek lama bisa sudah basi.
             $proposal = Proposal::with(['anggaran', 'ormawa'])
                 ->lockForUpdate()
@@ -238,6 +239,8 @@ class ProposalService
                 'status_proposal' => $keputusan,
                 'catatan_revisi' => $catatan,
             ]);
+
+            JejakPersetujuan::catat($proposal->id_proposal, 'proposal', $keputusan, $catatan, $verifikator);
 
             return $proposal;
         });

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Proposal extends Model
@@ -63,5 +64,11 @@ class Proposal extends Model
     public function lpj(): HasOne
     {
         return $this->hasOne(Lpj::class, 'id_proposal', 'id_proposal');
+    }
+
+    public function jejakPersetujuan(): HasMany
+    {
+        return $this->hasMany(JejakPersetujuan::class, 'id_proposal', 'id_proposal')
+            ->orderBy('id_jejak');
     }
 }
