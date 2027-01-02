@@ -19,7 +19,7 @@ class SessionHardeningTest extends TestCase
 
     private function makeUser(string $role = 'ormawa'): User
     {
-        return User::factory()->create([
+        return User::factory()->denganOrmawa()->create([
             'role' => $role,
             'password' => Hash::make('password'),
         ]);
@@ -103,6 +103,7 @@ class SessionHardeningTest extends TestCase
             'email' => $target->email,
             'password' => 'EstafetBaru2027',
             'role' => 'ormawa',
+            'id_ormawa' => $target->id_ormawa,
         ])->assertSessionHasNoErrors();
 
         $this->assertTrue(Hash::check('EstafetBaru2027', $target->fresh()->password));
@@ -120,6 +121,7 @@ class SessionHardeningTest extends TestCase
             'nama' => 'Nama Diubah',
             'email' => $target->email,
             'role' => 'ormawa',
+            'id_ormawa' => $target->id_ormawa,
         ])->assertSessionHasNoErrors();
 
         $this->assertSame('Nama Diubah', $target->fresh()->nama);
@@ -143,6 +145,7 @@ class SessionHardeningTest extends TestCase
             'email' => $target->email,
             'password' => 'PasswordLain456',
             'role' => 'ormawa',
+            'id_ormawa' => $target->id_ormawa,
         ]);
         $this->assertNotSame($setelahReset, $target->fresh()->remember_token);
     }

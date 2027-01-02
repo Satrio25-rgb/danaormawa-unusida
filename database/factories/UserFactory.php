@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Ormawa;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -35,5 +36,16 @@ class UserFactory extends Factory
             'id_ormawa' => null,
             'remember_token' => Str::random(10),
         ];
+    }
+
+    /** Akun yang terikat ke satu Ormawa uji. */
+    public function denganOrmawa(): static
+    {
+        return $this->state(fn (): array => [
+            'id_ormawa' => Ormawa::firstOrCreate(
+                ['nama_ormawa' => 'UKM Uji'],
+                ['jenis_ormawa' => 'UKM', 'status_aktif' => true],
+            )->id_ormawa,
+        ]);
     }
 }

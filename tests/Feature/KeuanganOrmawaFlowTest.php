@@ -137,6 +137,7 @@ class KeuanganOrmawaFlowTest extends TestCase
                 'email' => 'luar@gmail.com',
                 'password' => 'password',
                 'role' => 'ormawa',
+                'id_ormawa' => Ormawa::value('id_ormawa'),
             ])
             ->assertSessionHasErrors([
                 'email' => 'Gunakan email resmi kampus berdomain unusida.ac.id',
@@ -149,6 +150,7 @@ class KeuanganOrmawaFlowTest extends TestCase
                 'email' => 'admin@fik.unusida.ac.id',
                 'password' => 'password',
                 'role' => 'ormawa',
+                'id_ormawa' => Ormawa::value('id_ormawa'),
             ])
             ->assertSessionHasNoErrors();
 
@@ -160,6 +162,7 @@ class KeuanganOrmawaFlowTest extends TestCase
                 'nama' => 'Admin Unit FIK',
                 'email' => 'pengurusbaru@yahoo.com',
                 'role' => 'ormawa',
+                'id_ormawa' => Ormawa::value('id_ormawa'),
             ])
             ->assertSessionHasErrors([
                 'email' => 'Gunakan email resmi kampus berdomain unusida.ac.id',
@@ -171,6 +174,7 @@ class KeuanganOrmawaFlowTest extends TestCase
                 'nama' => 'Pengurus Updated',
                 'email' => 'pengurusupdated@unusida.ac.id',
                 'role' => 'ormawa',
+                'id_ormawa' => Ormawa::value('id_ormawa'),
             ])
             ->assertSessionHasNoErrors();
 
