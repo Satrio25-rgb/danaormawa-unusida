@@ -196,7 +196,7 @@ Pengunjung tanpa login dapat mengakses portal transparansi, sedangkan pengguna i
 
 Sistem memiliki 12 tabel utama (belum termasuk tabel bawaan Laravel). Data dapat disimpan di SQLite (lokal) atau MySQL (produksi).
 
-Selain data transaksi, tabel `jejak_persetujuan` mencatat riwayat keputusan verifikasi proposal dan LPJ, sedangkan `pembatalan_pencairan` mencatat pencairan yang dibatalkan. ERD di bawah belum memuat kedua tabel tersebut.
+Selain data transaksi, tabel `jejak_persetujuan` mencatat riwayat keputusan verifikasi proposal dan LPJ, sedangkan `pembatalan_pencairan` mencatat pencairan yang dibatalkan.
 
 Tabel `bukti_nota` dipisahkan dari tabel `lpj` untuk mendukung relasi satu laporan pertanggungjawaban dengan banyak bukti nota.
 
