@@ -152,7 +152,11 @@ class TenggatLpjTest extends TestCase
             'id_pengaju' => $this->ormawa->id_user,
         ]);
 
+        // Pencairan dicatat pada harinya, karena tanggal di masa depan ditolak.
+        $sekarang = now();
+        $this->travelTo($sekarang->max($tanggalCair));
         app(PencairanService::class)->prosesPencairan($proposal, $this->keuangan, ['tanggal_cair' => $tanggalCair]);
+        $this->travelTo($sekarang);
         Notifikasi::query()->delete();
 
         return $proposal->fresh();

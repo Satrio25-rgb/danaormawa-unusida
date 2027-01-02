@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -46,6 +47,24 @@ class Proposal extends Model
             'terlambat_lpj_pada' => 'datetime',
             'nominal_pengajuan' => 'decimal:2',
         ];
+    }
+
+    /** Awal hari persetujuan terakhir; data lama tanpa jejak memakai tanggal pengajuan. */
+    public function tanggalDisetujui(): CarbonInterface
+    {
+        $disetujui = $this->jejakPersetujuan()
+            ->where('jenis', 'proposal')
+            ->where('keputusan', 'disetujui')
+            ->reorder('id_jejak', 'desc')
+            ->value('created_at');
+
+        return Carbon::parse($disetujui ?? $this->created_at)->startOfDay();
+    }
+
+    /** LPJ pertama baru bisa dikirim mulai hari kegiatan; revisi tidak dibatasi. */
+    public function lpjSudahBisaDiunggah(): bool
+    {
+        return $this->lpj !== null || ! $this->tanggal_kegiatan->isFuture();
     }
 
     /** Dana sudah cair tetapi LPJ belum pernah diserahkan. */

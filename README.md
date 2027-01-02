@@ -149,6 +149,8 @@ Dokumen disimpan berdasarkan periode anggaran dan organisasi mahasiswa.
 
 Periode yang telah ditutup bersifat read-only untuk menjaga konsistensi arsip. Saat periode ditutup, proposal yang belum cair dibatalkan dan realokasi yang belum dieksekusi ditolak. LPJ untuk dana yang sudah cair tetap bisa diselesaikan.
 
+Nama periode baru harus berupa dua tahun berurutan (misalnya 2027/2028) dan tanggalnya tidak boleh menimpa periode yang masih berjalan. Tanggal pencairan tidak boleh di masa depan atau sebelum proposal disetujui. LPJ baru dapat dikirim mulai tanggal kegiatan.
+
 Tanggal kegiatan proposal harus berada dalam masa anggaran. Bila realisasi LPJ lebih kecil dari dana cair, Biro Keuangan mencatat penerimaan setoran sisa dana; catatan ini tidak mengubah saldo maupun serapan.
 
 ---
@@ -463,7 +465,7 @@ Jalankan pengujian dengan perintah:
 php artisan test
 ```
 
-Terdapat 12 skenario pengujian Black Box (BB01–BB12) yang dilaporkan berhasil. Selain itu, ada 194 tes otomatis PHPUnit yang seluruhnya lulus pada 2 Januari 2027 dengan SQLite.
+Terdapat 12 skenario pengujian Black Box (BB01–BB12) yang dilaporkan berhasil. Selain itu, ada 199 tes otomatis PHPUnit yang seluruhnya lulus pada 2 Januari 2027 dengan SQLite.
 
 Skenario Black Box mencakup:
 

@@ -62,6 +62,10 @@ class AnggaranService
             }
         }
 
+        if ($berjalan->isEmpty()) {
+            $this->pastikanPeriodeBaruSah($periode, $tanggalMulai, $tanggalAkhir);
+        }
+
         return DB::transaction(function () use ($ormawas, $kategoris, $periode, $tanggalMulai, $tanggalAkhir): Collection {
             $created = collect();
 
@@ -106,6 +110,30 @@ class AnggaranService
 
             return $created;
         });
+    }
+
+    /**
+     * Nama periode baru harus berupa tahun berurutan dan masanya tidak boleh menimpa periode
+     * yang masih berjalan. Periode yang sudah ditutup diabaikan agar salah input bisa diulang.
+     */
+    private function pastikanPeriodeBaruSah(string $periode, Carbon $tanggalMulai, Carbon $tanggalAkhir): void
+    {
+        if (! preg_match('/^(\d{4})\/(\d{4})$/D', $periode, $tahun) || (int) $tahun[2] !== (int) $tahun[1] + 1) {
+            throw ValidationException::withMessages([
+                'periode' => 'Nama periode harus berupa dua tahun berurutan, misalnya 2027/2028.',
+            ]);
+        }
+
+        $bentrok = Anggaran::where('status_anggaran', '!=', 'selesai')
+            ->whereDate('tanggal_mulai', '<=', $tanggalAkhir->toDateString())
+            ->whereDate('tanggal_akhir', '>=', $tanggalMulai->toDateString())
+            ->value('periode');
+
+        if ($bentrok !== null) {
+            throw ValidationException::withMessages([
+                'tanggal_mulai' => 'Rentang tanggal bertumpang tindih dengan periode '.$bentrok.' yang masih berjalan.',
+            ]);
+        }
     }
 
     /**

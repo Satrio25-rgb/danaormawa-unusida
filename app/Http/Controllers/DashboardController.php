@@ -75,6 +75,7 @@ class DashboardController extends Controller
                 : $proposals->first(
                     fn (Proposal $p): bool => $p->status_proposal === 'dicairkan'
                         && (! $p->lpj || $p->lpj->status_lpj === 'revisi')
+                        && $p->lpjSudahBisaDiunggah()
                 );
 
             return view('dashboard.ormawa', [

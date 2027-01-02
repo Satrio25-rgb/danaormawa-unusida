@@ -115,7 +115,7 @@
                                             <span>Perbaiki</span>
                                         </a>
                                     @endif
-                                    @if($proposal->status_proposal === 'dicairkan' && auth()->user()->id_ormawa === $proposal->id_ormawa && (! $proposal->lpj || $proposal->lpj->status_lpj === 'revisi'))
+                                    @if($proposal->status_proposal === 'dicairkan' && auth()->user()->id_ormawa === $proposal->id_ormawa && (! $proposal->lpj || $proposal->lpj->status_lpj === 'revisi') && $proposal->lpjSudahBisaDiunggah())
                                         <a href="{{ route('lpj.create', $proposal) }}" class="px-4 py-2 rounded-full bg-[#0E8A4E] hover:bg-[#0B703F] text-white text-xs font-bold inline-flex items-center gap-1 shadow-xs transition-colors">
                                             <span class="material-symbols-outlined text-sm">upload_file</span>
                                             <span>Upload LPJ</span>
