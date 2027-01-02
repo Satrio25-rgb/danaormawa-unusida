@@ -571,7 +571,7 @@ class KeuanganOrmawaFlowTest extends TestCase
             Anggaran::where('periode', '2027/2028')->where('status_anggaran', 'aktif')->count()
         );
         $this->assertEquals(
-            141000000.0,
+            155500000.0,
             (float) Anggaran::where('periode', '2027/2028')->sum('pagu_anggaran')
         );
 
@@ -949,8 +949,8 @@ class KeuanganOrmawaFlowTest extends TestCase
         $this->assertEquals(0.0, $sumberSetelah->dana_terpakai);
         $this->assertEquals(0.0, $sumberSetelah->persentase_serapan);
 
-        // Ormawa tujuan mencatat tambahan realokasi neto +1.500.000 & pagu efektif 5.500.000
+        // Ormawa tujuan mencatat tambahan realokasi neto +1.500.000 & pagu efektif 5.591.205
         $this->assertEquals(1500000.0, $tujuanSetelah->realokasi_neto);
-        $this->assertEquals(5500000.0, $tujuanSetelah->pagu_efektif);
+        $this->assertEquals(5591205.0, $tujuanSetelah->pagu_efektif);
     }
 }

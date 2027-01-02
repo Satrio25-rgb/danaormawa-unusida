@@ -79,10 +79,10 @@
                 <div class="md:col-span-3">
                     <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Standar Pagu Tahunan</h4>
                     <ul class="space-y-2 text-sm text-slate-600">
-                        <li class="flex items-center justify-between"><span>BEM Universitas</span><strong class="text-slate-900 tabular-nums">Rp 9.000.000</strong></li>
-                        <li class="flex items-center justify-between"><span>DPM Universitas</span><strong class="text-slate-900 tabular-nums">Rp 7.000.000</strong></li>
-                        <li class="flex items-center justify-between"><span>BEM Fakultas</span><strong class="text-slate-900 tabular-nums">Rp 5.000.000</strong></li>
-                        <li class="flex items-center justify-between"><span>HIMA &amp; UKM</span><strong class="text-slate-900 tabular-nums">Rp 4.000.000</strong></li>
+                        <li class="flex items-center justify-between"><span>BEM Universitas</span><strong class="text-slate-900 tabular-nums">Rp 13.749.310</strong></li>
+                        <li class="flex items-center justify-between"><span>DPM Universitas</span><strong class="text-slate-900 tabular-nums">Rp 9.614.565</strong></li>
+                        <li class="flex items-center justify-between"><span>BEM Fakultas</span><strong class="text-slate-900 tabular-nums">Rp 5.971.200</strong></li>
+                        <li class="flex items-center justify-between"><span>HIMA &amp; UKM</span><strong class="text-slate-900 tabular-nums">Rp 4.091.205</strong></li>
                     </ul>
                 </div>
 
