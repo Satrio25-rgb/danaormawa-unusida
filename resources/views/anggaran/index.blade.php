@@ -97,7 +97,7 @@
                 <h2 class="text-base font-extrabold text-slate-900">Tutup Periode</h2>
                 @if($openPeriodes->isNotEmpty())
                     <form action="{{ route('anggaran.close-periode') }}" method="POST" class="space-y-4"
-                          data-confirm="Tutup periode {periode}? Anggaran periode ini dikunci ke Mode Arsip. LPJ untuk dana yang sudah cair tetap bisa diselesaikan.">
+                          data-confirm="Tutup periode {periode}? Anggaran periode ini dikunci ke Mode Arsip. Proposal yang belum cair dan realokasi yang belum dieksekusi akan dibatalkan. LPJ untuk dana yang sudah cair tetap bisa diselesaikan.">
                         @csrf
                         <div>
                             <label class="text-[11px] font-bold text-slate-500 block mb-1.5">Periode Aktif</label>

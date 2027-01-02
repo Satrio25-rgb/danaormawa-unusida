@@ -163,6 +163,23 @@
                         </div>
                     </div>
 
+                    @php
+                        $totalNota = (float) $selectedLpj->buktiNotas->sum('nominal_nota');
+                        $notaTanpaNominal = $selectedLpj->buktiNotas->whereNull('nominal_nota')->count();
+                        $selisihNota = round($totalNota - (float) $selectedLpj->total_realisasi, 2);
+                    @endphp
+                    <div class="p-3.5 rounded-2xl text-xs font-semibold {{ $selisihNota != 0 || $notaTanpaNominal > 0 ? 'bg-amber-50 text-amber-800' : 'bg-[#E7F5EE] text-[#074D2A]' }}">
+                        Total nominal nota: <strong class="tabular-nums">Rp {{ number_format($totalNota, 0, ',', '.') }}</strong>.
+                        @if($selisihNota != 0)
+                            {{ $selisihNota < 0 ? 'Kurang' : 'Lebih' }} Rp {{ number_format(abs($selisihNota), 0, ',', '.') }} dari realisasi.
+                        @else
+                            Sama dengan realisasi.
+                        @endif
+                        @if($notaTanpaNominal > 0)
+                            {{ $notaTanpaNominal }} nota tanpa nominal, periksa berkasnya.
+                        @endif
+                    </div>
+
                     <div class="space-y-2.5">
                         <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Dokumen LPJ &amp; Bukti Nota</span>
                         <a href="{{ route('files.lpj', $selectedLpj) }}" target="_blank" class="p-3.5 rounded-2xl bg-[#F3F5F7] hover:bg-[#E7F5EE] flex items-center justify-between transition-colors">

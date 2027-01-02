@@ -32,6 +32,15 @@ class LpjController extends Controller
         ]);
     }
 
+    public function catatSetoran(Request $request, Lpj $lpj): RedirectResponse
+    {
+        Gate::authorize('recordRefund', $lpj);
+
+        $this->lpjService->catatSetoranSisa($lpj, $request->user());
+
+        return back()->with('success', 'Setoran sisa dana berhasil dicatat.');
+    }
+
     public function create(Proposal $proposal): View
     {
         Gate::authorize('createForProposal', [Lpj::class, $proposal]);

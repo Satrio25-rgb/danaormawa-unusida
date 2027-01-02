@@ -3,8 +3,12 @@
 namespace App\Services;
 
 use App\Models\Anggaran;
+use App\Models\JejakPersetujuan;
 use App\Models\KategoriAnggaran;
 use App\Models\Ormawa;
+use App\Models\Proposal;
+use App\Models\Realokasi;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -107,15 +111,55 @@ class AnggaranService
     /**
      * Tutup periode anggaran: mengunci seluruh baris anggaran pada periode terpilih menjadi status 'selesai' (Mode Arsip).
      */
-    public function tutupPeriode(string $periode): int
+    public function tutupPeriode(string $periode, User $penutup): int
     {
-        return DB::transaction(function () use ($periode): int {
+        return DB::transaction(function () use ($periode, $penutup): int {
+            // Dijalankan sebelum anggaran dikunci, selagi baris yang terdampak masih bisa dikenali.
+            $this->batalkanYangBelumSelesai($periode, $penutup);
+
             return Anggaran::where('periode', $periode)
                 ->where('status_anggaran', '!=', 'selesai')
                 ->update([
                     'status_anggaran' => 'selesai',
                 ]);
         });
+    }
+
+    /**
+     * Proposal yang belum cair dan realokasi yang belum dieksekusi tidak bisa diproses lagi
+     * setelah periode ditutup, jadi diakhiri di sini agar tidak menggantung di antrean.
+     */
+    private function batalkanYangBelumSelesai(string $periode, User $penutup): void
+    {
+        $terbuka = Anggaran::where('periode', $periode)
+            ->where('status_anggaran', '!=', 'selesai')
+            ->pluck('id_anggaran');
+
+        $proposals = Proposal::whereIn('id_anggaran', $terbuka)
+            ->whereIn('status_proposal', Proposal::BISA_DIBATALKAN)
+            ->lockForUpdate()
+            ->get();
+
+        $alasan = 'Dibatalkan otomatis: periode '.$periode.' ditutup sebelum dana dicairkan.';
+
+        foreach ($proposals as $proposal) {
+            $proposal->update(['status_proposal' => 'dibatalkan']);
+            JejakPersetujuan::catat($proposal->id_proposal, 'proposal', 'dibatalkan', $alasan, $penutup);
+
+            $this->notifikasiService->kirimKeOrmawa(
+                $proposal->id_ormawa,
+                'Proposal Dibatalkan (Periode Ditutup)',
+                sprintf('Proposal "%s": %s', $proposal->judul_kegiatan, $alasan),
+                'peringatan'
+            );
+        }
+
+        Realokasi::where(fn ($q) => $q->whereIn('id_anggaran_asal', $terbuka)->orWhereIn('id_anggaran_tujuan', $terbuka))
+            ->whereIn('status_realokasi', ['draf', 'revisi', 'disetujui'])
+            ->update([
+                'status_realokasi' => 'ditolak',
+                'catatan_validator' => 'Ditolak otomatis: periode '.$periode.' ditutup sebelum dieksekusi.',
+            ]);
     }
 
     public function hitungRealokasiNeto(Anggaran $anggaran): float

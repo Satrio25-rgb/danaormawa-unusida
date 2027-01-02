@@ -26,6 +26,9 @@ class Lpj extends Model
         'status_lpj',
         'id_pengunggah',
         'tanggal_upload',
+        'sisa_disetor_pada',
+        'id_penerima_sisa',
+        'nama_penerima_sisa',
     ];
 
     /**
@@ -36,6 +39,7 @@ class Lpj extends Model
         return [
             'total_realisasi' => 'decimal:2',
             'tanggal_upload' => 'datetime',
+            'sisa_disetor_pada' => 'datetime',
         ];
     }
 
@@ -47,6 +51,14 @@ class Lpj extends Model
     public function pengunggah(): BelongsTo
     {
         return $this->belongsTo(User::class, 'id_pengunggah', 'id_user');
+    }
+
+    /** Dana cair yang tidak terpakai menurut LPJ. */
+    public function sisaDana(): float
+    {
+        $danaCair = (float) ($this->proposal?->pencairan?->nominal_cair ?? 0);
+
+        return round(max(0.0, $danaCair - (float) $this->total_realisasi), 2);
     }
 
     public function buktiNotas(): HasMany

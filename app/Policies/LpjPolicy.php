@@ -30,6 +30,13 @@ class LpjPolicy
             && in_array($proposal->status_proposal, ['dicairkan'], true);
     }
 
+    public function recordRefund(User $user, Lpj $lpj): bool
+    {
+        return $user->hasRole('keuangan')
+            && $lpj->status_lpj === 'valid'
+            && $lpj->sisa_disetor_pada === null;
+    }
+
     public function verify(User $user, Lpj $lpj): Response|bool
     {
         return $user->hasRole('kemahasiswaan', 'keuangan')

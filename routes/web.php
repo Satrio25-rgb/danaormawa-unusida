@@ -78,6 +78,10 @@ Route::middleware(['auth', 'role:ormawa,dpm,kemahasiswaan,keuangan'])->group(fun
         ->middleware('role:ormawa,dpm')
         ->name('lpj.store');
 
+    Route::post('/lpj/{lpj}/setoran', [LpjController::class, 'catatSetoran'])
+        ->middleware('role:keuangan')
+        ->name('lpj.setoran');
+
     // File Private Terproteksi Policy
     Route::get('/files/proposal/{proposal}', [FileController::class, 'proposal'])->name('files.proposal');
     Route::get('/files/lpj/{lpj}', [FileController::class, 'lpjPrivate'])->name('files.lpj');
