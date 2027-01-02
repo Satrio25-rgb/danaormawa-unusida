@@ -109,7 +109,7 @@ class AnggaranController extends Controller
             'periode.exists' => 'Periode tidak ditemukan.',
         ]);
 
-        $updated = $this->anggaranService->tutupPeriode($validated['periode']);
+        $updated = $this->anggaranService->tutupPeriode($validated['periode'], $request->user());
 
         if ($updated === 0) {
             return back()->with('warning', 'Periode '.$validated['periode'].' sudah berstatus selesai (Mode Arsip).');

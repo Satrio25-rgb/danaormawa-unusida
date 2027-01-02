@@ -43,7 +43,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div class="space-y-2">
                     <label class="text-xs font-bold text-slate-700 block">Tanggal Kegiatan <span class="text-rose-500">*</span></label>
-                    <input type="date" name="tanggal_kegiatan" value="{{ old('tanggal_kegiatan', $proposal->tanggal_kegiatan->toDateString()) }}" required
+                    <input type="date" name="tanggal_kegiatan" min="{{ $anggaran?->tanggal_mulai?->toDateString() }}" max="{{ $anggaran?->tanggal_akhir?->toDateString() }}" value="{{ old('tanggal_kegiatan', $proposal->tanggal_kegiatan->toDateString()) }}" required
                            class="w-full h-12 px-4 rounded-2xl bg-[#F3F5F7] text-sm text-slate-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#0E8A4E]/30"/>
                 </div>
                 <div class="space-y-2">

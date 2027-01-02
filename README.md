@@ -131,7 +131,9 @@ Notifikasi diberikan untuk beberapa kondisi:
 
 Dokumen disimpan berdasarkan periode anggaran dan organisasi mahasiswa.
 
-Periode yang telah ditutup bersifat read-only untuk menjaga konsistensi arsip.
+Periode yang telah ditutup bersifat read-only untuk menjaga konsistensi arsip. Saat periode ditutup, proposal yang belum cair dibatalkan dan realokasi yang belum dieksekusi ditolak. LPJ untuk dana yang sudah cair tetap bisa diselesaikan.
+
+Tanggal kegiatan proposal harus berada dalam masa anggaran. Bila realisasi LPJ lebih kecil dari dana cair, Biro Keuangan mencatat penerimaan setoran sisa dana; catatan ini tidak mengubah saldo maupun serapan.
 
 ---
 

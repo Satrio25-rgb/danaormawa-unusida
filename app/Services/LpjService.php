@@ -311,6 +311,41 @@ class LpjService
         return $lpj->fresh(['proposal', 'buktiNotas']);
     }
 
+    public function catatSetoranSisa(Lpj $lpj, User $penerima): Lpj
+    {
+        $lpj = DB::transaction(function () use ($lpj, $penerima): Lpj {
+            $terkunci = Lpj::with(['proposal.pencairan'])->lockForUpdate()->findOrFail($lpj->id_lpj);
+
+            if ($terkunci->status_lpj !== 'valid' || $terkunci->sisa_disetor_pada !== null || $terkunci->sisaDana() <= 0) {
+                throw ValidationException::withMessages([
+                    'id_lpj' => 'Tidak ada sisa dana yang perlu dicatat untuk LPJ ini.',
+                ]);
+            }
+
+            $terkunci->update([
+                'sisa_disetor_pada' => now(),
+                'id_penerima_sisa' => $penerima->id_user,
+                'nama_penerima_sisa' => $penerima->nama,
+            ]);
+
+            return $terkunci;
+        });
+
+        $this->notifikasiService->kirimKeOrmawa(
+            $lpj->proposal->id_ormawa,
+            'Setoran Sisa Dana Diterima',
+            sprintf(
+                'Sisa dana Rp %s dari kegiatan "%s" telah dicatat diterima oleh %s.',
+                number_format($lpj->sisaDana(), 0, ',', '.'),
+                $lpj->proposal->judul_kegiatan,
+                $penerima->nama
+            ),
+            'persetujuan'
+        );
+
+        return $lpj;
+    }
+
     private function pastikanRealisasiWajar(Proposal $proposal, float $totalRealisasi): void
     {
         $danaCair = (float) ($proposal->pencairan()->value('nominal_cair') ?? $proposal->nominal_pengajuan);

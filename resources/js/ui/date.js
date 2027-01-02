@@ -8,6 +8,8 @@ export function enhanceDate(input) {
 
     flatpickr(input, {
         locale: Indonesian,
+        minDate: input.min || null,
+        maxDate: input.max || null,
         dateFormat: 'Y-m-d', // format yang dikirim ke server, sama seperti input date
         altInput: true,
         altFormat: 'j F Y',

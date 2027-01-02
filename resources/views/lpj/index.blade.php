@@ -35,6 +35,32 @@
                         @endif
                     </div>
 
+                    @if($proposal->lpj?->status_lpj === 'valid')
+                        @php
+                            $proposal->lpj->setRelation('proposal', $proposal);
+                            $sisaDana = $proposal->lpj->sisaDana();
+                        @endphp
+                        @if($sisaDana > 0)
+                            <div class="p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs {{ $proposal->lpj->sisa_disetor_pada ? 'bg-[#E7F5EE] text-[#074D2A]' : 'bg-amber-50 text-amber-800' }}">
+                                <span>
+                                    <strong>Sisa Dana: Rp {{ number_format($sisaDana, 0, ',', '.') }}.</strong>
+                                    @if($proposal->lpj->sisa_disetor_pada)
+                                        Diterima {{ $proposal->lpj->nama_penerima_sisa }}, {{ $proposal->lpj->sisa_disetor_pada->translatedFormat('d M Y') }}.
+                                    @else
+                                        Belum tercatat disetor ke Biro Keuangan.
+                                    @endif
+                                </span>
+                                @can('recordRefund', $proposal->lpj)
+                                    <form action="{{ route('lpj.setoran', $proposal->lpj) }}" method="POST"
+                                          data-confirm="Catat sisa dana Rp {{ number_format($sisaDana, 0, ',', '.') }} sudah diterima? Catatan ini tidak bisa diubah.">
+                                        @csrf
+                                        <button type="submit" class="px-4 py-2 rounded-full bg-[#0E8A4E] hover:bg-[#0B703F] text-white text-xs font-bold">Catat Setoran</button>
+                                    </form>
+                                @endcan
+                            </div>
+                        @endif
+                    @endif
+
                     @if($proposal->lpj?->catatan_verifikasi)
                         <div class="p-3.5 rounded-2xl {{ $proposal->lpj->status_lpj === 'revisi' ? 'bg-amber-50 text-amber-800' : 'bg-[#F3F5F7] text-slate-600' }} text-xs">
                             <strong>Catatan Verifikasi:</strong> {{ $proposal->lpj->catatan_verifikasi }}

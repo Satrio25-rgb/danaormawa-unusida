@@ -53,6 +53,56 @@ jobs:
       - name: Jalankan tes (PHPUnit)
         run: php artisan test
 
+  mysql:
+    name: Tes pada MySQL 8
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: rahasia
+          MYSQL_DATABASE: danaormawa_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -prahasia"
+          --health-interval=5s
+          --health-retries=20
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: danaormawa_test
+      DB_USERNAME: root
+      DB_PASSWORD: rahasia
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, dom, fileinfo, intl, bcmath, gd, pdo_mysql, zip
+          coverage: none
+          tools: composer:v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: composer install --no-interaction --prefer-dist --no-progress
+
+      - run: |
+          npm ci --ignore-scripts
+          npm run build
+
+      - run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - run: php artisan test
+
   audit:
     # Mode laporan: tidak menggagalkan PR, tetapi hasilnya terlihat di tab Actions.
     # Hapus `continue-on-error` bila tim sudah ingin menjadikannya syarat merge.

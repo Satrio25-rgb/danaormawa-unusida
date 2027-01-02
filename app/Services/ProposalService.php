@@ -6,6 +6,7 @@ use App\Models\Anggaran;
 use App\Models\JejakPersetujuan;
 use App\Models\Proposal;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -64,12 +65,22 @@ class ProposalService
             ]);
         }
 
+        $this->pastikanTanggalDalamPeriode($anggaran, $data['tanggal_kegiatan']);
+
         $folderPath = $this->buildProposalFolder($anggaran);
         $storedPath = $fileProposal->store($folderPath, 'local');
 
         try {
             $proposal = DB::transaction(function () use ($user, $anggaran, $data, $nominal, $storedPath): Proposal {
                 $terkunci = Anggaran::lockForUpdate()->findOrFail($anggaran->id_anggaran);
+
+                // Periode bisa ditutup sejak pemeriksaan di atas.
+                if ($terkunci->isSelesai()) {
+                    throw ValidationException::withMessages([
+                        'id_anggaran' => 'Periode anggaran ini sudah ditutup (Mode Arsip) sehingga pengajuan proposal baru tidak diizinkan.',
+                    ]);
+                }
+
                 $this->pastikanSaldoCukup($terkunci, $nominal);
 
                 return Proposal::create([
@@ -144,6 +155,8 @@ class ProposalService
                 ),
             ]);
         }
+
+        $this->pastikanTanggalDalamPeriode($anggaran, $data['tanggal_kegiatan']);
 
         $filePath = $proposal->file_proposal;
         $oldPath = null;
@@ -316,6 +329,19 @@ class ProposalService
 
         if ($statusAwal === 'disetujui') {
             $this->notifikasiService->kirimKeRole('keuangan', 'Pencairan Tidak Perlu Diproses', $pesan, 'revisi');
+        }
+    }
+
+    private function pastikanTanggalDalamPeriode(Anggaran $anggaran, string $tanggal): void
+    {
+        if (! Carbon::parse($tanggal)->startOfDay()->betweenIncluded($anggaran->tanggal_mulai, $anggaran->tanggal_akhir)) {
+            throw ValidationException::withMessages([
+                'tanggal_kegiatan' => sprintf(
+                    'Tanggal kegiatan harus berada dalam masa anggaran (%s s.d. %s).',
+                    $anggaran->tanggal_mulai->format('d M Y'),
+                    $anggaran->tanggal_akhir->format('d M Y')
+                ),
+            ]);
         }
     }
 
