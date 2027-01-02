@@ -88,19 +88,22 @@ class LpjController extends Controller
         Gate::authorize('createForProposal', [Lpj::class, $proposal]);
 
         $validated = $request->validate([
-            'total_realisasi' => ['required', 'numeric', 'min:1'],
             'file_lpj' => ['required', 'file', 'mimes:pdf', 'max:10240'],
             'bukti_nota' => ['nullable', 'array'],
             'bukti_nota.*' => ['file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
             'keterangan_nota' => ['nullable', 'array'],
             'keterangan_nota.*' => ['nullable', 'string', 'max:255'],
             'nominal_nota' => ['nullable', 'array'],
-            'nominal_nota.*' => ['nullable', 'numeric', 'min:0'],
+            'nominal_nota.*' => ['nullable', 'numeric', 'gt:0'],
+            'nominal_lama' => ['nullable', 'array'],
+            'nominal_lama.*' => ['nullable', 'numeric', 'gt:0'],
             'hapus_nota' => ['nullable', 'array'],
             'hapus_nota.*' => ['integer'],
         ], [
             'file_lpj.required' => 'Dokumen LPJ (PDF) wajib diunggah.',
             'file_lpj.mimes' => 'File LPJ harus berformat PDF.',
+            'nominal_nota.*.gt' => 'Nominal nota harus lebih dari Rp 0.',
+            'nominal_lama.*.gt' => 'Nominal nota harus lebih dari Rp 0.',
             'bukti_nota.*.mimes' => 'File bukti nota harus berformat PDF, JPG, JPEG, atau PNG.',
         ]);
 
@@ -112,7 +115,8 @@ class LpjController extends Controller
             $request->file('bukti_nota', []),
             $request->input('keterangan_nota', []),
             $request->input('nominal_nota', []),
-            $request->input('hapus_nota', [])
+            $request->input('hapus_nota', []),
+            $request->input('nominal_lama', [])
         );
 
         return redirect()->route('lpj.index', Anggaran::paramPeriode($proposal->anggaran?->periode))

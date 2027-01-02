@@ -316,7 +316,6 @@ class KeuanganOrmawaFlowTest extends TestCase
         // 4. [BB07] Upload LPJ + multiple bukti nota -> private disk folder 2026-2027/hima-teknik-informatika/lpj-nota/
         $this->actingAs($ormawaUser)
             ->post(route('lpj.store', $proposal), [
-                'total_realisasi' => 540000,
                 'file_lpj' => UploadedFile::fake()->create('lpj_hackathon.pdf', 200, 'application/pdf'),
                 'bukti_nota' => [
                     UploadedFile::fake()->create('nota1.pdf', 80, 'application/pdf'),
@@ -482,9 +481,9 @@ class KeuanganOrmawaFlowTest extends TestCase
         // 5. Dana sudah cair, jadi LPJ tetap bisa diunggah dan diverifikasi setelah periode ditutup
         $this->actingAs($ormawaUser)
             ->post(route('lpj.store', $proposalDicairkanArsip), [
-                'total_realisasi' => 190000,
                 'file_lpj' => UploadedFile::fake()->create('lpj.pdf', 100, 'application/pdf'),
                 'bukti_nota' => [UploadedFile::fake()->create('n.pdf', 50, 'application/pdf')],
+                'nominal_nota' => [190000],
             ])
             ->assertSessionHasNoErrors()
             ->assertRedirect();

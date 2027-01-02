@@ -89,6 +89,8 @@ Setiap kegiatan dapat memiliki laporan pertanggungjawaban dengan beberapa bukti 
 
 Satu LPJ dapat memuat banyak foto nota sehingga dokumentasi transaksi lebih terstruktur dan mudah diperiksa.
 
+Setiap nota wajib diisi nominalnya, dan total realisasi dihitung otomatis dari jumlah nota. Bila jumlahnya melebihi dana cair, realisasi dicatat sebesar dana cair dan kelebihannya ditanggung Ormawa.
+
 LPJ memiliki tenggat 14 hari setelah tanggal kegiatan atau tanggal dana cair (dipilih yang paling akhir). Ormawa diingatkan 3 hari sebelumnya dan diberi tahu sekali bila terlambat. Halaman LPJ menampilkan tenggat, jumlah yang terlambat, dan saringannya. Angka hari dapat diubah lewat `LPJ_TENGGAT_HARI` dan `LPJ_PENGINGAT_HARI` di `.env`.
 
 ### Ekspor Rekap Serapan
@@ -455,7 +457,7 @@ Jalankan pengujian dengan perintah:
 php artisan test
 ```
 
-Terdapat 12 skenario pengujian Black Box (BB01–BB12) yang dilaporkan berhasil. Selain itu, ada 176 tes otomatis PHPUnit yang seluruhnya lulus pada 2 Januari 2027 dengan SQLite.
+Terdapat 12 skenario pengujian Black Box (BB01–BB12) yang dilaporkan berhasil. Selain itu, ada 183 tes otomatis PHPUnit yang seluruhnya lulus pada 2 Januari 2027 dengan SQLite.
 
 Skenario Black Box mencakup:
 
@@ -476,6 +478,7 @@ Tes otomatis juga mencakup:
 - Filter periode pada daftar Proposal dan LPJ.
 - Penonaktifan akun dan kewajiban ganti password setelah reset.
 - Tenggat LPJ, pengingat, dan saringan yang terlambat.
+- Total realisasi dari jumlah nota.
 
 ### Pengujian yang Belum Dilakukan
 

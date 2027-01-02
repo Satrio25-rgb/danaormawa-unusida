@@ -44,16 +44,6 @@
             @csrf
 
             <div class="space-y-2">
-                <label for="total_realisasi" class="text-xs font-bold text-slate-700 block">Total Realisasi Aktual (IDR) <span class="text-rose-500">*</span></label>
-                <div class="relative flex items-center">
-                    <span class="absolute left-4 text-xs font-bold text-slate-400">Rp</span>
-                    <input id="total_realisasi" name="total_realisasi" type="number" required min="1" max="{{ (float) ($proposal->pencairan?->nominal_cair ?? $proposal->nominal_pengajuan) }}"
-                           value="{{ old('total_realisasi', (int) ($proposal->lpj?->total_realisasi ?? $proposal->pencairan?->nominal_cair ?? $proposal->nominal_pengajuan)) }}"
-                           class="w-full h-12 pl-12 pr-4 rounded-2xl bg-[#F3F5F7] text-sm font-bold text-slate-900 text-right tabular-nums focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#0E8A4E]/30"/>
-                </div>
-            </div>
-
-            <div class="space-y-2">
                 <label for="file_lpj" class="text-xs font-bold text-slate-700 block">Dokumen LPJ (PDF — Privat) <span class="text-rose-500">*</span></label>
                 <p class="text-xs text-slate-400">Berkas ini tidak dipublikasikan. Portal publik hanya menampilkan ringkasan otomatis dari data kegiatan.</p>
                 <div class="border-2 border-dashed border-[#82B69A]/60 bg-[#EEF6F1]/50 rounded-3xl p-5">
@@ -77,17 +67,18 @@
 
                 @if($proposal->lpj?->status_lpj === 'revisi' && $proposal->lpj->buktiNotas->isNotEmpty())
                     <div class="space-y-2">
-                        <span class="text-[11px] font-bold text-slate-500 block">Nota yang sudah terunggah. Centang yang salah untuk menghapusnya saat LPJ dikirim.</span>
+                        <span class="text-[11px] font-bold text-slate-500 block">Nota yang sudah terunggah. Perbaiki nominalnya bila keliru, atau centang untuk menghapus nota yang salah.</span>
                         @foreach($proposal->lpj->buktiNotas as $nota)
-                            <div class="p-3 rounded-2xl bg-[#F3F5F7] flex flex-wrap items-center justify-between gap-3">
+                            <div data-baris-nota class="p-3 rounded-2xl bg-[#F3F5F7] flex flex-wrap items-center justify-between gap-3">
                                 <a href="{{ route('files.nota', $nota) }}" target="_blank" class="text-xs font-bold text-slate-800 hover:text-[#0E8A4E] break-all">
                                     {{ $nota->nama_file }}
-                                    @if($nota->nominal_nota)
-                                        <span class="font-medium text-slate-400 tabular-nums">(Rp {{ number_format((float) $nota->nominal_nota, 0, ',', '.') }})</span>
-                                    @endif
                                 </a>
+                                <input type="number" name="nominal_lama[{{ $nota->id_bukti_nota }}]" min="1" step="any" required
+                                       aria-label="Nominal {{ $nota->nama_file }}"
+                                       value="{{ old('nominal_lama.'.$nota->id_bukti_nota, $nota->nominal_nota === null ? '' : (float) $nota->nominal_nota) }}"
+                                       class="input-nominal w-40 h-10 px-3.5 rounded-xl bg-white text-xs font-bold text-slate-800 text-right tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0E8A4E]/30"/>
                                 <label class="inline-flex items-center gap-2 text-xs font-bold text-rose-600 cursor-pointer">
-                                    <input type="checkbox" name="hapus_nota[]" value="{{ $nota->id_bukti_nota }}" class="w-4 h-4 rounded-md"
+                                    <input type="checkbox" data-hapus-nota name="hapus_nota[]" value="{{ $nota->id_bukti_nota }}" class="w-4 h-4 rounded-md"
                                            @checked(in_array($nota->id_bukti_nota, old('hapus_nota', [])))/>
                                     <span>Hapus</span>
                                 </label>
@@ -110,11 +101,18 @@
                         </div>
                         <div class="md:col-span-3">
                             <label class="text-[11px] font-bold text-slate-500 block mb-1.5">Nominal Nota (Rp)</label>
-                            <input type="number" name="nominal_nota[]" min="0" placeholder="0"
-                                   class="w-full h-10 px-3.5 rounded-xl bg-white text-xs font-bold text-slate-800 text-right tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0E8A4E]/30"/>
+                            <input type="number" name="nominal_nota[]" min="1" step="any" placeholder="0" @required(! $proposal->lpj)
+                                   class="input-nominal w-full h-10 px-3.5 rounded-xl bg-white text-xs font-bold text-slate-800 text-right tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0E8A4E]/30"/>
                         </div>
                     </div>
                 </div>
+            </div>
+
+            @php($danaCair = (float) ($proposal->pencairan?->nominal_cair ?? $proposal->nominal_pengajuan))
+            <div id="ringkasan-realisasi" data-dana-cair="{{ $danaCair }}" class="p-5 rounded-3xl bg-[#F3F5F7] space-y-1" aria-live="polite">
+                <span class="text-xs font-bold text-slate-700 block">Total Realisasi (dihitung dari nota)</span>
+                <div id="total-realisasi" class="text-2xl font-extrabold text-slate-900 tabular-nums">Rp 0</div>
+                <p id="keterangan-realisasi" class="text-xs text-slate-500"></p>
             </div>
 
             <div class="pt-5 border-t border-slate-100 flex justify-end gap-3">
@@ -148,16 +146,56 @@ function tambahBarisNota() {
         </div>
         <div class="md:col-span-2">
             <label class="text-[11px] font-bold text-slate-500 block mb-1.5">Nominal (Rp)</label>
-            <input type="number" name="nominal_nota[]" min="0" placeholder="0"
-                   class="w-full h-10 px-3.5 rounded-xl bg-white text-xs font-bold text-slate-800 text-right tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0E8A4E]/30"/>
+            <input type="number" name="nominal_nota[]" min="1" step="any" placeholder="0" required
+                   class="input-nominal w-full h-10 px-3.5 rounded-xl bg-white text-xs font-bold text-slate-800 text-right tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0E8A4E]/30"/>
         </div>
         <div class="md:col-span-1 flex justify-end">
-            <button type="button" onclick="this.closest('.nota-row').remove()" class="w-9 h-9 rounded-full bg-white text-rose-500 hover:bg-rose-50 flex items-center justify-center shadow-xs" title="Hapus baris">
+            <button type="button" onclick="this.closest('.nota-row').remove(); hitungRealisasi()" class="w-9 h-9 rounded-full bg-white text-rose-500 hover:bg-rose-50 flex items-center justify-center shadow-xs" title="Hapus baris">
                 <span class="material-symbols-outlined text-lg">delete</span>
             </button>
         </div>
     `;
     container.appendChild(row);
 }
+
+function hitungRealisasi() {
+    const ringkasan = document.getElementById('ringkasan-realisasi');
+    const danaCair = Number(ringkasan.dataset.danaCair);
+    const rupiah = (nilai) => 'Rp ' + nilai.toLocaleString('id-ID');
+    let total = 0;
+
+    document.querySelectorAll('.input-nominal:not(:disabled)').forEach((input) => {
+        total += Number(input.value) || 0;
+    });
+
+    document.getElementById('total-realisasi').textContent = rupiah(Math.min(total, danaCair));
+
+    const keterangan = document.getElementById('keterangan-realisasi');
+    const melebihi = total > danaCair;
+    keterangan.textContent = melebihi
+        ? `Total nota ${rupiah(total)}, melebihi dana cair sebesar ${rupiah(total - danaCair)}. Kelebihan ditanggung Ormawa. Periksa kembali nominalnya.`
+        : `Sisa dana yang perlu disetor: ${rupiah(danaCair - total)}.`;
+    keterangan.classList.toggle('text-amber-700', melebihi);
+    keterangan.classList.toggle('font-bold', melebihi);
+    keterangan.classList.toggle('text-slate-500', !melebihi);
+}
+
+document.addEventListener('input', (event) => {
+    if (event.target.classList.contains('input-nominal')) {
+        hitungRealisasi();
+    }
+});
+
+// Nota yang dicentang hapus tidak ikut dihitung dan tidak wajib bernominal.
+document.querySelectorAll('[data-hapus-nota]').forEach((centang) => {
+    const terapkan = () => {
+        centang.closest('[data-baris-nota]').querySelector('.input-nominal').disabled = centang.checked;
+        hitungRealisasi();
+    };
+    centang.addEventListener('change', terapkan);
+    terapkan();
+});
+
+hitungRealisasi();
 </script>
 @endpush

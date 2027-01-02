@@ -142,9 +142,11 @@ class PembatalanPencairanTest extends TestCase
             app(LpjService::class)->uploadLpj(
                 $basi,
                 $this->pengaju,
-                ['total_realisasi' => 90000],
+                [],
                 UploadedFile::fake()->create('lpj.pdf', 1),
-                [UploadedFile::fake()->create('nota.pdf', 1)]
+                [UploadedFile::fake()->create('nota.pdf', 1)],
+                [],
+                [90000]
             );
             $this->fail('LPJ untuk proposal yang pencairannya dibatalkan seharusnya ditolak.');
         } catch (ValidationException $e) {

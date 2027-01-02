@@ -80,19 +80,12 @@ class BatasDanaTest extends TestCase
         $this->revisi($proposal, 1001);
     }
 
-    public function test_realisasi_melebihi_dana_cair_ditolak(): void
+    public function test_realisasi_dibatasi_dana_cair_meski_nota_melebihinya(): void
     {
-        $proposal = $this->cairkan(90000);
+        $lpj = $this->unggahLpj($this->cairkan(90000), 95000);
 
-        try {
-            $this->unggahLpj($proposal, 90001);
-            $this->fail('Realisasi melebihi dana cair seharusnya ditolak.');
-        } catch (ValidationException $e) {
-            $this->assertArrayHasKey('total_realisasi', $e->errors());
-        }
-
-        $this->assertDatabaseCount('lpj', 0);
-        $this->assertSame('90000.00', $this->unggahLpj($proposal, 90000)->total_realisasi);
+        $this->assertSame('90000.00', $lpj->total_realisasi);
+        $this->assertSame('95000.00', $lpj->buktiNotas->first()->nominal_nota);
     }
 
     public function test_lpj_lama_yang_melebihi_dana_cair_tidak_bisa_divalidasi(): void
@@ -141,14 +134,16 @@ class BatasDanaTest extends TestCase
         return $proposal->fresh();
     }
 
-    private function unggahLpj(Proposal $proposal, float $realisasi)
+    private function unggahLpj(Proposal $proposal, float $nota)
     {
         return app(LpjService::class)->uploadLpj(
             $proposal->fresh(),
             $this->pengaju,
-            ['total_realisasi' => $realisasi],
+            [],
             UploadedFile::fake()->create('lpj.pdf', 1),
-            [UploadedFile::fake()->create('nota.pdf', 1)]
+            [UploadedFile::fake()->create('nota.pdf', 1)],
+            [],
+            [$nota]
         );
     }
 }

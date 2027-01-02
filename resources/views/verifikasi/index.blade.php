@@ -171,7 +171,7 @@
                     <div class="p-3.5 rounded-2xl text-xs font-semibold {{ $selisihNota != 0 || $notaTanpaNominal > 0 ? 'bg-amber-50 text-amber-800' : 'bg-[#E7F5EE] text-[#074D2A]' }}">
                         Total nominal nota: <strong class="tabular-nums">Rp {{ number_format($totalNota, 0, ',', '.') }}</strong>.
                         @if($selisihNota != 0)
-                            {{ $selisihNota < 0 ? 'Kurang' : 'Lebih' }} Rp {{ number_format(abs($selisihNota), 0, ',', '.') }} dari realisasi.
+                            {{ $selisihNota < 0 ? 'Kurang' : 'Lebih' }} Rp {{ number_format(abs($selisihNota), 0, ',', '.') }} dari realisasi{{ $selisihNota > 0 && $selectedLpj->sisaDana() <= 0 ? ' (kelebihan di atas dana cair ditanggung Ormawa)' : '' }}.
                         @else
                             Sama dengan realisasi.
                         @endif
