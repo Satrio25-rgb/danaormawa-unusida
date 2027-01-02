@@ -25,9 +25,11 @@ class LpjPolicy
 
     public function createForProposal(User $user, Proposal $proposal): Response|bool
     {
+        // LPJ yang sedang menunggu verifikasi atau sudah valid tidak boleh ditimpa.
         return $user->hasRole('ormawa', 'dpm')
             && $user->id_ormawa === $proposal->id_ormawa
-            && in_array($proposal->status_proposal, ['dicairkan'], true);
+            && in_array($proposal->status_proposal, ['dicairkan'], true)
+            && ($proposal->lpj === null || $proposal->lpj->status_lpj === 'revisi');
     }
 
     public function recordRefund(User $user, Lpj $lpj): bool

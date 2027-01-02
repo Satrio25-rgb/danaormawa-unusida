@@ -55,6 +55,8 @@ class JejakPersetujuanTest extends TestCase
         $this->actingAs($this->kemahasiswaan)
             ->post(route('verifikasi.proposal', $this->proposal), ['keputusan' => 'revisi', 'catatan_revisi' => 'Lengkapi RAB'])
             ->assertRedirect();
+        // Pengaju mengirim ulang sebelum bisa disetujui.
+        $this->proposal->refresh()->update(['status_proposal' => 'diajukan']);
         $this->actingAs($this->kemahasiswaan)
             ->post(route('verifikasi.proposal', $this->proposal), ['keputusan' => 'disetujui'])
             ->assertRedirect();
