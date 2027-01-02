@@ -66,6 +66,12 @@ Terdapat empat peran internal:
 
 Registrasi mandiri dinonaktifkan.
 
+Akun dikelola oleh Biro Keuangan:
+
+- Akun dapat dinonaktifkan dan diaktifkan kembali. Akun nonaktif tidak bisa masuk, sesi yang sedang berjalan diputus, dan tidak lagi menerima notifikasi. Riwayat datanya tetap tersimpan.
+- Setelah password di-reset atau diganti oleh admin, pengguna wajib membuat password baru sebelum dapat membuka halaman lain.
+- Admin tidak dapat menonaktifkan atau me-reset password akunnya sendiri.
+
 ### 2.3 Manajemen Proposal dan Pencairan Dana
 
 Sistem mendukung proses:
@@ -74,6 +80,8 @@ Sistem mendukung proses:
 - Pengajuan pencairan dana.
 - Pencatatan transaksi.
 - Pemantauan status pencairan.
+
+Daftar Proposal dan LPJ menampilkan periode berjalan secara bawaan. Periode lain atau semua periode dapat dipilih, setiap baris diberi label periode, dan muncul pengingat bila periode lain masih memiliki kegiatan yang belum selesai.
 
 ### 2.4 Laporan Pertanggungjawaban (LPJ)
 
@@ -439,7 +447,7 @@ Jalankan pengujian dengan perintah:
 php artisan test
 ```
 
-Terdapat 12 skenario pengujian Black Box (BB01–BB12) yang dilaporkan berhasil. Selain itu, ada 150 tes otomatis PHPUnit yang seluruhnya lulus pada 2 Januari 2027 dengan SQLite.
+Terdapat 12 skenario pengujian Black Box (BB01–BB12) yang dilaporkan berhasil. Selain itu, ada 169 tes otomatis PHPUnit yang seluruhnya lulus pada 2 Januari 2027 dengan SQLite.
 
 Skenario Black Box mencakup:
 
@@ -457,6 +465,8 @@ Tes otomatis juga mencakup:
 - Peringatan serapan bulan ke-5 dan pembekuan bulan ke-6.
 - Penolakan perubahan data pada periode yang sudah ditutup.
 - Penolakan unduhan berkas privat milik Ormawa lain.
+- Filter periode pada daftar Proposal dan LPJ.
+- Penonaktifan akun dan kewajiban ganti password setelah reset.
 
 ### Pengujian yang Belum Dilakukan
 
