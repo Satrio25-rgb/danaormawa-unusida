@@ -246,6 +246,13 @@ class ProposalService
                 ]);
             }
 
+            // Yang masih direvisi belum dikirim ulang, jadi belum ada yang bisa disetujui.
+            if ($keputusan === 'disetujui' && $proposal->status_proposal === 'revisi') {
+                throw ValidationException::withMessages([
+                    'status_proposal' => 'Proposal masih menunggu perbaikan dari pengaju dan baru dapat disetujui setelah dikirim ulang.',
+                ]);
+            }
+
             if (in_array($keputusan, ['revisi', 'ditolak'], true) && blank($catatan)) {
                 throw ValidationException::withMessages([
                     'catatan_revisi' => 'Catatan wajib diisi ketika meminta revisi atau menolak proposal.',

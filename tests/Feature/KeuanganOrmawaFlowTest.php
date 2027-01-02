@@ -366,7 +366,13 @@ class KeuanganOrmawaFlowTest extends TestCase
         $this->assertSame('revisi', $lpj->fresh()->status_lpj);
         $this->assertStringContainsString('stempel', $lpj->fresh()->catatan_verifikasi);
 
-        // 6. Validasi LPJ -> ringkasan muncul di Transparansi Publik tanpa menyalin berkas
+        // 6. Ormawa kirim ulang, lalu validasi -> ringkasan muncul di Transparansi Publik tanpa menyalin berkas
+        $this->actingAs($ormawaUser)
+            ->post(route('lpj.store', $proposal), [
+                'file_lpj' => UploadedFile::fake()->create('lpj_perbaikan.pdf', 100, 'application/pdf'),
+            ])
+            ->assertSessionHasNoErrors();
+
         $this->actingAs($kemahasiswaan)
             ->post(route('verifikasi.lpj', $lpj), [
                 'keputusan' => 'valid',

@@ -204,6 +204,8 @@ Pengunjung tanpa login dapat mengakses portal transparansi, sedangkan pengguna i
 
 Selama dana belum cair, pengaju dapat membatalkan proposalnya dengan menyertakan alasan. Saldo yang tertahan oleh proposal tersebut dapat diajukan kembali.
 
+Proposal dan LPJ yang dikembalikan untuk revisi harus dikirim ulang oleh pengaju sebelum dapat disetujui atau disahkan.
+
 ### Gambar 3. Use Case Diagram
 
 ![Use Case Diagram DanaOrmawa](docs/images/fig3-use-case.png)
@@ -459,7 +461,7 @@ Jalankan pengujian dengan perintah:
 php artisan test
 ```
 
-Terdapat 12 skenario pengujian Black Box (BB01–BB12) yang dilaporkan berhasil. Selain itu, ada 183 tes otomatis PHPUnit yang seluruhnya lulus pada 2 Januari 2027 dengan SQLite.
+Terdapat 12 skenario pengujian Black Box (BB01–BB12) yang dilaporkan berhasil. Selain itu, ada 191 tes otomatis PHPUnit yang seluruhnya lulus pada 2 Januari 2027 dengan SQLite.
 
 Skenario Black Box mencakup:
 

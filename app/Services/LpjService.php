@@ -271,6 +271,13 @@ class LpjService
                 ]);
             }
 
+            // Yang masih direvisi belum dikirim ulang, jadi belum ada yang bisa disahkan.
+            if ($keputusan === 'valid' && $lpj->status_lpj === 'revisi') {
+                throw ValidationException::withMessages([
+                    'keputusan' => 'LPJ masih menunggu perbaikan dari Ormawa dan baru dapat disahkan setelah dikirim ulang.',
+                ]);
+            }
+
             // LPJ lama yang terlanjur melebihi dana cair hanya boleh dikembalikan untuk revisi.
             if ($keputusan === 'valid') {
                 $this->pastikanRealisasiWajar($proposal, (float) $lpj->total_realisasi);

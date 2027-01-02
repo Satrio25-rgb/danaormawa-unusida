@@ -221,10 +221,12 @@
                                 <span class="material-symbols-outlined text-base">edit_note</span>
                                 <span>Minta Revisi LPJ</span>
                             </button>
-                            <button type="submit" name="keputusan" value="valid" class="px-5 py-2.5 rounded-full bg-[#0E8A4E] hover:bg-[#0B703F] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-emerald transition-all">
-                                <span class="material-symbols-outlined text-base">verified</span>
-                                <span>Sahkan LPJ Valid</span>
-                            </button>
+                            @if($selectedLpj->status_lpj === 'diajukan')
+                                <button type="submit" name="keputusan" value="valid" class="px-5 py-2.5 rounded-full bg-[#0E8A4E] hover:bg-[#0B703F] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-emerald transition-all">
+                                    <span class="material-symbols-outlined text-base">verified</span>
+                                    <span>Sahkan LPJ Valid</span>
+                                </button>
+                            @endif
                         </div>
                     </form>
                 </div>
@@ -320,10 +322,12 @@
                                     <span class="material-symbols-outlined text-base">edit_note</span>
                                     <span>Revisi</span>
                                 </button>
-                                <button type="submit" name="keputusan" value="disetujui" class="px-5 py-2.5 rounded-full bg-[#0E8A4E] hover:bg-[#0B703F] text-white text-xs font-bold inline-flex items-center gap-1 shadow-emerald transition-all">
-                                    <span class="material-symbols-outlined text-base">check_circle</span>
-                                    <span>Setujui (ACC)</span>
-                                </button>
+                                @if($selectedProposal->status_proposal === 'diajukan')
+                                    <button type="submit" name="keputusan" value="disetujui" class="px-5 py-2.5 rounded-full bg-[#0E8A4E] hover:bg-[#0B703F] text-white text-xs font-bold inline-flex items-center gap-1 shadow-emerald transition-all">
+                                        <span class="material-symbols-outlined text-base">check_circle</span>
+                                        <span>Setujui (ACC)</span>
+                                    </button>
+                                @endif
                             </div>
                         </form>
                     @elseif($tab === 'pencairan' && $user->hasRole('keuangan') && $selectedProposal->status_proposal === 'disetujui')
