@@ -59,10 +59,10 @@ Terdapat empat peran internal:
 
 | Peran | Hak Akses |
 |---|---|
-| Ormawa | Mengajukan proposal, melihat anggaran, dan mengunggah LPJ |
-| DPM | Melakukan pengawasan serta menyusun dan mengeksekusi realokasi |
-| Biro Kemahasiswaan | Melakukan verifikasi dan persetujuan sesuai alur sistem |
-| Biro Keuangan | Mengelola proses keuangan sesuai kewenangannya |
+| Ormawa | Mengajukan proposal, melihat anggaran sendiri, dan mengunggah LPJ |
+| DPM | Mengawasi serapan, menyusun dan mengeksekusi realokasi, serta mengajukan proposal dan LPJ untuk unitnya sendiri |
+| Biro Kemahasiswaan | Memverifikasi proposal, LPJ, dan draf realokasi |
+| Biro Keuangan | Mencatat pencairan, memverifikasi LPJ, mengelola periode anggaran, Ormawa, dan akun pengguna |
 
 Registrasi mandiri dinonaktifkan.
 
@@ -72,13 +72,16 @@ Akun dikelola oleh Biro Keuangan:
 - Setelah password di-reset atau diganti oleh admin, pengguna wajib membuat password baru sebelum dapat membuka halaman lain.
 - Admin tidak dapat menonaktifkan atau me-reset password akunnya sendiri.
 
+Percobaan login dibatasi: secara bawaan 5 kali gagal per email dan alamat IP, atau 20 kali gagal per alamat IP, lalu terkunci sampai jendela 5 menit berakhir.
+
 ### 2.3 Manajemen Proposal dan Pencairan Dana
 
 Sistem mendukung proses:
 - Pengajuan proposal kegiatan.
 - Pemeriksaan dan persetujuan proposal.
-- Pengajuan pencairan dana.
-- Pencatatan transaksi.
+- Pencatatan pencairan dana oleh Biro Keuangan atas proposal yang disetujui (tanpa pengajuan terpisah).
+- Pembatalan pencairan yang salah input, selama LPJ belum diunggah. Saldo dikembalikan, proposal kembali menunggu pencairan, dan catatan lama disimpan di riwayat pembatalan.
+- Jejak persetujuan proposal dan LPJ: keputusan, nama dan peran pemroses, waktu, serta catatan.
 - Pemantauan status pencairan.
 
 Daftar Proposal dan LPJ menampilkan periode berjalan secara bawaan. Periode lain atau semua periode dapat dipilih, setiap baris diberi label periode, dan muncul pengingat bila periode lain masih memiliki kegiatan yang belum selesai.
@@ -94,6 +97,12 @@ Setiap nota wajib diisi nominalnya, dan total realisasi dihitung otomatis dari j
 LPJ yang sedang menunggu verifikasi atau sudah valid tidak dapat diubah. Berkas baru hanya bisa dikirim bila LPJ dikembalikan untuk revisi.
 
 LPJ memiliki tenggat 14 hari setelah tanggal kegiatan atau tanggal dana cair (dipilih yang paling akhir). Ormawa diingatkan 3 hari sebelumnya dan diberi tahu sekali bila terlambat. Halaman LPJ menampilkan tenggat, jumlah yang terlambat, dan saringannya. Angka hari dapat diubah lewat `LPJ_TENGGAT_HARI` dan `LPJ_PENGINGAT_HARI` di `.env`.
+
+### Kelola Ormawa dan Pagu Periode
+
+Biro Keuangan dapat menambah, mengubah, menonaktifkan, dan mengaktifkan kembali Ormawa. Ormawa nonaktif tidak mendapat pagu baru dan tidak bisa menjadi tujuan realokasi.
+
+Pagu awal dibuat sekaligus untuk seluruh Ormawa aktif sesuai kategorinya. Bila dijalankan lagi pada periode yang masih berjalan, hanya Ormawa yang belum punya pagu yang dibuatkan (pagu susulan).
 
 ### Ekspor Rekap Serapan
 
@@ -260,7 +269,7 @@ Menampilkan informasi anggaran dan aktivitas organisasi mahasiswa.
 
 ### Gambar 8. Verifikasi dan Pencairan
 
-Menampilkan proses verifikasi dan pencairan dana oleh Biro Kemahasiswaan.
+Menampilkan halaman verifikasi dan pencairan. Proposal diverifikasi oleh Biro Kemahasiswaan, sedangkan pencairan dicatat oleh Biro Keuangan.
 
 ![Verifikasi dan Pencairan](docs/images/fig8-verifikasi-pencairan.png)
 
@@ -361,13 +370,13 @@ Untuk lokal, gunakan SQLite (sudah menjadi bawaan `.env.example`). Seluruh data 
 php -r "touch('database/database.sqlite');"
 ```
 
-Untuk memakai MySQL (disarankan di produksi), buat database `danaormawa` lalu ubah `.env`:
+Untuk memakai MySQL (disarankan di produksi), buat database `keuangan_ormawa` lalu ubah `.env`:
 
 ```env
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=danaormawa
+DB_DATABASE=keuangan_ormawa
 DB_USERNAME=root
 DB_PASSWORD=
 ```
@@ -398,7 +407,25 @@ Aplikasi dapat diakses melalui:
 
 ### 10.6 Deploy ke Production
 
-Gunakan `.env.production.example` (`APP_ENV=production`). Seeder demo ditolak di production, jadi **jangan** pakai `migrate --seed`. Isi hanya data kategori, lalu buat akun Biro Keuangan pertama:
+Pasang dependency dan bangun aset:
+
+```bash
+composer install --no-dev --optimize-autoloader
+
+npm ci --ignore-scripts
+
+npm run build
+
+cp .env.production.example .env
+```
+
+Isi semua nilai bertanda `GANTI_...` di `.env`, lalu buat application key:
+
+```bash
+php artisan key:generate
+```
+
+Seeder demo ditolak di production, jadi **jangan** pakai `migrate --seed`. Isi hanya data kategori, lalu buat akun Biro Keuangan pertama:
 
 ```bash
 php artisan migrate --force
@@ -415,6 +442,12 @@ App\Models\User::create(['nama' => 'Biro Keuangan UNUSIDA', 'email' => 'birokeua
 ```
 
 Ormawa dan akun lain ditambahkan lewat aplikasi setelah login. Jika database sudah telanjur diisi data demo, ganti semua password bawaan atau mulai dari database kosong.
+
+Terakhir, simpan cache konfigurasi:
+
+```bash
+php artisan optimize
+```
 
 ---
 
@@ -465,7 +498,7 @@ Jalankan pengujian dengan perintah:
 php artisan test
 ```
 
-Terdapat 12 skenario pengujian Black Box (BB01–BB12) yang dilaporkan berhasil. Selain itu, ada 199 tes otomatis PHPUnit yang seluruhnya lulus pada 2 Januari 2027 dengan SQLite.
+Terdapat 12 skenario pengujian Black Box (BB01–BB12) yang dilaporkan berhasil. Selain itu, ada 203 tes otomatis PHPUnit yang seluruhnya lulus pada 3 Januari 2027 dengan SQLite.
 
 Skenario Black Box mencakup:
 
