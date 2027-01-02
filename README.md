@@ -409,6 +409,8 @@ post_max_size = 64M
 
 ## 11. Scheduler Evaluasi Anggaran
 
+Aplikasi memakai zona waktu `Asia/Jakarta` (WIB), termasuk untuk jadwal evaluasi harian pukul 00.05.
+
 Evaluasi anggaran dapat dijalankan secara manual:
 
 ```bash
@@ -435,7 +437,7 @@ Jalankan pengujian dengan perintah:
 php artisan test
 ```
 
-Terdapat 12 skenario pengujian Black Box (BB01–BB12) yang dilaporkan berhasil. Selain itu, ada 147 tes otomatis PHPUnit yang seluruhnya lulus pada 2 Januari 2027 dengan SQLite.
+Terdapat 12 skenario pengujian Black Box (BB01–BB12) yang dilaporkan berhasil. Selain itu, ada 150 tes otomatis PHPUnit yang seluruhnya lulus pada 2 Januari 2027 dengan SQLite.
 
 Skenario Black Box mencakup:
 
