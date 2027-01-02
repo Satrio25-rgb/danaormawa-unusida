@@ -12,3 +12,8 @@ Schedule::command('anggaran:evaluasi')
     ->dailyAt('00:05')
     ->withoutOverlapping()
     ->description('Evaluasi otomatis serapan anggaran Ormawa bulan ke-5 (peringatan) dan bulan ke-6 (pembekuan).');
+
+Schedule::command('lpj:ingatkan')
+    ->dailyAt('00:10')
+    ->withoutOverlapping()
+    ->description('Pengingat tenggat LPJ dan pemberitahuan LPJ terlambat.');

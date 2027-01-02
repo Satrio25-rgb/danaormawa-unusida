@@ -11,6 +11,17 @@
 
     <x-tertunda-periode-lain :jumlah="$tertundaPeriodeLain" :url="route('lpj.index', ['periode' => ''])" />
 
+    @if($hanyaTerlambat || $jumlahTerlambat > 0)
+        <div class="p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs bg-rose-50 text-rose-700">
+            <span><strong>{{ $jumlahTerlambat }} kegiatan</strong> melewati tenggat LPJ (semua periode).</span>
+            @if($hanyaTerlambat)
+                <a href="{{ route('lpj.index') }}" class="font-bold underline">Tampilkan semua kegiatan</a>
+            @else
+                <a href="{{ route('lpj.index', ['periode' => '', 'terlambat' => 1]) }}" class="font-bold underline">Lihat yang terlambat</a>
+            @endif
+        </div>
+    @endif
+
     <div class="flex flex-col gap-5">
         @forelse($proposals as $proposal)
             <div class="fintech-card fintech-card-hover p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
@@ -39,6 +50,7 @@
                             <span>Realisasi LPJ: <strong class="text-[#0E8A4E] tabular-nums">Rp {{ number_format((float) $proposal->lpj->total_realisasi, 0, ',', '.') }}</strong></span>
                             <span>Lampiran Nota: <strong class="text-slate-900">{{ $proposal->lpj->buktiNotas->count() }} file</strong></span>
                         @endif
+                        <x-tenggat-lpj :proposal="$proposal" />
                     </div>
 
                     @if($proposal->lpj?->status_lpj === 'valid')
@@ -109,7 +121,13 @@
                 <div class="w-14 h-14 rounded-full bg-[#F3F5F7] text-slate-400 flex items-center justify-center mx-auto mb-3">
                     <span class="material-symbols-outlined text-3xl">receipt_long</span>
                 </div>
-                <p class="text-sm font-semibold text-slate-500">Belum ada kegiatan yang sudah dicairkan untuk {{ $selectedPeriode !== '' ? 'periode '.$selectedPeriode : 'semua periode' }}.</p>
+                <p class="text-sm font-semibold text-slate-500">
+                    @if($hanyaTerlambat)
+                        Tidak ada LPJ yang terlambat.
+                    @else
+                        Belum ada kegiatan yang sudah dicairkan untuk {{ $selectedPeriode !== '' ? 'periode '.$selectedPeriode : 'semua periode' }}.
+                    @endif
+                </p>
             </div>
         @endforelse
     </div>

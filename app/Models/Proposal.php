@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -40,8 +42,54 @@ class Proposal extends Model
     {
         return [
             'tanggal_kegiatan' => 'date',
+            'pengingat_lpj_pada' => 'datetime',
+            'terlambat_lpj_pada' => 'datetime',
             'nominal_pengajuan' => 'decimal:2',
         ];
+    }
+
+    /** Dana sudah cair tetapi LPJ belum pernah diserahkan. */
+    public function scopeMenungguLpj(Builder $query): void
+    {
+        $query->where('status_proposal', 'dicairkan')->whereDoesntHave('lpj');
+    }
+
+    /** Padanan SQL dari sisaHariLpj() < 0. */
+    public function scopeLpjTerlambat(Builder $query): void
+    {
+        $batas = now()->subDays(config('anggaran.tenggat_lpj_hari'))->toDateString();
+
+        $query->menungguLpj()
+            ->whereDate('tanggal_kegiatan', '<', $batas)
+            ->whereHas('pencairan', fn ($q) => $q->whereDate('tanggal_cair', '<', $batas));
+    }
+
+    /** Dihitung dari tanggal kegiatan atau tanggal cair, yang paling akhir. */
+    public function tenggatLpj(): ?CarbonInterface
+    {
+        if ($this->pencairan === null) {
+            return null;
+        }
+
+        return $this->tanggal_kegiatan
+            ->max($this->pencairan->tanggal_cair)
+            ->copy()
+            ->startOfDay()
+            ->addDays(config('anggaran.tenggat_lpj_hari'));
+    }
+
+    /** Negatif berarti terlambat; null bila LPJ tidak sedang ditunggu. */
+    public function sisaHariLpj(?CarbonInterface $hariIni = null): ?int
+    {
+        if ($this->status_proposal !== 'dicairkan' || $this->lpj !== null) {
+            return null;
+        }
+
+        $tenggat = $this->tenggatLpj();
+
+        return $tenggat === null
+            ? null
+            : (int) ($hariIni ?? now())->copy()->startOfDay()->diffInDays($tenggat);
     }
 
     public function ormawa(): BelongsTo
