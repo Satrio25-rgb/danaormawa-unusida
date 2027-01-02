@@ -47,12 +47,13 @@ class UserManagementController extends Controller
             'email' => ['required', 'email', 'max:150', 'regex:/^[^@]+@([a-zA-Z0-9-]+\.)?unusida\.ac\.id$/i', 'unique:users,email'],
             'password' => ['required', 'string', 'min:6'],
             'role' => ['required', 'in:ormawa,dpm,kemahasiswaan,keuangan'],
-            'id_ormawa' => ['nullable', 'integer', 'exists:ormawa,id_ormawa'],
+            'id_ormawa' => ['nullable', 'required_if:role,ormawa', 'integer', 'exists:ormawa,id_ormawa'],
         ], [
             'email.required' => 'Email kampus wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'email.regex' => 'Gunakan email resmi kampus berdomain unusida.ac.id',
             'email.unique' => 'Email kampus tersebut sudah terdaftar.',
+            'id_ormawa.required_if' => 'Pilih Ormawa untuk akun berperan Ormawa.',
         ]);
 
         $usernameBase = Str::slug(Str::before($validated['email'], '@'), '_');
@@ -99,12 +100,13 @@ class UserManagementController extends Controller
             ],
             'password' => ['nullable', 'string', 'min:6'],
             'role' => ['required', 'in:ormawa,dpm,kemahasiswaan,keuangan'],
-            'id_ormawa' => ['nullable', 'integer', 'exists:ormawa,id_ormawa'],
+            'id_ormawa' => ['nullable', 'required_if:role,ormawa', 'integer', 'exists:ormawa,id_ormawa'],
         ], [
             'email.required' => 'Email kampus wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'email.regex' => 'Gunakan email resmi kampus berdomain unusida.ac.id',
             'email.unique' => 'Email kampus tersebut sudah digunakan akun lain.',
+            'id_ormawa.required_if' => 'Pilih Ormawa untuk akun berperan Ormawa.',
         ]);
 
         // Cegah kehilangan akses admin: akun Biro Keuangan terakhir tidak boleh diubah ke peran lain.

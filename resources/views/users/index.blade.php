@@ -38,7 +38,7 @@
                     </select>
                 </div>
                 <div>
-                    <label for="create_ormawa" class="text-[11px] font-bold text-slate-500 block mb-1.5">Ormawa (Opsional)</label>
+                    <label for="create_ormawa" class="text-[11px] font-bold text-slate-500 block mb-1.5">Ormawa (wajib untuk role Ormawa)</label>
                     <select id="create_ormawa" name="id_ormawa" class="w-full h-11 px-4 rounded-2xl bg-[#F3F5F7] text-xs font-semibold focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#0E8A4E]/30">
                         <option value="">-- Tidak Terikat Ormawa --</option>
                         @foreach($ormawas as $orm)
@@ -183,7 +183,7 @@
                 </select>
             </div>
             <div>
-                <label for="edit_ormawa" class="text-[11px] font-bold text-slate-500 block mb-1.5">Ormawa (Opsional)</label>
+                <label for="edit_ormawa" class="text-[11px] font-bold text-slate-500 block mb-1.5">Ormawa (wajib untuk role Ormawa)</label>
                 <select id="edit_ormawa" name="id_ormawa" class="w-full h-11 px-4 rounded-2xl bg-[#F3F5F7] text-xs font-semibold focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#0E8A4E]/30">
                     <option value="">-- Tidak Terikat Ormawa --</option>
                     @foreach($ormawas as $orm)
@@ -213,8 +213,21 @@ function openEditUserModal(btn) {
     document.getElementById('edit_password').value = '';
     document.getElementById('edit_role').value = btn.dataset.role || 'ormawa';
     document.getElementById('edit_ormawa').value = btn.dataset.ormawa || '';
+    wajibkanOrmawa('edit');
     modal.classList.remove('hidden');
 }
+
+// Pilihan Ormawa hanya wajib bila role-nya Ormawa.
+function wajibkanOrmawa(form) {
+    const role = document.getElementById(form + '_role');
+    const ormawa = document.getElementById(form + '_ormawa');
+    if (role && ormawa) ormawa.required = role.value === 'ormawa';
+}
+
+['create', 'edit'].forEach((form) => {
+    document.getElementById(form + '_role')?.addEventListener('change', () => wajibkanOrmawa(form));
+    wajibkanOrmawa(form);
+});
 
 function closeEditUserModal() {
     document.getElementById('edit-user-modal')?.classList.add('hidden');

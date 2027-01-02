@@ -20,7 +20,7 @@ class StatusAkunTest extends TestCase
     {
         parent::setUp();
         $this->admin = User::factory()->create(['role' => 'keuangan', 'email' => 'admin@unusida.ac.id']);
-        $this->user = User::factory()->create([
+        $this->user = User::factory()->denganOrmawa()->create([
             'role' => 'ormawa',
             'email' => 'ormawa@unusida.ac.id',
             'password' => Hash::make('rahasia1'),
@@ -65,7 +65,7 @@ class StatusAkunTest extends TestCase
         User::factory()->create(['role' => 'keuangan'])->forceFill(['status_aktif' => false])->save();
 
         $this->actingAs($this->admin)
-            ->put(route('users.update', $this->admin), ['nama' => 'A', 'email' => $this->admin->email, 'role' => 'ormawa'])
+            ->put(route('users.update', $this->admin), ['nama' => 'A', 'email' => $this->admin->email, 'role' => 'ormawa', 'id_ormawa' => $this->user->id_ormawa])
             ->assertSessionHasErrors('role');
     }
 
@@ -123,6 +123,7 @@ class StatusAkunTest extends TestCase
             'nama' => $this->user->nama,
             'email' => $this->user->email,
             'role' => 'ormawa',
+            'id_ormawa' => $this->user->id_ormawa,
             'password' => 'dari-admin',
         ])->assertSessionHasNoErrors();
 

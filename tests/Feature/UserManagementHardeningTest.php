@@ -14,7 +14,13 @@ class UserManagementHardeningTest extends TestCase
 
     private function makeUser(string $role, array $attributes = []): User
     {
-        return User::factory()->create(array_merge([
+        $factory = User::factory();
+
+        if ($role === 'ormawa') {
+            $factory = $factory->denganOrmawa();
+        }
+
+        return $factory->create(array_merge([
             'role' => $role,
             'password' => Hash::make('password'),
         ], $attributes));
@@ -27,6 +33,7 @@ class UserManagementHardeningTest extends TestCase
             'nama' => $user->nama,
             'email' => $user->email,
             'role' => $role,
+            'id_ormawa' => User::factory()->denganOrmawa()->make()->id_ormawa,
         ], $extra);
     }
 
@@ -107,6 +114,7 @@ class UserManagementHardeningTest extends TestCase
             'email' => 'pengurusbaru@unusida.ac.id',
             'password' => 'RahasiaSekali123',
             'role' => 'ormawa',
+            'id_ormawa' => User::factory()->denganOrmawa()->make()->id_ormawa,
         ])->assertSessionHasNoErrors();
 
         $dibuat = User::where('email', 'pengurusbaru@unusida.ac.id')->firstOrFail();
