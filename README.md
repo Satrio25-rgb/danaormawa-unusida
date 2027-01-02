@@ -91,6 +91,8 @@ Satu LPJ dapat memuat banyak foto nota sehingga dokumentasi transaksi lebih ters
 
 Setiap nota wajib diisi nominalnya, dan total realisasi dihitung otomatis dari jumlah nota. Bila jumlahnya melebihi dana cair, realisasi dicatat sebesar dana cair dan kelebihannya ditanggung Ormawa.
 
+LPJ yang sedang menunggu verifikasi atau sudah valid tidak dapat diubah. Berkas baru hanya bisa dikirim bila LPJ dikembalikan untuk revisi.
+
 LPJ memiliki tenggat 14 hari setelah tanggal kegiatan atau tanggal dana cair (dipilih yang paling akhir). Ormawa diingatkan 3 hari sebelumnya dan diberi tahu sekali bila terlambat. Halaman LPJ menampilkan tenggat, jumlah yang terlambat, dan saringannya. Angka hari dapat diubah lewat `LPJ_TENGGAT_HARI` dan `LPJ_PENGINGAT_HARI` di `.env`.
 
 ### Ekspor Rekap Serapan

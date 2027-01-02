@@ -133,7 +133,7 @@ class HapusBuktiNotaTest extends TestCase
         $satu = $this->nota('nota-salah.jpg');
         $this->nota('nota-benar.jpg');
 
-        $this->kirimRevisi(['hapus_nota' => [$satu->id_bukti_nota]])->assertSessionHasErrors('hapus_nota');
+        $this->kirimRevisi(['hapus_nota' => [$satu->id_bukti_nota]])->assertForbidden();
 
         $this->assertModelExists($satu);
     }

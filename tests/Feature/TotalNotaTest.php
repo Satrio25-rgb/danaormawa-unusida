@@ -102,7 +102,7 @@ class TotalNotaTest extends TestCase
     {
         $nota = $this->notaLama(40000, 'diajukan');
 
-        $this->kirim(['nominal_lama' => [$nota->id_bukti_nota => 1]])->assertSessionHasErrors('nominal_lama');
+        $this->kirim(['nominal_lama' => [$nota->id_bukti_nota => 1]])->assertForbidden();
 
         $this->assertSame('40000.00', $nota->fresh()->nominal_nota);
     }

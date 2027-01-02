@@ -448,7 +448,7 @@ class KeuanganOrmawaFlowTest extends TestCase
             'id_proposal' => $proposalDicairkanArsip->id_proposal,
             'total_realisasi' => 190000,
             'file_lpj' => '2025-2026/hima-teknik-informatika/lpj-nota/lpj_1.pdf',
-            'status_lpj' => 'diajukan',
+            'status_lpj' => 'revisi',
             'id_pengunggah' => $ormawaUser->id_user,
             'tanggal_upload' => now(),
         ]);

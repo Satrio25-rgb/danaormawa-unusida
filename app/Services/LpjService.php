@@ -63,6 +63,12 @@ class LpjService
             ]);
         }
 
+        if ($existingLpj && $existingLpj->status_lpj !== 'revisi') {
+            throw ValidationException::withMessages([
+                'id_proposal' => 'LPJ sedang menunggu verifikasi dan hanya dapat diubah bila dikembalikan untuk revisi.',
+            ]);
+        }
+
         $periodeSlug = $proposal->anggaran->periodeSlug();
         $ormawaSlug = Str::slug($proposal->ormawa->nama_ormawa);
         $privateLpjNotaFolder = "{$periodeSlug}/{$ormawaSlug}/lpj-nota";
@@ -102,6 +108,8 @@ class LpjService
         $nominalBaru = $this->nominalNotaBaru($buktiNotaFiles, $nominalNotas);
         $nominalDiubah = $this->nominalNotaLama($existingLpj, $hapusNotaIds, $nominalLama);
 
+        $berkasLpjLama = $existingLpj?->file_lpj;
+
         // Berkas yang dibuat pada permintaan ini; dihapus kembali bila penyimpanan data gagal.
         $berkasBaru = [];
 
@@ -133,15 +141,15 @@ class LpjService
                     // Baca ulang dengan kunci baris: LPJ bisa sudah diverifikasi sejak halaman dibuka.
                     $existingLpj = Lpj::lockForUpdate()->findOrFail($existingLpj->id_lpj);
 
-                    if ($existingLpj->status_lpj === 'valid'
-                        || (($notaDihapus->isNotEmpty() || $nominalDiubah !== []) && $existingLpj->status_lpj !== 'revisi')) {
+                    if ($existingLpj->status_lpj !== 'revisi') {
                         throw ValidationException::withMessages([
                             'id_proposal' => 'Status LPJ sudah berubah. Muat ulang halaman lalu periksa kembali.',
                         ]);
                     }
-                } elseif (Proposal::lockForUpdate()->findOrFail($proposal->id_proposal)->status_proposal !== 'dicairkan') {
-                    // Pencairan bisa dibatalkan sejak halaman dibuka. Kunci baris menahan
-                    // pembatalan yang berbarengan sampai LPJ tersimpan.
+                } elseif (Proposal::lockForUpdate()->findOrFail($proposal->id_proposal)->status_proposal !== 'dicairkan'
+                    || Lpj::where('id_proposal', $proposal->id_proposal)->exists()) {
+                    // Pencairan bisa dibatalkan, atau LPJ sudah terkirim, sejak halaman dibuka.
+                    // Kunci baris menahan permintaan yang berbarengan sampai LPJ tersimpan.
                     throw ValidationException::withMessages([
                         'id_proposal' => 'Status proposal sudah berubah. Muat ulang halaman lalu periksa kembali.',
                     ]);
@@ -206,13 +214,13 @@ class LpjService
         }
 
         // Berkas lama baru dibuang setelah data tersimpan, dan hanya bila tidak dirujuk baris lain.
-        if ($notaDihapus->isNotEmpty()) {
-            $berkasTakTerpakai = $notaDihapus->pluck('file_path')->unique()->reject(
-                fn (string $path): bool => BuktiNota::where('file_path', $path)->exists()
-                    || Lpj::where('file_nota', $path)->orWhere('file_lpj', $path)->exists()
-            );
-            Storage::disk('local')->delete($berkasTakTerpakai->values()->all());
+        $berkasTakTerpakai = $notaDihapus->pluck('file_path')->push($berkasLpjLama)->filter()->unique()->reject(
+            fn (string $path): bool => BuktiNota::where('file_path', $path)->exists()
+                || Lpj::where('file_nota', $path)->orWhere('file_lpj', $path)->exists()
+        );
+        Storage::disk('local')->delete($berkasTakTerpakai->values()->all());
 
+        if ($notaDihapus->isNotEmpty()) {
             Log::info('Bukti nota dihapus saat revisi LPJ.', [
                 'id_lpj' => $lpj->id_lpj,
                 'id_bukti_nota' => $notaDihapus->modelKeys(),
