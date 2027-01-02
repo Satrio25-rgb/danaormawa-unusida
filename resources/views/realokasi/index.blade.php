@@ -259,7 +259,9 @@
                                         <input type="text" name="catatan_validator" placeholder="Catatan..." class="h-9 px-3 rounded-full bg-[#F3F5F7] text-xs w-36 focus:outline-none focus:ring-2 focus:ring-[#0E8A4E]/30"/>
                                         <button type="submit" name="keputusan" value="ditolak" class="px-3 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">Tolak</button>
                                         <button type="submit" name="keputusan" value="revisi" class="px-3 py-2 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-bold">Revisi</button>
-                                        <button type="submit" name="keputusan" value="disetujui" class="px-4 py-2 rounded-full bg-[#0E8A4E] hover:bg-[#0B703F] text-white text-xs font-bold shadow-xs">Setujui</button>
+                                        @if($rel->status_realokasi === 'draf')
+                                            <button type="submit" name="keputusan" value="disetujui" class="px-4 py-2 rounded-full bg-[#0E8A4E] hover:bg-[#0B703F] text-white text-xs font-bold shadow-xs">Setujui</button>
+                                        @endif
                                     </form>
                                 @elseif($user->hasRole('dpm') && $rel->status_realokasi === 'revisi')
                                     <button type="button"

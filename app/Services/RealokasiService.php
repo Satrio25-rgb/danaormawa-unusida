@@ -277,6 +277,13 @@ class RealokasiService
                 ]);
             }
 
+            // Yang masih direvisi belum dikirim ulang, jadi belum ada yang bisa disetujui.
+            if ($keputusan === 'disetujui' && $realokasi->status_realokasi === 'revisi') {
+                throw ValidationException::withMessages([
+                    'status_realokasi' => 'Draf realokasi masih menunggu perbaikan dari DPM dan baru dapat disetujui setelah dikirim ulang.',
+                ]);
+            }
+
             if (in_array($keputusan, ['revisi', 'ditolak'], true) && blank($catatan)) {
                 throw ValidationException::withMessages([
                     'catatan_validator' => 'Catatan wajib diisi apabila draf dikembalikan untuk revisi atau ditolak.',
@@ -301,8 +308,7 @@ class RealokasiService
                     ]);
                 }
 
-                // Draf berstatus revisi tidak ikut terhitung sebagai dana terplot,
-                // jadi sisa dana beku harus diperiksa ulang saat akan disetujui.
+                // Sisa dana beku bisa berubah sejak draf dikirim, jadi diperiksa ulang saat akan disetujui.
                 $asal = Anggaran::lockForUpdate()->findOrFail($realokasi->id_anggaran_asal);
 
                 if ((float) $realokasi->nominal_realokasi > $this->hitungSisaBelumDiplot($asal, $realokasi->id_realokasi)) {

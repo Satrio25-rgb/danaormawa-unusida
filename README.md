@@ -105,7 +105,9 @@ Evaluasi dilakukan berdasarkan persentase penyerapan anggaran.
 
 Rumus perhitungan:
 
-`Serapan = ((Pagu - Saldo Tersedia) / Pagu) x 100%`
+`Serapan = (Total Dana Dicairkan / Pagu Awal) x 100%`
+
+Dana yang masih diajukan belum dihitung, dan dana yang dipindahkan lewat realokasi tidak dianggap sebagai serapan.
 
 Mekanisme evaluasi:
 
@@ -204,7 +206,7 @@ Pengunjung tanpa login dapat mengakses portal transparansi, sedangkan pengguna i
 
 Selama dana belum cair, pengaju dapat membatalkan proposalnya dengan menyertakan alasan. Saldo yang tertahan oleh proposal tersebut dapat diajukan kembali.
 
-Proposal dan LPJ yang dikembalikan untuk revisi harus dikirim ulang oleh pengaju sebelum dapat disetujui atau disahkan.
+Proposal, LPJ, dan draf realokasi yang dikembalikan untuk revisi harus dikirim ulang sebelum dapat disetujui atau disahkan.
 
 ### Gambar 3. Use Case Diagram
 
@@ -461,7 +463,7 @@ Jalankan pengujian dengan perintah:
 php artisan test
 ```
 
-Terdapat 12 skenario pengujian Black Box (BB01–BB12) yang dilaporkan berhasil. Selain itu, ada 191 tes otomatis PHPUnit yang seluruhnya lulus pada 2 Januari 2027 dengan SQLite.
+Terdapat 12 skenario pengujian Black Box (BB01–BB12) yang dilaporkan berhasil. Selain itu, ada 194 tes otomatis PHPUnit yang seluruhnya lulus pada 2 Januari 2027 dengan SQLite.
 
 Skenario Black Box mencakup:
 

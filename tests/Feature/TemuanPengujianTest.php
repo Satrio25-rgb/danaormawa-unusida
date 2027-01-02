@@ -29,14 +29,15 @@ class TemuanPengujianTest extends TestCase
             ->assertSee('min="1" step="1"', false);
     }
 
-    public function test_draf_revisi_tidak_bisa_disetujui_bila_dananya_sudah_terpakai_draf_lain(): void
+    public function test_draf_tidak_bisa_disetujui_bila_dananya_sudah_terpakai_draf_lain(): void
     {
         $validator = User::where('role', 'kemahasiswaan')->firstOrFail();
         $lama = Realokasi::where('status_realokasi', 'draf')->firstOrFail();
         $asal = Anggaran::findOrFail($lama->id_anggaran_asal);
-        $lama->update(['status_realokasi' => 'revisi', 'nominal_realokasi' => $asal->saldo_tersedia]);
+        $lama->update(['nominal_realokasi' => $asal->saldo_tersedia]);
 
         $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('melebihi sisa dana beku');
 
         app(RealokasiService::class)->validasiDraf($lama, $validator, 'disetujui');
     }

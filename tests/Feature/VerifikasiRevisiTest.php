@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Anggaran;
 use App\Models\Lpj;
 use App\Models\Proposal;
+use App\Models\Realokasi;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -86,6 +87,47 @@ class VerifikasiRevisiTest extends TestCase
             ->assertOk()
             ->assertSee('value="revisi"', false)
             ->assertDontSee('value="valid"', false);
+    }
+
+    public function test_realokasi_berstatus_revisi_tidak_bisa_disetujui(): void
+    {
+        $realokasi = $this->realokasiRevisi();
+
+        $this->actingAs($this->kemahasiswaan)
+            ->post(route('realokasi.validasi', $realokasi), ['keputusan' => 'disetujui'])
+            ->assertSessionHasErrors('status_realokasi');
+
+        $this->assertSame('revisi', $realokasi->fresh()->status_realokasi);
+    }
+
+    public function test_realokasi_berstatus_revisi_tetap_bisa_ditolak(): void
+    {
+        $realokasi = $this->realokasiRevisi();
+
+        $this->actingAs($this->kemahasiswaan)
+            ->post(route('realokasi.validasi', $realokasi), ['keputusan' => 'ditolak', 'catatan_validator' => 'Tidak dilanjutkan'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('ditolak', $realokasi->fresh()->status_realokasi);
+    }
+
+    public function test_tombol_setujui_tidak_tampil_untuk_realokasi_revisi(): void
+    {
+        Realokasi::query()->update(['status_realokasi' => 'revisi']);
+
+        $this->actingAs($this->kemahasiswaan)
+            ->get(route('realokasi.index'))
+            ->assertOk()
+            ->assertSee('value="ditolak"', false)
+            ->assertDontSee('value="disetujui"', false);
+    }
+
+    private function realokasiRevisi(): Realokasi
+    {
+        $realokasi = Realokasi::where('status_realokasi', 'draf')->firstOrFail();
+        $realokasi->update(['status_realokasi' => 'revisi']);
+
+        return $realokasi;
     }
 
     private function proposal(string $status): Proposal
