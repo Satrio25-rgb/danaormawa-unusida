@@ -34,7 +34,7 @@ class VerifikasiController extends Controller
             'proposal' => Proposal::whereIn('status_proposal', ['diajukan', 'revisi'])->count(),
             'pencairan' => Proposal::where('status_proposal', 'disetujui')->count(),
             'lpj' => Lpj::whereIn('status_lpj', ['diajukan', 'revisi'])->count(),
-            'arsip' => Proposal::whereIn('status_proposal', ['dicairkan', 'selesai', 'ditolak'])->count(),
+            'arsip' => Proposal::whereIn('status_proposal', ['dicairkan', 'selesai', 'ditolak', 'dibatalkan'])->count(),
         ];
 
         $proposals = null;
@@ -59,7 +59,7 @@ class VerifikasiController extends Controller
         } else {
             $statusList = match ($tab) {
                 'pencairan' => ['disetujui'],
-                'arsip' => ['dicairkan', 'selesai', 'ditolak'],
+                'arsip' => ['dicairkan', 'selesai', 'ditolak', 'dibatalkan'],
                 default => ['diajukan', 'revisi'],
             };
 

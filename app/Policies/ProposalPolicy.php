@@ -38,6 +38,17 @@ class ProposalPolicy
             && $proposal->status_proposal === 'revisi';
     }
 
+    public function cancel(User $user, Proposal $proposal): Response|bool
+    {
+        if ($proposal->anggaran?->isSelesai()) {
+            return Response::deny('Periode anggaran ini sudah ditutup (Mode Arsip) dan tidak dapat diubah.');
+        }
+
+        return $user->hasRole('ormawa', 'dpm')
+            && $user->id_ormawa === $proposal->id_ormawa
+            && in_array($proposal->status_proposal, Proposal::BISA_DIBATALKAN, true);
+    }
+
     public function verify(User $user, Proposal $proposal): Response|bool
     {
         if ($proposal->anggaran?->isSelesai()) {

@@ -104,7 +104,7 @@ class Anggaran extends Model
     public function danaTertahanProposal(): float
     {
         return round((float) $this->proposals()
-            ->whereIn('status_proposal', ['diajukan', 'revisi', 'disetujui'])
+            ->whereIn('status_proposal', Proposal::BISA_DIBATALKAN)
             ->sum('nominal_pengajuan'), 2);
     }
 

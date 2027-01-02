@@ -12,6 +12,9 @@ class Proposal extends Model
 {
     use HasFactory;
 
+    /** Status sebelum dana cair; proposal pada status ini masih menahan saldo. */
+    public const BISA_DIBATALKAN = ['diajukan', 'revisi', 'disetujui'];
+
     protected $table = 'proposal';
 
     protected $primaryKey = 'id_proposal';

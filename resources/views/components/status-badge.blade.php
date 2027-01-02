@@ -7,6 +7,7 @@
         'revisi' => ['label' => 'Revisi', 'pill' => 'bg-amber-50/90 text-amber-700', 'text' => 'text-amber-700', 'dot' => 'bg-amber-500'],
         'disetujui' => ['label' => 'Disetujui', 'pill' => 'bg-[#E7F5EE] text-[#0E8A4E]', 'text' => 'text-[#0E8A4E]', 'dot' => 'bg-[#0E8A4E]'],
         'ditolak' => ['label' => 'Ditolak', 'pill' => 'bg-rose-50/90 text-rose-700', 'text' => 'text-rose-600', 'dot' => 'bg-rose-500'],
+        'dibatalkan' => ['label' => 'Dibatalkan', 'pill' => 'bg-slate-100 text-slate-600', 'text' => 'text-slate-600', 'dot' => 'bg-slate-400'],
         'dicairkan' => ['label' => 'Dana Cair', 'pill' => 'bg-emerald-50 text-emerald-700', 'text' => 'text-emerald-700', 'dot' => 'bg-emerald-500'],
         'selesai' => ['label' => 'LPJ Valid', 'pill' => 'bg-[#E7F5EE] text-[#096B3B]', 'text' => 'text-[#096B3B]', 'dot' => 'bg-[#0E8A4E]'],
 

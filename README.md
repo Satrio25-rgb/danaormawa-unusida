@@ -186,6 +186,8 @@ Sistem memiliki empat aktor internal dan satu jenis akses publik.
 
 Pengunjung tanpa login dapat mengakses portal transparansi, sedangkan pengguna internal harus masuk menggunakan akun institusi.
 
+Selama dana belum cair, pengaju dapat membatalkan proposalnya dengan menyertakan alasan. Saldo yang tertahan oleh proposal tersebut dapat diajukan kembali.
+
 ### Gambar 3. Use Case Diagram
 
 ![Use Case Diagram DanaOrmawa](docs/images/fig3-use-case.png)
@@ -433,7 +435,7 @@ Jalankan pengujian dengan perintah:
 php artisan test
 ```
 
-Terdapat 12 skenario pengujian Black Box (BB01–BB12) yang dilaporkan berhasil. Selain itu, ada 140 tes otomatis PHPUnit yang seluruhnya lulus pada 2 Januari 2027 dengan SQLite.
+Terdapat 12 skenario pengujian Black Box (BB01–BB12) yang dilaporkan berhasil. Selain itu, ada 147 tes otomatis PHPUnit yang seluruhnya lulus pada 2 Januari 2027 dengan SQLite.
 
 Skenario Black Box mencakup:
 
