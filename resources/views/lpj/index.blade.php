@@ -109,10 +109,14 @@
                     @endif
 
                     @if($proposal->status_proposal === 'dicairkan' && auth()->user()->id_ormawa === $proposal->id_ormawa && (! $proposal->lpj || $proposal->lpj->status_lpj === 'revisi'))
+                        @if($proposal->lpjSudahBisaDiunggah())
                         <a href="{{ route('lpj.create', $proposal) }}" class="px-5 py-2.5 rounded-full bg-[#0E8A4E] hover:bg-[#0B703F] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-emerald transition-all">
                             <span class="material-symbols-outlined text-base">upload_file</span>
                             <span>{{ $proposal->lpj ? 'Upload Revisi LPJ' : 'Upload LPJ & Nota' }}</span>
                         </a>
+                        @else
+                            <span class="text-xs font-semibold text-slate-500">LPJ dibuka {{ $proposal->tanggal_kegiatan->translatedFormat('d M Y') }}</span>
+                        @endif
                     @endif
                 </div>
             </div>

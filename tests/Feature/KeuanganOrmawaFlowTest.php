@@ -313,6 +313,8 @@ class KeuanganOrmawaFlowTest extends TestCase
         $this->assertSame('dicairkan', $proposal->fresh()->status_proposal);
         $this->assertEquals($saldoAwal - 550000.0, (float) $anggaran->fresh()->saldo_tersedia);
 
+        $this->travelTo($proposal->tanggal_kegiatan);
+
         // 4. [BB07] Upload LPJ + multiple bukti nota -> private disk folder 2026-2027/hima-teknik-informatika/lpj-nota/
         $this->actingAs($ormawaUser)
             ->post(route('lpj.store', $proposal), [

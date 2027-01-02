@@ -69,6 +69,12 @@ class LpjService
             ]);
         }
 
+        if (! $proposal->lpjSudahBisaDiunggah()) {
+            throw ValidationException::withMessages([
+                'id_proposal' => 'LPJ baru dapat diunggah mulai tanggal kegiatan ('.$proposal->tanggal_kegiatan->format('d M Y').').',
+            ]);
+        }
+
         $periodeSlug = $proposal->anggaran->periodeSlug();
         $ormawaSlug = Str::slug($proposal->ormawa->nama_ormawa);
         $privateLpjNotaFolder = "{$periodeSlug}/{$ormawaSlug}/lpj-nota";

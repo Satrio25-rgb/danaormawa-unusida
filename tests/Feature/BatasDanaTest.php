@@ -136,6 +136,8 @@ class BatasDanaTest extends TestCase
 
     private function unggahLpj(Proposal $proposal, float $nota)
     {
+        $this->travelTo($proposal->tanggal_kegiatan);
+
         return app(LpjService::class)->uploadLpj(
             $proposal->fresh(),
             $this->pengaju,

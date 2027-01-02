@@ -7,6 +7,7 @@ use App\Models\PembatalanPencairan;
 use App\Models\Pencairan;
 use App\Models\Proposal;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -71,6 +72,22 @@ class PencairanService
                 ]);
             }
 
+            $tanggalCair = Carbon::parse($data['tanggal_cair'] ?? now())->startOfDay();
+
+            if ($tanggalCair->isAfter(now())) {
+                throw ValidationException::withMessages([
+                    'tanggal_cair' => 'Tanggal pencairan tidak boleh di masa depan.',
+                ]);
+            }
+
+            $tanggalSetuju = $lockedProposal->tanggalDisetujui();
+
+            if ($tanggalCair->isBefore($tanggalSetuju)) {
+                throw ValidationException::withMessages([
+                    'tanggal_cair' => 'Tanggal pencairan tidak boleh sebelum proposal disetujui ('.$tanggalSetuju->format('d M Y').').',
+                ]);
+            }
+
             $saldoBaru = round((float) $lockedAnggaran->saldo_tersedia - $nominalCair, 2);
 
             $lockedAnggaran->update([
@@ -84,7 +101,7 @@ class PencairanService
             return Pencairan::create([
                 'id_proposal' => $lockedProposal->id_proposal,
                 'nominal_cair' => $nominalCair,
-                'tanggal_cair' => $data['tanggal_cair'] ?? now()->toDateString(),
+                'tanggal_cair' => $tanggalCair->toDateString(),
                 'metode_pencairan' => $data['metode_pencairan'] ?? 'Transfer Bank Bendahara',
                 'status_pencairan' => 'berhasil',
                 'id_verifikator' => $verifikator->id_user,

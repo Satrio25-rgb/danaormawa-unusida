@@ -49,7 +49,7 @@ class UploadCleanupTest extends TestCase
             'id_ormawa' => $this->anggaran->id_ormawa,
             'id_anggaran' => $this->anggaran->id_anggaran,
             'judul_kegiatan' => 'Kegiatan Uji',
-            'tanggal_kegiatan' => now()->addDays(10)->toDateString(),
+            'tanggal_kegiatan' => now()->addDays($status === 'dicairkan' ? 0 : 10)->toDateString(),
             'nominal_pengajuan' => 100000,
             'file_proposal' => $file,
             'status_proposal' => $status,

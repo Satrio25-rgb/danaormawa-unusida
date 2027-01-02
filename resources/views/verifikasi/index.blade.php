@@ -342,7 +342,7 @@
                                 </div>
                                 <div>
                                     <label class="text-[11px] font-bold uppercase text-slate-400 block mb-1.5">Tanggal Pencairan</label>
-                                    <input type="date" name="tanggal_cair" value="{{ old('tanggal_cair', now()->toDateString()) }}" required
+                                    <input type="date" name="tanggal_cair" value="{{ old('tanggal_cair', now()->toDateString()) }}" min="{{ $selectedProposal->tanggalDisetujui()->toDateString() }}" max="{{ now()->toDateString() }}" required
                                            class="w-full h-11 px-3.5 rounded-2xl bg-[#F3F5F7] text-xs font-semibold focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#0E8A4E]/30"/>
                                 </div>
                             </div>
