@@ -47,7 +47,7 @@
                 <label for="total_realisasi" class="text-xs font-bold text-slate-700 block">Total Realisasi Aktual (IDR) <span class="text-rose-500">*</span></label>
                 <div class="relative flex items-center">
                     <span class="absolute left-4 text-xs font-bold text-slate-400">Rp</span>
-                    <input id="total_realisasi" name="total_realisasi" type="number" required min="1"
+                    <input id="total_realisasi" name="total_realisasi" type="number" required min="1" max="{{ (float) ($proposal->pencairan?->nominal_cair ?? $proposal->nominal_pengajuan) }}"
                            value="{{ old('total_realisasi', (int) ($proposal->lpj?->total_realisasi ?? $proposal->pencairan?->nominal_cair ?? $proposal->nominal_pengajuan)) }}"
                            class="w-full h-12 pl-12 pr-4 rounded-2xl bg-[#F3F5F7] text-sm font-bold text-slate-900 text-right tabular-nums focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#0E8A4E]/30"/>
                 </div>

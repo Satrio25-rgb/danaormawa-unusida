@@ -433,7 +433,7 @@ Jalankan pengujian dengan perintah:
 php artisan test
 ```
 
-Terdapat 12 skenario pengujian Black Box (BB01–BB12) yang dilaporkan berhasil. Selain itu, ada 134 tes otomatis PHPUnit yang seluruhnya lulus pada 2 Januari 2027 dengan SQLite.
+Terdapat 12 skenario pengujian Black Box (BB01–BB12) yang dilaporkan berhasil. Selain itu, ada 140 tes otomatis PHPUnit yang seluruhnya lulus pada 2 Januari 2027 dengan SQLite.
 
 Skenario Black Box mencakup:
 

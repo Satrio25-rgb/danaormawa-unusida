@@ -284,7 +284,7 @@ class KeuanganOrmawaFlowTest extends TestCase
             'id_anggaran' => $anggaran->id_anggaran,
             'judul_kegiatan' => 'Hackathon Kampus UNUSIDA',
             'tanggal_kegiatan' => now()->addDays(15)->toDateString(),
-            'nominal_pengajuan' => 600000,
+            'nominal_pengajuan' => 550000,
             'file_proposal' => UploadedFile::fake()->create('hackathon.pdf', 100, 'application/pdf'),
         ])->assertRedirect(route('proposal.index'));
 
@@ -304,26 +304,26 @@ class KeuanganOrmawaFlowTest extends TestCase
         // 3. [GB03] Biro Keuangan proses pencairan atomik
         $this->actingAs($keuangan)
             ->post(route('verifikasi.pencairan', $proposal), [
-                'nominal_cair' => 600000,
+                'nominal_cair' => 550000,
                 'tanggal_cair' => now()->toDateString(),
                 'metode_pencairan' => 'Transfer Bank Bendahara',
             ])
             ->assertRedirect(route('verifikasi.index', ['tab' => 'pencairan']));
 
         $this->assertSame('dicairkan', $proposal->fresh()->status_proposal);
-        $this->assertEquals($saldoAwal - 600000.0, (float) $anggaran->fresh()->saldo_tersedia);
+        $this->assertEquals($saldoAwal - 550000.0, (float) $anggaran->fresh()->saldo_tersedia);
 
         // 4. [BB07] Upload LPJ + multiple bukti nota -> private disk folder 2026-2027/hima-teknik-informatika/lpj-nota/
         $this->actingAs($ormawaUser)
             ->post(route('lpj.store', $proposal), [
-                'total_realisasi' => 590000,
+                'total_realisasi' => 540000,
                 'file_lpj' => UploadedFile::fake()->create('lpj_hackathon.pdf', 200, 'application/pdf'),
                 'bukti_nota' => [
                     UploadedFile::fake()->create('nota1.pdf', 80, 'application/pdf'),
                     UploadedFile::fake()->image('nota2.jpg'),
                 ],
                 'keterangan_nota' => ['Konsumsi peserta', 'Spanduk'],
-                'nominal_nota' => [400000, 190000],
+                'nominal_nota' => [400000, 140000],
             ])
             ->assertRedirect(route('lpj.index'));
 

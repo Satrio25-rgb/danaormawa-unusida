@@ -69,6 +69,8 @@ class LpjService
             ]);
         }
 
+        $this->pastikanRealisasiWajar($proposal, $totalRealisasi);
+
         $periodeSlug = $proposal->anggaran->periodeSlug();
         $ormawaSlug = Str::slug($proposal->ormawa->nama_ormawa);
         $privateLpjNotaFolder = "{$periodeSlug}/{$ormawaSlug}/lpj-nota";
@@ -262,6 +264,11 @@ class LpjService
                 ]);
             }
 
+            // LPJ lama yang terlanjur melebihi dana cair hanya boleh dikembalikan untuk revisi.
+            if ($keputusan === 'valid') {
+                $this->pastikanRealisasiWajar($proposal, (float) $lpj->total_realisasi);
+            }
+
             $lpj->update([
                 'status_lpj' => $keputusan,
                 'catatan_verifikasi' => $catatan,
@@ -302,5 +309,20 @@ class LpjService
         }
 
         return $lpj->fresh(['proposal', 'buktiNotas']);
+    }
+
+    private function pastikanRealisasiWajar(Proposal $proposal, float $totalRealisasi): void
+    {
+        $danaCair = (float) ($proposal->pencairan()->value('nominal_cair') ?? $proposal->nominal_pengajuan);
+
+        if ($totalRealisasi > $danaCair) {
+            throw ValidationException::withMessages([
+                'total_realisasi' => sprintf(
+                    'Total realisasi (Rp %s) tidak boleh melebihi dana yang dicairkan (Rp %s).',
+                    number_format($totalRealisasi, 0, ',', '.'),
+                    number_format($danaCair, 0, ',', '.')
+                ),
+            ]);
+        }
     }
 }

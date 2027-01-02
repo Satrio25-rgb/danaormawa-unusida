@@ -78,13 +78,13 @@
                                 <div class="relative flex items-center">
                                     <span class="absolute left-4 text-xs font-bold text-slate-400 pointer-events-none">Rp</span>
                                     <input id="nominal_pengajuan" name="nominal_pengajuan" value="{{ old('nominal_pengajuan') }}" required min="1" step="1"
-                                           data-max-saldo="{{ (float) $anggaran->saldo_tersedia }}"
+                                           data-max-saldo="{{ $anggaran->saldoBisaDiajukan() }}"
                                            class="w-full h-12 pl-11 pr-4 rounded-2xl bg-[#F3F5F7] text-sm font-bold text-slate-900 text-right tabular-nums focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#0E8A4E]/30 transition-all"
                                            placeholder="0" type="number"/>
                                 </div>
                                 <div id="saldo-feedback" class="flex items-center gap-1.5 text-xs font-semibold text-[#0E8A4E] pt-0.5">
                                     <span class="material-symbols-outlined text-sm">check_circle</span>
-                                    <span>Maksimal sesuai saldo: Rp {{ number_format((float) $anggaran->saldo_tersedia, 0, ',', '.') }}</span>
+                                    <span>Bisa diajukan: Rp {{ number_format($anggaran->saldoBisaDiajukan(), 0, ',', '.') }} (sudah dikurangi proposal yang masih diproses)</span>
                                 </div>
                             </div>
                         </div>
@@ -189,7 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const val = parseFloat(input.value || '0');
         if (val > maxSaldo) {
             feedback.className = 'flex items-center gap-1.5 text-xs font-bold text-rose-600 pt-0.5';
-            feedback.innerHTML = '<span class="material-symbols-outlined text-sm">error</span><span>Melebihi saldo tersedia! Sistem akan menolak otomatis.</span>';
+            feedback.innerHTML = '<span class="material-symbols-outlined text-sm">error</span><span>Melebihi saldo yang bisa diajukan! Sistem akan menolak otomatis.</span>';
         } else {
             feedback.className = 'flex items-center gap-1.5 text-xs font-semibold text-[#0E8A4E] pt-0.5';
             feedback.innerHTML = `<span class="material-symbols-outlined text-sm">check_circle</span><span>Nominal valid (Sisa proyeksi: Rp ${Math.max(0, maxSaldo - val).toLocaleString('id-ID')})</span>`;
