@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Anggaran;
 use App\Models\Lpj;
 use App\Models\Proposal;
 use App\Services\LpjService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -19,16 +21,36 @@ class LpjController extends Controller
     public function index(Request $request): View
     {
         $user = $request->user();
+        $periode = Anggaran::periodeDipilih($request);
 
         $proposalsSiapLpj = Proposal::with(['ormawa', 'anggaran', 'pencairan', 'lpj.buktiNotas'])
             ->whereIn('status_proposal', ['dicairkan', 'selesai'])
             ->when($user->role === 'ormawa', fn ($q) => $q->where('id_ormawa', $user->id_ormawa))
+            ->when($periode !== '', fn ($q) => $q->whereRelation('anggaran', 'periode', $periode))
             ->latest('created_at')
             ->orderByDesc('id_proposal')
-            ->paginate(10);
+            ->paginate(10)
+            ->withQueryString();
+
+        // LPJ dan setoran sisa dana masih bisa diselesaikan setelah periode ditutup.
+        $tertundaPeriodeLain = $periode === '' ? 0 : Proposal::query()
+            ->when($user->role === 'ormawa', fn ($q) => $q->where('id_ormawa', $user->id_ormawa))
+            ->whereRelation('anggaran', 'periode', '!=', $periode)
+            ->where(fn ($q) => $q
+                ->where('status_proposal', 'dicairkan')
+                ->orWhereHas('lpj', fn ($lpj) => $lpj
+                    ->where('status_lpj', 'valid')
+                    ->whereNull('sisa_disetor_pada')
+                    ->whereExists(DB::table('pencairan')
+                        ->whereColumn('pencairan.id_proposal', 'lpj.id_proposal')
+                        ->whereColumn('pencairan.nominal_cair', '>', 'lpj.total_realisasi'))))
+            ->count();
 
         return view('lpj.index', [
             'proposals' => $proposalsSiapLpj,
+            'periodes' => Anggaran::daftarPeriode(),
+            'selectedPeriode' => $periode,
+            'tertundaPeriodeLain' => $tertundaPeriodeLain,
         ]);
     }
 
@@ -84,7 +106,7 @@ class LpjController extends Controller
             $request->input('hapus_nota', [])
         );
 
-        return redirect()->route('lpj.index')
+        return redirect()->route('lpj.index', Anggaran::paramPeriode($proposal->anggaran?->periode))
             ->with('success', 'Dokumen LPJ dan bukti nota berhasil diunggah untuk diverifikasi.');
     }
 }

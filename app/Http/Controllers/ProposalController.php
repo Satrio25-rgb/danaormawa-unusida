@@ -22,18 +22,29 @@ class ProposalController extends Controller
     {
         $user = $request->user();
         $statusFilter = $request->string('status')->toString();
+        $periode = Anggaran::periodeDipilih($request);
 
         $proposals = Proposal::with(['ormawa', 'anggaran.kategori', 'pencairan', 'lpj', 'jejakPersetujuan'])
             ->when($user->role === 'ormawa', fn ($q) => $q->where('id_ormawa', $user->id_ormawa))
             ->when($statusFilter !== '', fn ($q) => $q->where('status_proposal', $statusFilter))
+            ->when($periode !== '', fn ($q) => $q->whereRelation('anggaran', 'periode', $periode))
             ->latest('created_at')
             ->orderByDesc('id_proposal')
             ->paginate(15)
             ->withQueryString();
 
+        $tertundaPeriodeLain = $periode === '' ? 0 : Proposal::query()
+            ->when($user->role === 'ormawa', fn ($q) => $q->where('id_ormawa', $user->id_ormawa))
+            ->whereIn('status_proposal', [...Proposal::BISA_DIBATALKAN, 'dicairkan'])
+            ->whereRelation('anggaran', 'periode', '!=', $periode)
+            ->count();
+
         return view('proposal.index', [
             'proposals' => $proposals,
             'statusFilter' => $statusFilter,
+            'periodes' => Anggaran::daftarPeriode(),
+            'selectedPeriode' => $periode,
+            'tertundaPeriodeLain' => $tertundaPeriodeLain,
         ]);
     }
 
@@ -79,13 +90,13 @@ class ProposalController extends Controller
             'file_proposal.max' => 'Ukuran file proposal maksimal 5 MB.',
         ]);
 
-        $this->proposalService->ajukanProposal(
+        $proposal = $this->proposalService->ajukanProposal(
             $request->user(),
             $validated,
             $request->file('file_proposal')
         );
 
-        return redirect()->route('proposal.index')
+        return redirect()->route('proposal.index', Anggaran::paramPeriode($proposal->anggaran?->periode))
             ->with('success', 'Proposal kegiatan berhasil diajukan dan diteruskan ke Biro Kemahasiswaan.');
     }
 
@@ -100,7 +111,7 @@ class ProposalController extends Controller
 
         $this->proposalService->batalkanProposal($proposal, $request->user(), $validated['alasan']);
 
-        return redirect()->route('proposal.index')
+        return redirect()->route('proposal.index', Anggaran::paramPeriode($proposal->anggaran?->periode))
             ->with('success', 'Proposal dibatalkan. Saldo yang tertahan dapat diajukan kembali.');
     }
 
@@ -137,7 +148,7 @@ class ProposalController extends Controller
             $request->file('file_proposal')
         );
 
-        return redirect()->route('proposal.index')
+        return redirect()->route('proposal.index', Anggaran::paramPeriode($proposal->anggaran?->periode))
             ->with('success', 'Revisi proposal berhasil dikirim ulang untuk diverifikasi Biro Kemahasiswaan.');
     }
 }

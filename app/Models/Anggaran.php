@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 class Anggaran extends Model
@@ -48,6 +50,30 @@ class Anggaran extends Model
     {
         return (string) (static::query()->where('status_anggaran', '!=', 'selesai')->max('periode')
             ?? static::query()->max('periode'));
+    }
+
+    /** Filter periode dari query string; tanpa parameter = periode berjalan, kosong = semua. */
+    public static function periodeDipilih(Request $request): string
+    {
+        return $request->has('periode')
+            ? $request->string('periode')->toString()
+            : static::periodeBerjalan();
+    }
+
+    /** @return Collection<int, string> */
+    public static function daftarPeriode(): Collection
+    {
+        return static::query()->distinct()->orderByDesc('periode')->pluck('periode');
+    }
+
+    /**
+     * Parameter URL agar halaman daftar membuka periode yang memuat data yang baru diubah.
+     *
+     * @return array{periode?: string}
+     */
+    public static function paramPeriode(?string $periode): array
+    {
+        return $periode === null || $periode === static::periodeBerjalan() ? [] : ['periode' => $periode];
     }
 
     public function ormawa(): BelongsTo

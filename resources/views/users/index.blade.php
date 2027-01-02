@@ -93,6 +93,9 @@
                                 </td>
                                 <td data-label="Role &amp; Ormawa" class="py-3.5 px-3">
                                     <span class="inline-block px-3 py-1 rounded-full bg-[#F3F5F7] text-slate-700 text-[11px] font-bold uppercase whitespace-nowrap">{{ $u->role }}</span>
+                                    @unless($u->status_aktif)
+                                        <span class="inline-block px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-[11px] font-bold">Nonaktif</span>
+                                    @endunless
                                     @if($u->ormawa && $u->ormawa->nama_ormawa !== $u->nama)
                                         <span class="block mt-1 text-xs font-medium text-slate-600">{{ $u->ormawa->nama_ormawa }}</span>
                                     @endif
@@ -111,13 +114,23 @@
                                         >
                                             Edit
                                         </button>
-                                        <form action="{{ route('users.reset-password', $u) }}" method="POST"
-                                              data-confirm="Reset password untuk akun {{ $u->email }}? Password sementara baru akan dibuat untuk estafet kepengurusan.">
-                                            @csrf
-                                            <button type="submit" class="px-3.5 py-1.5 rounded-full bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white text-xs font-bold transition-colors">
-                                                Reset Password
-                                            </button>
-                                        </form>
+                                        @unless($u->is(auth()->user()))
+                                            <form action="{{ route('users.reset-password', $u) }}" method="POST"
+                                                  data-confirm="Reset password untuk akun {{ $u->email }}? Password sementara baru akan dibuat untuk estafet kepengurusan.">
+                                                @csrf
+                                                <button type="submit" class="px-3.5 py-1.5 rounded-full bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white text-xs font-bold transition-colors">
+                                                    Reset Password
+                                                </button>
+                                            </form>
+                                            <form action="{{ route('users.status', $u) }}" method="POST"
+                                                  data-confirm="{{ $u->status_aktif ? 'Nonaktifkan akun '.$u->email.'? Pengguna langsung dikeluarkan dan tidak bisa masuk sampai diaktifkan kembali.' : 'Aktifkan kembali akun '.$u->email.'?' }}">
+                                                @csrf
+                                                <input type="hidden" name="status_aktif" value="{{ $u->status_aktif ? 0 : 1 }}">
+                                                <button type="submit" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors {{ $u->status_aktif ? 'bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white' : 'bg-[#E7F5EE] hover:bg-[#0E8A4E] text-[#0E8A4E] hover:text-white' }}">
+                                                    {{ $u->status_aktif ? 'Nonaktifkan' : 'Aktifkan' }}
+                                                </button>
+                                            </form>
+                                        @endunless
                                     </div>
                                 </td>
                             </tr>

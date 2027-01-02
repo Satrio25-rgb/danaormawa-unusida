@@ -87,17 +87,17 @@
             {{-- 3 Kotak Ringkasan Antrean Tugas (Bisa Diklik Langsung ke Halaman Verifikasi) --}}
             <div class="fintech-card p-4">
                 <div class="grid grid-cols-3 gap-2.5 text-center">
-                    <a href="{{ $canVerify ? route('verifikasi.index', ['tab' => 'proposal']) : route('proposal.index', ['status' => 'diajukan']) }}"
+                    <a href="{{ $canVerify ? route('verifikasi.index', ['tab' => 'proposal']) : route('proposal.index', ['status' => 'diajukan', 'periode' => $selectedPeriode]) }}"
                        class="p-3 rounded-2xl bg-[#F3F5F7] hover:bg-[#E7F5EE] transition-colors group">
                         <span class="text-xl font-extrabold text-slate-900 group-hover:text-[#0E8A4E] block tabular-nums">{{ $stats['count_proposal_masuk'] }}</span>
                         <span class="text-[11px] font-bold text-slate-500 group-hover:text-[#0E8A4E] mt-0.5 block">Proposal Masuk</span>
                     </a>
-                    <a href="{{ $canVerify ? route('verifikasi.index', ['tab' => 'pencairan']) : route('proposal.index', ['status' => 'disetujui']) }}"
+                    <a href="{{ $canVerify ? route('verifikasi.index', ['tab' => 'pencairan']) : route('proposal.index', ['status' => 'disetujui', 'periode' => $selectedPeriode]) }}"
                        class="p-3 rounded-2xl bg-[#F3F5F7] hover:bg-[#E7F5EE] transition-colors group">
                         <span class="text-xl font-extrabold text-[#0E8A4E] block tabular-nums">{{ $stats['count_siap_cair'] }}</span>
                         <span class="text-[11px] font-bold text-slate-500 group-hover:text-[#0E8A4E] mt-0.5 block">Siap Cair</span>
                     </a>
-                    <a href="{{ $canVerify ? route('verifikasi.index', ['tab' => 'lpj']) : route('lpj.index') }}"
+                    <a href="{{ $canVerify ? route('verifikasi.index', ['tab' => 'lpj']) : route('lpj.index', ['periode' => $selectedPeriode]) }}"
                        class="p-3 rounded-2xl bg-[#F3F5F7] hover:bg-amber-50 transition-colors group">
                         <span class="text-xl font-extrabold text-amber-600 block tabular-nums">{{ $stats['count_lpj_review'] }}</span>
                         <span class="text-[11px] font-bold text-slate-500 group-hover:text-amber-700 mt-0.5 block">Audit LPJ</span>
@@ -226,7 +226,7 @@
     <section class="fintech-card p-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5">
             <h2 class="text-base font-extrabold text-slate-900">Aktivitas Proposal Terbaru</h2>
-            <a href="{{ route('proposal.index') }}" class="px-4 py-2 rounded-full bg-[#F3F5F7] hover:bg-[#E7F5EE] hover:text-[#0E8A4E] text-xs font-bold text-slate-600 transition-colors self-start sm:self-auto">
+            <a href="{{ route('proposal.index', ['periode' => $selectedPeriode]) }}" class="px-4 py-2 rounded-full bg-[#F3F5F7] hover:bg-[#E7F5EE] hover:text-[#0E8A4E] text-xs font-bold text-slate-600 transition-colors self-start sm:self-auto">
                 Lihat Semua
             </a>
         </div>
