@@ -623,7 +623,7 @@ class DemoTransaksiSeeder extends Seeder
             'id_anggaran_asal' => $angSemita->id_anggaran,
             'id_anggaran_tujuan' => $angBemFik->id_anggaran,
             'nominal_realokasi' => 500000.00,
-            'alasan' => 'Tambahan anggaran pameran inovasi Computing Expo BEM Fakultas Ilmu Komputer dengan capaian serapan di atas 60%.',
+            'alasan' => 'Tambahan anggaran pameran inovasi Computing Expo BEM Fakultas Ilmu Komputer dengan capaian serapan di atas 50%.',
             'status_realokasi' => 'draf',
             'id_pembuat' => $dpm->id_user,
         ]);
@@ -632,7 +632,7 @@ class DemoTransaksiSeeder extends Seeder
         Notifikasi::create([
             'id_user' => $userHima->id_user,
             'judul' => 'Peringatan Evaluasi Bulan ke-5',
-            'pesan' => 'Serapan anggaran HIMA Teknik Informatika saat ini 37.5% (< 50%). Segera realisasikan kegiatan sebelum pembekuan otomatis di bulan ke-6.',
+            'pesan' => 'Serapan anggaran HIMA Teknik Informatika saat ini 36.7% (< 50%). Segera realisasikan kegiatan sebelum pembekuan otomatis di bulan ke-6.',
             'jenis' => 'peringatan',
             'status_baca' => false,
         ]);
@@ -653,7 +653,7 @@ class DemoTransaksiSeeder extends Seeder
         Notifikasi::create([
             'id_user' => $dpm->id_user,
             'judul' => 'Anggaran Semita Tari & MAPANUSIDA Dibekukan',
-            'pesan' => 'Sisa saldo milik UKM Semita Tari (Rp 3.000.000) dan MAPANUSIDA (Rp 3.200.000) dibekukan otomatis pada evaluasi bulan ke-6. Silakan susun draf realokasi.',
+            'pesan' => 'Sisa saldo milik UKM Semita Tari (Rp 3.091.205) dan MAPANUSIDA (Rp 3.291.205) dibekukan otomatis pada evaluasi bulan ke-6. Silakan susun draf realokasi.',
             'jenis' => 'realokasi',
             'status_baca' => false,
         ]);
