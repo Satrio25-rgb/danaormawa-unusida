@@ -22,9 +22,11 @@ class LpjController extends Controller
     {
         $user = $request->user();
         $periode = Anggaran::periodeDipilih($request);
+        $hanyaTerlambat = $request->boolean('terlambat');
 
         $proposalsSiapLpj = Proposal::with(['ormawa', 'anggaran', 'pencairan', 'lpj.buktiNotas'])
             ->whereIn('status_proposal', ['dicairkan', 'selesai'])
+            ->when($hanyaTerlambat, fn ($q) => $q->lpjTerlambat())
             ->when($user->role === 'ormawa', fn ($q) => $q->where('id_ormawa', $user->id_ormawa))
             ->when($periode !== '', fn ($q) => $q->whereRelation('anggaran', 'periode', $periode))
             ->latest('created_at')
@@ -46,7 +48,14 @@ class LpjController extends Controller
                         ->whereColumn('pencairan.nominal_cair', '>', 'lpj.total_realisasi'))))
             ->count();
 
+        // Dihitung lintas periode: keterlambatan tidak hilang saat periode berganti.
+        $jumlahTerlambat = Proposal::lpjTerlambat()
+            ->when($user->role === 'ormawa', fn ($q) => $q->where('id_ormawa', $user->id_ormawa))
+            ->count();
+
         return view('lpj.index', [
+            'hanyaTerlambat' => $hanyaTerlambat,
+            'jumlahTerlambat' => $jumlahTerlambat,
             'proposals' => $proposalsSiapLpj,
             'periodes' => Anggaran::daftarPeriode(),
             'selectedPeriode' => $periode,

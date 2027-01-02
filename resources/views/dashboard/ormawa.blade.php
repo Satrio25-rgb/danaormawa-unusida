@@ -286,6 +286,7 @@
                                             @elseif($proposal->lpj)
                                                 <div class="text-[11px] text-slate-400 mt-0.5">LPJ: {{ strtoupper($proposal->lpj->status_lpj) }}</div>
                                             @endif
+                                            <x-tenggat-lpj :proposal="$proposal" class="block text-[11px] mt-0.5" />
                                         </div>
                                     </div>
                                 </td>

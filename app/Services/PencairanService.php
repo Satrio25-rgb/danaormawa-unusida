@@ -95,10 +95,11 @@ class PencairanService
             $proposal->id_ormawa,
             'Pencairan Dana Berhasil Dicatat',
             sprintf(
-                'Dana sebesar Rp %s untuk kegiatan "%s" telah dicairkan melalui %s. Harap unggah LPJ dan bukti nota setelah kegiatan selesai.',
+                'Dana sebesar Rp %s untuk kegiatan "%s" telah dicairkan melalui %s. Unggah LPJ dan bukti nota paling lambat %s.',
                 number_format((float) $pencairan->nominal_cair, 0, ',', '.'),
                 $proposal->judul_kegiatan,
-                $pencairan->metode_pencairan
+                $pencairan->metode_pencairan,
+                $proposal->fresh()->tenggatLpj()->translatedFormat('d M Y')
             ),
             'persetujuan'
         );
@@ -161,7 +162,12 @@ class PencairanService
             $lockedAnggaran->update([
                 'saldo_tersedia' => round((float) $lockedAnggaran->saldo_tersedia + (float) $pencairan->nominal_cair, 2),
             ]);
-            $lockedProposal->update(['status_proposal' => 'disetujui']);
+            $lockedProposal->forceFill([
+                'status_proposal' => 'disetujui',
+                // Pencairan ulang memulai tenggat dan pengingat LPJ dari awal.
+                'pengingat_lpj_pada' => null,
+                'terlambat_lpj_pada' => null,
+            ])->save();
             $pencairan->delete();
 
             return $pembatalan;
