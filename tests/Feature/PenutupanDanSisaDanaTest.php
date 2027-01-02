@@ -115,14 +115,15 @@ class PenutupanDanSisaDanaTest extends TestCase
 
     public function test_verifikator_melihat_selisih_total_nota(): void
     {
-        $this->unggahLpj(1000000, 400000, 50000);
+        // Meniru data lama: realisasi dulu diisi manual dan bisa berbeda dari nota.
+        $this->unggahLpj(1000000, 50000)->update(['total_realisasi' => 400000]);
 
         $this->actingAs($this->keuangan)
             ->get(route('verifikasi.index', ['tab' => 'lpj', 'q' => 'Uji Setoran']))
             ->assertSee('Kurang Rp 350.000 dari realisasi.');
     }
 
-    private function unggahLpj(int $cair, int $realisasi, int $nota): Lpj
+    private function unggahLpj(int $cair, int $nota): Lpj
     {
         $proposal = $this->buatProposal('dicairkan', $cair, 'Uji Setoran');
         $proposal->pencairan()->create([
@@ -136,7 +137,7 @@ class PenutupanDanSisaDanaTest extends TestCase
         return app(LpjService::class)->uploadLpj(
             $proposal,
             $this->ormawa,
-            ['total_realisasi' => $realisasi],
+            [],
             UploadedFile::fake()->create('lpj.pdf', 10, 'application/pdf'),
             [UploadedFile::fake()->create('nota.pdf', 10, 'application/pdf')],
             [],
@@ -146,7 +147,7 @@ class PenutupanDanSisaDanaTest extends TestCase
 
     private function buatLpjValid(int $cair, int $realisasi): Lpj
     {
-        return app(LpjService::class)->verifikasiLpj($this->unggahLpj($cair, $realisasi, $realisasi), $this->keuangan, 'valid');
+        return app(LpjService::class)->verifikasiLpj($this->unggahLpj($cair, $realisasi), $this->keuangan, 'valid');
     }
 
     private function buatProposal(string $status, int $nominal = 100000, string $judul = 'Uji'): Proposal

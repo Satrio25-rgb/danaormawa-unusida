@@ -39,7 +39,8 @@ class LpjService
         array $buktiNotaFiles = [],
         array $keteranganNotas = [],
         array $nominalNotas = [],
-        array $hapusNotaIds = []
+        array $hapusNotaIds = [],
+        array $nominalLama = []
     ): Lpj {
         $proposal->loadMissing(['anggaran', 'ormawa', 'lpj']);
 
@@ -61,15 +62,6 @@ class LpjService
                 'id_proposal' => 'LPJ untuk kegiatan ini sudah terverifikasi valid.',
             ]);
         }
-
-        $totalRealisasi = round((float) $data['total_realisasi'], 2);
-        if ($totalRealisasi <= 0) {
-            throw ValidationException::withMessages([
-                'total_realisasi' => 'Total realisasi harus lebih dari Rp 0.',
-            ]);
-        }
-
-        $this->pastikanRealisasiWajar($proposal, $totalRealisasi);
 
         $periodeSlug = $proposal->anggaran->periodeSlug();
         $ormawaSlug = Str::slug($proposal->ormawa->nama_ormawa);
@@ -107,6 +99,9 @@ class LpjService
             }
         }
 
+        $nominalBaru = $this->nominalNotaBaru($buktiNotaFiles, $nominalNotas);
+        $nominalDiubah = $this->nominalNotaLama($existingLpj, $hapusNotaIds, $nominalLama);
+
         // Berkas yang dibuat pada permintaan ini; dihapus kembali bila penyimpanan data gagal.
         $berkasBaru = [];
 
@@ -129,19 +124,17 @@ class LpjService
                     'nama_file' => $notaFile->getClientOriginalName(),
                     'file_path' => $notaPath,
                     'keterangan' => $keteranganNotas[$index] ?? null,
-                    'nominal_nota' => isset($nominalNotas[$index]) && $nominalNotas[$index] !== ''
-                        ? round((float) $nominalNotas[$index], 2)
-                        : null,
+                    'nominal_nota' => $nominalBaru[$index],
                 ];
             }
 
-            $lpj = DB::transaction(function () use ($proposal, $user, $existingLpj, $totalRealisasi, $privateLpjPath, $storedNotas, $notaDihapus): Lpj {
+            $lpj = DB::transaction(function () use ($proposal, $user, $existingLpj, $privateLpjPath, $storedNotas, $notaDihapus, $nominalDiubah): Lpj {
                 if ($existingLpj) {
                     // Baca ulang dengan kunci baris: LPJ bisa sudah diverifikasi sejak halaman dibuka.
                     $existingLpj = Lpj::lockForUpdate()->findOrFail($existingLpj->id_lpj);
 
                     if ($existingLpj->status_lpj === 'valid'
-                        || ($notaDihapus->isNotEmpty() && $existingLpj->status_lpj !== 'revisi')) {
+                        || (($notaDihapus->isNotEmpty() || $nominalDiubah !== []) && $existingLpj->status_lpj !== 'revisi')) {
                         throw ValidationException::withMessages([
                             'id_proposal' => 'Status LPJ sudah berubah. Muat ulang halaman lalu periksa kembali.',
                         ]);
@@ -158,7 +151,6 @@ class LpjService
 
                 if ($existingLpj) {
                     $existingLpj->update([
-                        'total_realisasi' => $totalRealisasi,
                         'file_lpj' => $privateLpjPath,
                         'file_nota' => $firstNotaPath,
                         'status_lpj' => 'diajukan',
@@ -169,7 +161,8 @@ class LpjService
                 } else {
                     $lpj = Lpj::create([
                         'id_proposal' => $proposal->id_proposal,
-                        'total_realisasi' => $totalRealisasi,
+                        // Diisi dari jumlah nota setelah nota tersimpan.
+                        'total_realisasi' => 0,
                         'file_lpj' => $privateLpjPath,
                         'file_nota' => $firstNotaPath,
                         'status_lpj' => 'diajukan',
@@ -198,6 +191,12 @@ class LpjService
                     }
                 }
 
+                foreach ($nominalDiubah as $idNota => $nominal) {
+                    $lpj->buktiNotas()->whereKey($idNota)->update(['nominal_nota' => $nominal]);
+                }
+
+                $lpj->update(['total_realisasi' => $this->hitungRealisasi($lpj)]);
+
                 return $lpj->fresh(['buktiNotas', 'proposal']);
             });
         } catch (Throwable $e) {
@@ -225,7 +224,7 @@ class LpjService
             '%s mengunggah LPJ untuk "%s" dengan realisasi Rp %s.',
             $proposal->ormawa->nama_ormawa,
             $proposal->judul_kegiatan,
-            number_format($totalRealisasi, 0, ',', '.')
+            number_format((float) $lpj->total_realisasi, 0, ',', '.')
         );
 
         $this->notifikasiService->kirimKeRole('kemahasiswaan', 'LPJ Baru Menunggu Verifikasi', $pesan, 'persetujuan');
@@ -344,6 +343,98 @@ class LpjService
         );
 
         return $lpj;
+    }
+
+    /**
+     * Nominal nota baru menurut indeks berkasnya. Setiap berkas wajib bernominal,
+     * dan nominal tanpa berkas ditolak agar tidak hilang diam-diam dari total.
+     *
+     * @param  array<int, mixed>  $berkas
+     * @param  array<int, mixed>  $nominal
+     * @return array<int, float>
+     */
+    private function nominalNotaBaru(array $berkas, array $nominal): array
+    {
+        $hasil = [];
+
+        foreach ($berkas as $index => $file) {
+            if (! $file instanceof UploadedFile) {
+                continue;
+            }
+
+            $nilai = round((float) ($nominal[$index] ?? 0), 2);
+
+            if ($nilai <= 0) {
+                throw ValidationException::withMessages([
+                    'nominal_nota' => 'Nominal setiap nota wajib diisi.',
+                ]);
+            }
+
+            $hasil[$index] = $nilai;
+        }
+
+        foreach ($nominal as $index => $nilai) {
+            if (filled($nilai) && ! isset($hasil[$index])) {
+                throw ValidationException::withMessages([
+                    'bukti_nota' => 'Ada nominal yang diisi tanpa berkas notanya.',
+                ]);
+            }
+        }
+
+        return $hasil;
+    }
+
+    /**
+     * Nominal nota lama yang dipertahankan: yang diisi ulang saat revisi dikembalikan,
+     * dan semua nota yang tersisa harus sudah bernominal.
+     *
+     * @param  array<int, int>  $hapusNotaIds
+     * @param  array<int|string, mixed>  $nominalLama
+     * @return array<int, float>
+     */
+    private function nominalNotaLama(?Lpj $lpj, array $hapusNotaIds, array $nominalLama): array
+    {
+        $tersisa = $lpj?->buktiNotas()->get()->whereNotIn('id_bukti_nota', $hapusNotaIds)->keyBy('id_bukti_nota')
+            ?? collect();
+        $nominalLama = array_diff_key(array_filter($nominalLama, 'filled'), array_flip($hapusNotaIds));
+
+        if ($nominalLama !== [] && $lpj?->status_lpj !== 'revisi') {
+            throw ValidationException::withMessages([
+                'nominal_lama' => 'Nominal nota hanya dapat diubah saat LPJ dikembalikan untuk revisi.',
+            ]);
+        }
+
+        $diubah = [];
+
+        foreach ($nominalLama as $id => $nilai) {
+            if (! $tersisa->has((int) $id)) {
+                throw ValidationException::withMessages([
+                    'nominal_lama' => 'Bukti nota yang diubah tidak ditemukan pada LPJ ini.',
+                ]);
+            }
+
+            $diubah[(int) $id] = round((float) $nilai, 2);
+        }
+
+        foreach ($tersisa as $id => $nota) {
+            if (($diubah[$id] ?? (float) $nota->nominal_nota) <= 0) {
+                throw ValidationException::withMessages([
+                    'nominal_lama' => 'Lengkapi nominal pada nota yang sudah terunggah.',
+                ]);
+            }
+        }
+
+        return $diubah;
+    }
+
+    /** Jumlah nota, dibatasi dana cair; kelebihannya ditanggung Ormawa. */
+    private function hitungRealisasi(Lpj $lpj): float
+    {
+        $totalNota = round((float) $lpj->buktiNotas()->sum('nominal_nota'), 2);
+        $proposal = $lpj->proposal()->firstOrFail();
+        $danaCair = (float) ($proposal->pencairan()->value('nominal_cair') ?? $proposal->nominal_pengajuan);
+
+        return min($totalNota, $danaCair);
     }
 
     private function pastikanRealisasiWajar(Proposal $proposal, float $totalRealisasi): void

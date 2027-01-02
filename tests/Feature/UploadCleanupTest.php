@@ -80,7 +80,7 @@ class UploadCleanupTest extends TestCase
         $jumlahLpjAwal = Lpj::count();
 
         try {
-            app(LpjService::class)->uploadLpj($proposal, $this->user, ['total_realisasi' => 90000], $this->pdf('lpj.pdf'));
+            app(LpjService::class)->uploadLpj($proposal, $this->user, [], $this->pdf('lpj.pdf'));
             $this->fail('Seharusnya ditolak karena tidak ada bukti nota.');
         } catch (ValidationException $e) {
             $this->assertArrayHasKey('bukti_nota', $e->errors());
@@ -100,7 +100,7 @@ class UploadCleanupTest extends TestCase
             app(LpjService::class)->uploadLpj(
                 $proposal,
                 $this->user,
-                ['total_realisasi' => 90000],
+                [],
                 $this->pdf('lpj.pdf'),
                 [$this->pdf('nota1.pdf'), $this->pdf('nota2.pdf')],
                 ['A', 'B'],
@@ -122,7 +122,7 @@ class UploadCleanupTest extends TestCase
         $lpj = app(LpjService::class)->uploadLpj(
             $proposal,
             $this->user,
-            ['total_realisasi' => 90000],
+            [],
             $this->pdf('lpj.pdf'),
             [$this->pdf('nota1.pdf'), $this->pdf('nota2.pdf')],
             ['A', 'B'],
@@ -151,7 +151,7 @@ class UploadCleanupTest extends TestCase
         $lpj = app(LpjService::class)->uploadLpj(
             $proposal->fresh(),
             $this->user,
-            ['total_realisasi' => 95000],
+            [],
             $this->pdf('lpj-revisi.pdf')
         );
 

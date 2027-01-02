@@ -65,6 +65,7 @@ class HapusBuktiNotaTest extends TestCase
             'id_lpj' => ($lpj ?? $this->lpj)->id_lpj,
             'nama_file' => $path,
             'file_path' => $path,
+            'nominal_nota' => 45000,
         ]);
     }
 
@@ -72,7 +73,6 @@ class HapusBuktiNotaTest extends TestCase
     private function kirimRevisi(array $tambahan)
     {
         return $this->actingAs($this->user)->post(route('lpj.store', $this->proposal), [
-            'total_realisasi' => 90000,
             'file_lpj' => UploadedFile::fake()->create('lpj.pdf', 50, 'application/pdf'),
             ...$tambahan,
         ]);
@@ -99,6 +99,7 @@ class HapusBuktiNotaTest extends TestCase
         $this->kirimRevisi([
             'hapus_nota' => [$salah->id_bukti_nota],
             'bukti_nota' => [UploadedFile::fake()->create('baru.pdf', 20, 'application/pdf')],
+            'nominal_nota' => [60000],
         ])->assertSessionHasNoErrors();
 
         $lpj = $this->lpj->fresh('buktiNotas');
