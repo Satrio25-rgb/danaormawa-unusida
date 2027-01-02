@@ -27,8 +27,10 @@ Route::middleware('guest')->group(function (): void {
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 Route::put('/password', [AuthController::class, 'updatePassword'])->middleware('auth')->name('password.update');
 
+Route::get('/password/wajib-ganti', [AuthController::class, 'showForcedPassword'])->middleware('auth')->name('password.wajib');
+
 // Area Internal (Wajib Login + RBAC)
-Route::middleware(['auth', 'role:ormawa,dpm,kemahasiswaan,keuangan'])->group(function (): void {
+Route::middleware(['auth', 'password.wajib', 'role:ormawa,dpm,kemahasiswaan,keuangan'])->group(function (): void {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Data Anggaran & Manajemen Periode
@@ -131,5 +133,6 @@ Route::middleware(['auth', 'role:ormawa,dpm,kemahasiswaan,keuangan'])->group(fun
         Route::post('/users', [UserManagementController::class, 'store'])->name('users.store');
         Route::put('/users/{user}', [UserManagementController::class, 'update'])->name('users.update');
         Route::post('/users/{user}/reset-password', [UserManagementController::class, 'resetPassword'])->name('users.reset-password');
+        Route::post('/users/{user}/status', [UserManagementController::class, 'ubahStatus'])->name('users.status');
     });
 });

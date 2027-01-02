@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Middleware\PastikanAkunAktif;
 use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\WajibGantiPassword;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,13 +18,14 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'role' => RoleMiddleware::class,
+            'password.wajib' => WajibGantiPassword::class,
         ]);
 
         // Sesi lama otomatis tidak berlaku bila password akun berubah (ganti/reset password).
         $middleware->authenticateSessions();
 
         // Header keamanan HTTP (nosniff, frame, referrer, CSP, HSTS, no-store untuk halaman login).
-        $middleware->web(append: [SecurityHeaders::class]);
+        $middleware->web(append: [SecurityHeaders::class, PastikanAkunAktif::class]);
 
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('dashboard'));

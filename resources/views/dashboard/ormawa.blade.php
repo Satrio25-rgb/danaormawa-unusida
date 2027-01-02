@@ -214,7 +214,7 @@
                         </span>
                     @endif
 
-                    <a href="{{ $proposalButuhLpj ? route('lpj.create', $proposalButuhLpj) : route('lpj.index') }}" class="w-full py-3 px-4 rounded-full bg-[#EEF1F4] hover:bg-slate-200/80 text-slate-800 text-xs font-bold flex items-center justify-center gap-2 transition-all">
+                    <a href="{{ $proposalButuhLpj ? route('lpj.create', $proposalButuhLpj) : route('lpj.index', ['periode' => $selectedPeriode]) }}" class="w-full py-3 px-4 rounded-full bg-[#EEF1F4] hover:bg-slate-200/80 text-slate-800 text-xs font-bold flex items-center justify-center gap-2 transition-all">
                         <span>Upload LPJ</span>
                         <span class="material-symbols-outlined text-base">south_west</span>
                     </a>
@@ -234,7 +234,7 @@
                         <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
                         <input id="ormawaSearchInput" type="text" placeholder="Cari kegiatan..." class="w-full sm:w-48 pl-10 pr-4 py-2 rounded-full bg-[#F3F5F7] text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0E8A4E]/25"/>
                     </div>
-                    <a href="{{ route('proposal.index') }}" class="px-4 py-2 rounded-full bg-[#F3F5F7] hover:bg-[#E7F5EE] hover:text-[#0E8A4E] text-xs font-bold text-slate-600 transition-colors whitespace-nowrap">
+                    <a href="{{ route('proposal.index', ['periode' => $selectedPeriode]) }}" class="px-4 py-2 rounded-full bg-[#F3F5F7] hover:bg-[#E7F5EE] hover:text-[#0E8A4E] text-xs font-bold text-slate-600 transition-colors whitespace-nowrap">
                         Lihat Semua
                     </a>
                 </div>

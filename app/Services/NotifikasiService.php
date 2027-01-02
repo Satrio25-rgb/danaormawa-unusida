@@ -20,7 +20,7 @@ class NotifikasiService
 
     public function kirimKeRole(string $role, string $judul, string $pesan, string $jenis = 'informasi'): void
     {
-        $users = User::where('role', $role)->get(['id_user']);
+        $users = User::where('role', $role)->where('status_aktif', true)->get(['id_user']);
 
         foreach ($users as $user) {
             $this->kirimKeUser($user->id_user, $judul, $pesan, $jenis);
@@ -29,7 +29,7 @@ class NotifikasiService
 
     public function kirimKeOrmawa(int $idOrmawa, string $judul, string $pesan, string $jenis = 'informasi'): void
     {
-        $users = User::where('id_ormawa', $idOrmawa)->get(['id_user']);
+        $users = User::where('id_ormawa', $idOrmawa)->where('status_aktif', true)->get(['id_user']);
 
         foreach ($users as $user) {
             $this->kirimKeUser($user->id_user, $judul, $pesan, $jenis);

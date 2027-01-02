@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Services\LoginThrottleService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -42,7 +43,7 @@ class AuthController extends Controller
 
         $this->loginThrottle->ensureNotLocked($request, $credentials['email']);
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (Auth::attemptWhen($credentials, fn (User $user): bool => $user->status_aktif, $request->boolean('remember'))) {
             $this->loginThrottle->clear($request, $credentials['email']);
             $request->session()->regenerate();
 
@@ -52,32 +53,49 @@ class AuthController extends Controller
 
         $this->loginThrottle->recordFailure($request, $credentials['email']);
 
+        // Status akun hanya diberitahukan kepada yang memang tahu passwordnya.
+        $pesan = Auth::validate($credentials)
+            ? 'Akun Anda dinonaktifkan. Hubungi Biro Keuangan.'
+            : 'Email resmi kampus atau password tidak sesuai.';
+
         return back()
-            ->withErrors(['email' => 'Email resmi kampus atau password tidak sesuai.'])
+            ->withErrors(['email' => $pesan])
             ->onlyInput('email');
+    }
+
+    public function showForcedPassword(Request $request): View|RedirectResponse
+    {
+        return $request->user()->wajib_ganti_password
+            ? view('auth.ganti-password')
+            : redirect()->route('dashboard');
     }
 
     public function updatePassword(Request $request): RedirectResponse
     {
         $validated = $request->validateWithBag('passwordUpdate', [
             'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'string', 'min:6', 'confirmed'],
+            'password' => ['required', 'string', 'min:6', 'confirmed', 'different:current_password'],
         ], [
             'current_password.required' => 'Password lama wajib diisi.',
             'current_password.current_password' => 'Password lama tidak sesuai.',
             'password.required' => 'Password baru wajib diisi.',
             'password.min' => 'Password baru minimal 6 karakter.',
             'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
+            'password.different' => 'Password baru harus berbeda dari password lama.',
         ]);
 
-        $request->user()->update([
+        $wajibGanti = $request->user()->wajib_ganti_password;
+
+        $request->user()->forceFill([
             'password' => Hash::make($validated['password']),
-        ]);
+            'wajib_ganti_password' => false,
+        ])->save();
 
         // Cabut sesi & token "ingat saya" di perangkat lain; sesi yang sedang dipakai tetap valid.
         Auth::logoutOtherDevices($validated['password']);
 
-        return back()->with('success', 'Password akun berhasil diperbarui.');
+        return ($wajibGanti ? redirect()->route('dashboard') : back())
+            ->with('success', 'Password akun berhasil diperbarui.');
     }
 
     public function logout(Request $request): RedirectResponse

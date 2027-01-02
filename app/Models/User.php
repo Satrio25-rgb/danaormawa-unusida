@@ -18,6 +18,12 @@ class User extends Authenticatable
 
     protected $primaryKey = 'id_user';
 
+    /** @var array<string, bool> */
+    protected $attributes = [
+        'status_aktif' => true,
+        'wajib_ganti_password' => false,
+    ];
+
     /** @var list<string> */
     protected $fillable = [
         'nama',
@@ -43,6 +49,8 @@ class User extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'status_aktif' => 'boolean',
+            'wajib_ganti_password' => 'boolean',
         ];
     }
 

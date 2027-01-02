@@ -108,8 +108,9 @@ class UserManagementController extends Controller
         ]);
 
         // Cegah kehilangan akses admin: akun Biro Keuangan terakhir tidak boleh diubah ke peran lain.
-        if ($user->role === 'keuangan' && $validated['role'] !== 'keuangan') {
+        if ($user->role === 'keuangan' && $user->status_aktif && $validated['role'] !== 'keuangan') {
             $adaKeuanganLain = User::where('role', 'keuangan')
+                ->where('status_aktif', true)
                 ->where('id_user', '!=', $user->id_user)
                 ->exists();
 
@@ -133,13 +134,15 @@ class UserManagementController extends Controller
             $payload['password'] = Hash::make($validated['password']);
             // Putar token "ingat saya" agar cookie lama di semua perangkat tidak berlaku lagi.
             $payload['remember_token'] = Str::random(60);
+            // Password yang dipasangkan orang lain bersifat sementara.
+            $payload['wajib_ganti_password'] = ! $user->is($request->user());
         }
 
         $user->forceFill($payload)->save();
 
         $diubah = array_values(array_diff(
             array_keys($user->getChanges()),
-            ['password', 'remember_token', 'updated_at']
+            ['password', 'remember_token', 'wajib_ganti_password', 'updated_at']
         ));
 
         Log::info('admin.user.updated', [
@@ -157,11 +160,17 @@ class UserManagementController extends Controller
 
     public function resetPassword(Request $request, User $user): RedirectResponse
     {
+        // Reset akun sendiri memutus sesi sebelum password sementara sempat terbaca.
+        if ($user->is($request->user())) {
+            return back()->with('error', 'Gunakan menu Ubah Password untuk akun Anda sendiri.');
+        }
+
         $tempPassword = 'Unusida-'.Str::upper(Str::random(6));
 
         $user->forceFill([
             'password' => Hash::make($tempPassword),
             'remember_token' => Str::random(60),
+            'wajib_ganti_password' => true,
         ])->save();
 
         // Password sementara sengaja TIDAK ikut dicatat di log.
@@ -180,5 +189,30 @@ class UserManagementController extends Controller
                 $tempPassword
             )
         );
+    }
+
+    public function ubahStatus(Request $request, User $user): RedirectResponse
+    {
+        // Status tujuan dikirim eksplisit agar kirim ganda tidak membalikkan status.
+        $aktif = (bool) $request->validate(['status_aktif' => ['required', 'boolean']])['status_aktif'];
+
+        // Sekaligus menjamin selalu ada minimal satu akun Biro Keuangan yang aktif.
+        if ($user->is($request->user())) {
+            return back()->with('error', 'Anda tidak dapat menonaktifkan akun sendiri.');
+        }
+
+        $user->forceFill([
+            'status_aktif' => $aktif,
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        Log::info('admin.user.status', [
+            'actor_id' => $request->user()->id_user,
+            'target_id' => $user->id_user,
+            'target_email' => $user->email,
+            'status_aktif' => $aktif,
+        ]);
+
+        return back()->with('success', 'Akun '.$user->email.($aktif ? ' diaktifkan kembali.' : ' dinonaktifkan.'));
     }
 }

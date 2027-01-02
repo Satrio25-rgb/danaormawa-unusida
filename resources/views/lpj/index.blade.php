@@ -2,9 +2,14 @@
 
 @section('content')
 <div class="flex flex-col gap-6">
-    <h1 class="text-2xl md:text-[30px] font-extrabold tracking-tight text-slate-900">
-        LPJ &amp; <span class="text-slate-400 font-semibold">Bukti Nota Kegiatan</span>
-    </h1>
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <h1 class="text-2xl md:text-[30px] font-extrabold tracking-tight text-slate-900">
+            LPJ &amp; <span class="text-slate-400 font-semibold">Bukti Nota Kegiatan</span>
+        </h1>
+        <x-filter-periode :action="route('lpj.index')" :periodes="$periodes" :selected="$selectedPeriode" class="self-start md:self-auto" />
+    </div>
+
+    <x-tertunda-periode-lain :jumlah="$tertundaPeriodeLain" :url="route('lpj.index', ['periode' => ''])" />
 
     <div class="flex flex-col gap-5">
         @forelse($proposals as $proposal)
@@ -14,6 +19,7 @@
                         <span class="px-3 py-1 rounded-full bg-[#E7F5EE] text-[#0E8A4E] text-[11px] font-bold">
                             {{ $proposal->ormawa->nama_ormawa }}
                         </span>
+                        <span class="px-3 py-1 rounded-full bg-[#F3F5F7] text-slate-600 text-[11px] font-bold">Periode {{ $proposal->anggaran?->periode }}</span>
                         <x-status-badge :status="$proposal->status_proposal" />
                         @if($proposal->lpj)
                             <x-status-badge :status="$proposal->lpj->status_lpj" type="lpj" />
@@ -103,7 +109,7 @@
                 <div class="w-14 h-14 rounded-full bg-[#F3F5F7] text-slate-400 flex items-center justify-center mx-auto mb-3">
                     <span class="material-symbols-outlined text-3xl">receipt_long</span>
                 </div>
-                <p class="text-sm font-semibold text-slate-500">Belum ada kegiatan yang sudah dicairkan dan membutuhkan LPJ.</p>
+                <p class="text-sm font-semibold text-slate-500">Belum ada kegiatan yang sudah dicairkan untuk {{ $selectedPeriode !== '' ? 'periode '.$selectedPeriode : 'semua periode' }}.</p>
             </div>
         @endforelse
     </div>

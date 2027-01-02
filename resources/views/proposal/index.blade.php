@@ -8,13 +8,19 @@
             Proposal <span class="text-slate-400 font-semibold">Kegiatan Ormawa</span>
         </h1>
 
+        <div class="flex flex-wrap items-center gap-2">
+        <x-filter-periode :action="route('proposal.index')" :periodes="$periodes" :selected="$selectedPeriode" :status="$statusFilter" />
+
         @if(auth()->user()->hasRole('ormawa', 'dpm') && auth()->user()->id_ormawa)
             <a href="{{ route('proposal.create') }}" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#0E8A4E] hover:bg-[#0B703F] text-white text-xs font-bold shadow-emerald transition-all self-start md:self-auto">
                 <span class="material-symbols-outlined text-base">add</span>
                 <span>Ajukan Proposal Baru</span>
             </a>
         @endif
+        </div>
     </div>
+
+    <x-tertunda-periode-lain :jumlah="$tertundaPeriodeLain" :url="route('proposal.index', ['periode' => ''])" />
 
     {{-- Pill Status Filter Bar --}}
     <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 bg-white p-2 rounded-3xl sm:rounded-full shadow-pill w-full sm:w-fit max-w-full">
@@ -22,7 +28,7 @@
             $statuses = ['' => 'Semua Status', 'diajukan' => 'Diajukan', 'revisi' => 'Perlu Revisi', 'disetujui' => 'Disetujui', 'dicairkan' => 'Dicairkan', 'selesai' => 'Selesai', 'ditolak' => 'Ditolak', 'dibatalkan' => 'Dibatalkan'];
         @endphp
         @foreach($statuses as $key => $label)
-            <a href="{{ route('proposal.index', $key !== '' ? ['status' => $key] : []) }}"
+            <a href="{{ route('proposal.index', ['periode' => $selectedPeriode] + ($key !== '' ? ['status' => $key] : [])) }}"
                class="px-2 sm:px-4 py-2 rounded-full text-center text-xs font-bold transition-all whitespace-nowrap {{ $statusFilter === $key ? 'bg-[#0E8A4E] text-white shadow-sm' : 'text-slate-500 hover:bg-[#F3F5F7] hover:text-slate-900' }}">
                 {{ $label }}
             </a>
@@ -61,6 +67,7 @@
                                     </div>
                                     <div class="min-w-0">
                                         <span class="text-[11px] font-bold uppercase tracking-wide text-[#0E8A4E]">{{ $proposal->ormawa->nama_ormawa }}</span>
+                                        <span class="text-[11px] font-semibold text-slate-500 ml-1.5 whitespace-nowrap">Periode {{ $proposal->anggaran?->periode }}</span>
                                         <div class="font-bold text-slate-900 text-sm mt-0.5">{{ $proposal->judul_kegiatan }}</div>
                                         @if($proposal->status_proposal === 'dibatalkan')
                                             <div class="mt-2 px-3 py-2 rounded-2xl bg-slate-100 text-xs text-slate-700 break-words">
@@ -119,7 +126,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-14 text-center text-sm text-slate-400">Belum ada data proposal pada kategori ini.</td>
+                            <td colspan="5" class="py-14 text-center text-sm text-slate-400">Belum ada data proposal untuk {{ $selectedPeriode !== '' ? 'periode '.$selectedPeriode : 'semua periode' }} pada status ini.</td>
                         </tr>
                     @endforelse
                 </tbody>
