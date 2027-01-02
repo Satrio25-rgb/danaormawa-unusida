@@ -260,12 +260,14 @@
                                     'revisi' => 'edit_note',
                                     'disetujui' => 'task_alt',
                                     'ditolak' => 'cancel',
+                                    'dibatalkan' => 'cancel',
                                     default => 'description',
                                 };
                                 $iconBg = match ($proposal->status_proposal) {
                                     'selesai', 'disetujui', 'dicairkan' => 'bg-[#E7F5EE] text-[#0E8A4E]',
                                     'revisi' => 'bg-amber-50 text-amber-600',
                                     'ditolak' => 'bg-rose-50 text-rose-600',
+                                    'dibatalkan' => 'bg-slate-100 text-slate-500',
                                     default => 'bg-blue-50 text-blue-600',
                                 };
                             @endphp

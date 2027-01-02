@@ -65,6 +65,9 @@ Route::middleware(['auth', 'role:ormawa,dpm,kemahasiswaan,keuangan'])->group(fun
     Route::put('/proposal/{proposal}', [ProposalController::class, 'update'])
         ->middleware('role:ormawa,dpm')
         ->name('proposal.update');
+    Route::post('/proposal/{proposal}/batal', [ProposalController::class, 'cancel'])
+        ->middleware('role:ormawa,dpm')
+        ->name('proposal.cancel');
 
     // LPJ & Bukti Nota
     Route::get('/lpj', [LpjController::class, 'index'])->name('lpj.index');

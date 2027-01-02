@@ -23,7 +23,7 @@ class ProposalController extends Controller
         $user = $request->user();
         $statusFilter = $request->string('status')->toString();
 
-        $proposals = Proposal::with(['ormawa', 'anggaran.kategori', 'pencairan', 'lpj'])
+        $proposals = Proposal::with(['ormawa', 'anggaran.kategori', 'pencairan', 'lpj', 'jejakPersetujuan'])
             ->when($user->role === 'ormawa', fn ($q) => $q->where('id_ormawa', $user->id_ormawa))
             ->when($statusFilter !== '', fn ($q) => $q->where('status_proposal', $statusFilter))
             ->latest('created_at')
@@ -87,6 +87,21 @@ class ProposalController extends Controller
 
         return redirect()->route('proposal.index')
             ->with('success', 'Proposal kegiatan berhasil diajukan dan diteruskan ke Biro Kemahasiswaan.');
+    }
+
+    public function cancel(Request $request, Proposal $proposal): RedirectResponse
+    {
+        Gate::authorize('cancel', $proposal);
+
+        $validated = $request->validate(
+            ['alasan' => ['required', 'string', 'max:500']],
+            ['alasan.required' => 'Alasan pembatalan wajib diisi.', 'alasan.max' => 'Alasan pembatalan maksimal 500 karakter.']
+        );
+
+        $this->proposalService->batalkanProposal($proposal, $request->user(), $validated['alasan']);
+
+        return redirect()->route('proposal.index')
+            ->with('success', 'Proposal dibatalkan. Saldo yang tertahan dapat diajukan kembali.');
     }
 
     public function edit(Proposal $proposal): View

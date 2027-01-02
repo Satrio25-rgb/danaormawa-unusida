@@ -287,6 +287,38 @@ class ProposalService
         return $proposal->fresh();
     }
 
+    public function batalkanProposal(Proposal $proposal, User $user, string $alasan): void
+    {
+        $statusAwal = DB::transaction(function () use ($proposal, $user, $alasan): string {
+            $terkunci = Proposal::lockForUpdate()->findOrFail($proposal->id_proposal);
+            $statusAwal = $terkunci->status_proposal;
+
+            if (! in_array($statusAwal, Proposal::BISA_DIBATALKAN, true)) {
+                throw ValidationException::withMessages([
+                    'status_proposal' => 'Proposal ini tidak dapat dibatalkan karena statusnya sudah berubah.',
+                ]);
+            }
+
+            $terkunci->update(['status_proposal' => 'dibatalkan']);
+            JejakPersetujuan::catat($terkunci->id_proposal, 'proposal', 'dibatalkan', $alasan, $user);
+
+            return $statusAwal;
+        });
+
+        $pesan = sprintf(
+            'Proposal "%s" dari %s dibatalkan oleh pengaju. Alasan: %s',
+            $proposal->judul_kegiatan,
+            $proposal->ormawa->nama_ormawa,
+            $alasan
+        );
+
+        $this->notifikasiService->kirimKeRole('kemahasiswaan', 'Proposal Dibatalkan', $pesan, 'revisi');
+
+        if ($statusAwal === 'disetujui') {
+            $this->notifikasiService->kirimKeRole('keuangan', 'Pencairan Tidak Perlu Diproses', $pesan, 'revisi');
+        }
+    }
+
     private function pastikanSaldoCukup(Anggaran $anggaran, float $nominal, ?Proposal $kecuali = null): void
     {
         $bisaDiajukan = $anggaran->saldoBisaDiajukan($kecuali);

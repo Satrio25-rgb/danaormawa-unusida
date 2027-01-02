@@ -19,7 +19,7 @@
     {{-- Pill Status Filter Bar --}}
     <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 bg-white p-2 rounded-3xl sm:rounded-full shadow-pill w-full sm:w-fit max-w-full">
         @php
-            $statuses = ['' => 'Semua Status', 'diajukan' => 'Diajukan', 'revisi' => 'Perlu Revisi', 'disetujui' => 'Disetujui', 'dicairkan' => 'Dicairkan', 'selesai' => 'Selesai', 'ditolak' => 'Ditolak'];
+            $statuses = ['' => 'Semua Status', 'diajukan' => 'Diajukan', 'revisi' => 'Perlu Revisi', 'disetujui' => 'Disetujui', 'dicairkan' => 'Dicairkan', 'selesai' => 'Selesai', 'ditolak' => 'Ditolak', 'dibatalkan' => 'Dibatalkan'];
         @endphp
         @foreach($statuses as $key => $label)
             <a href="{{ route('proposal.index', $key !== '' ? ['status' => $key] : []) }}"
@@ -49,6 +49,7 @@
                                 'selesai', 'disetujui', 'dicairkan' => 'bg-[#E7F5EE] text-[#0E8A4E]',
                                 'revisi' => 'bg-amber-50 text-amber-600',
                                 'ditolak' => 'bg-rose-50 text-rose-600',
+                                'dibatalkan' => 'bg-slate-100 text-slate-500',
                                 default => 'bg-blue-50 text-blue-600',
                             };
                         @endphp
@@ -61,11 +62,28 @@
                                     <div class="min-w-0">
                                         <span class="text-[11px] font-bold uppercase tracking-wide text-[#0E8A4E]">{{ $proposal->ormawa->nama_ormawa }}</span>
                                         <div class="font-bold text-slate-900 text-sm mt-0.5">{{ $proposal->judul_kegiatan }}</div>
-                                        @if($proposal->catatan_revisi)
+                                        @if($proposal->status_proposal === 'dibatalkan')
+                                            <div class="mt-2 px-3 py-2 rounded-2xl bg-slate-100 text-xs text-slate-700 break-words">
+                                                <strong>Alasan batal:</strong> {{ $proposal->jejakPersetujuan->firstWhere('keputusan', 'dibatalkan')?->catatan }}
+                                            </div>
+                                        @elseif($proposal->catatan_revisi)
                                             <div class="mt-2 px-3 py-2 rounded-2xl bg-amber-50 text-xs text-amber-800">
                                                 <strong>Catatan Verifikator:</strong> {{ $proposal->catatan_revisi }}
                                             </div>
                                         @endif
+                                        @can('cancel', $proposal)
+                                            <details class="mt-2">
+                                                <summary class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer list-none">
+                                                    <span class="material-symbols-outlined text-sm">cancel</span>
+                                                    <span>Batalkan</span>
+                                                </summary>
+                                                <form method="POST" action="{{ route('proposal.cancel', $proposal) }}" data-confirm="Batalkan proposal ini? Tindakan ini tidak dapat diurungkan." class="mt-2 max-w-sm space-y-2">
+                                                    @csrf
+                                                    <textarea name="alasan" required maxlength="500" rows="2" aria-label="Alasan pembatalan" placeholder="Alasan pembatalan" class="w-full px-3 py-2 rounded-2xl bg-[#F3F5F7] text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-300"></textarea>
+                                                    <button type="submit" class="px-3.5 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Batalkan proposal</button>
+                                                </form>
+                                            </details>
+                                        @endcan
                                     </div>
                                 </div>
                             </td>
