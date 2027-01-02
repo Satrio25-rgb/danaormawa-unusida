@@ -90,7 +90,7 @@ Daftar Proposal dan LPJ menampilkan periode berjalan secara bawaan. Periode lain
 
 Setiap kegiatan dapat memiliki laporan pertanggungjawaban dengan beberapa bukti nota.
 
-Satu LPJ dapat memuat banyak foto nota sehingga dokumentasi transaksi lebih terstruktur dan mudah diperiksa.
+Satu LPJ dapat memuat banyak nota (foto atau PDF) sehingga dokumentasi transaksi lebih terstruktur dan mudah diperiksa.
 
 Setiap nota wajib diisi nominalnya, dan total realisasi dihitung otomatis dari jumlah nota. Bila jumlahnya melebihi dana cair, realisasi dicatat sebesar dana cair dan kelebihannya ditanggung Ormawa.
 
@@ -120,7 +120,7 @@ Dana yang masih diajukan belum dihitung, dan dana yang dipindahkan lewat realoka
 
 Mekanisme evaluasi:
 
-- Bulan ke-5: sistem memberikan peringatan dini kepada Ormawa.
+- Bulan ke-5: sistem memberikan peringatan dini kepada Ormawa dengan serapan di bawah 50%.
 - Bulan ke-6: anggaran dengan serapan di bawah 50% otomatis dibekukan.
 - Dana yang dibekukan dapat diproses untuk realokasi sesuai mekanisme persetujuan.
 
@@ -168,7 +168,7 @@ Tanggal kegiatan proposal harus berada dalam masa anggaran. Bila realisasi LPJ l
 
 Aplikasi menggunakan arsitektur monolitik Laravel dengan pola MVC (Model-View-Controller) dan Service Layer.
 
-Logika bisnis keuangan dipisahkan ke dalam beberapa service:
+Logika bisnis dipisahkan ke dalam beberapa service:
 
 - `AnggaranService`
 - `ProposalService`
@@ -176,6 +176,8 @@ Logika bisnis keuangan dipisahkan ke dalam beberapa service:
 - `RealokasiService`
 - `LpjService`
 - `NotifikasiService`
+- `RekapAnggaranService`
+- `LoginThrottleService`
 
 Pemisahan ini memungkinkan proses yang dijalankan melalui scheduler maupun aksi pengguna menggunakan jalur logika bisnis yang sama.
 
@@ -195,7 +197,7 @@ Evaluasi serapan anggaran dilakukan berdasarkan waktu berjalan dalam periode ang
 
 Mekanisme utama:
 
-- Peringatan dini pada bulan ke-5.
+- Peringatan dini pada bulan ke-5 untuk serapan di bawah 50%.
 - Pembekuan anggaran dengan serapan di bawah 50% pada bulan ke-6.
 - Realokasi dana beku melalui proses persetujuan.
 - Pencegahan penerima realokasi yang memiliki potensi benturan kepentingan.
@@ -319,6 +321,7 @@ Pastikan perangkat telah memiliki:
 - MySQL (hanya untuk produksi, tidak perlu untuk lokal).
 - Node.js dan npm.
 - Git.
+- Ekstensi PHP GD (diperlukan untuk menjalankan tes).
 
 Pada lingkungan Windows, Laragon dapat digunakan untuk mempermudah konfigurasi server lokal.
 
