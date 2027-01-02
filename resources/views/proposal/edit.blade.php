@@ -30,8 +30,8 @@
             @method('PUT')
 
             <div class="flex items-center justify-between p-4 rounded-2xl bg-[#E7F5EE] text-[#0E8A4E]">
-                <span class="text-xs font-bold">Saldo Tersedia {{ $anggaran->ormawa->nama_ormawa }}</span>
-                <strong class="text-base font-extrabold tabular-nums">Rp {{ number_format((float) $anggaran->saldo_tersedia, 0, ',', '.') }}</strong>
+                <span class="text-xs font-bold">Bisa Diajukan {{ $anggaran->ormawa->nama_ormawa }}</span>
+                <strong class="text-base font-extrabold tabular-nums">Rp {{ number_format($anggaran->saldoBisaDiajukan($proposal), 0, ',', '.') }}</strong>
             </div>
 
             <div class="space-y-2">

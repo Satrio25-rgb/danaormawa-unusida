@@ -64,21 +64,14 @@ class ProposalService
             ]);
         }
 
-        if ($nominal > (float) $anggaran->saldo_tersedia) {
-            throw ValidationException::withMessages([
-                'nominal_pengajuan' => sprintf(
-                    'Nominal pengajuan (Rp %s) melebihi saldo tersedia (Rp %s). Pengajuan ditolak otomatis oleh sistem.',
-                    number_format($nominal, 0, ',', '.'),
-                    number_format((float) $anggaran->saldo_tersedia, 0, ',', '.')
-                ),
-            ]);
-        }
-
         $folderPath = $this->buildProposalFolder($anggaran);
         $storedPath = $fileProposal->store($folderPath, 'local');
 
         try {
             $proposal = DB::transaction(function () use ($user, $anggaran, $data, $nominal, $storedPath): Proposal {
+                $terkunci = Anggaran::lockForUpdate()->findOrFail($anggaran->id_anggaran);
+                $this->pastikanSaldoCukup($terkunci, $nominal);
+
                 return Proposal::create([
                     'id_ormawa' => $anggaran->id_ormawa,
                     'id_anggaran' => $anggaran->id_anggaran,
@@ -136,12 +129,9 @@ class ProposalService
 
         $nominal = round((float) $data['nominal_pengajuan'], 2);
 
-        if ($nominal <= 0 || $nominal > (float) $anggaran->saldo_tersedia) {
+        if ($nominal <= 0) {
             throw ValidationException::withMessages([
-                'nominal_pengajuan' => sprintf(
-                    'Nominal pengajuan harus lebih dari 0 dan tidak melebihi saldo tersedia (Rp %s).',
-                    number_format((float) $anggaran->saldo_tersedia, 0, ',', '.')
-                ),
+                'nominal_pengajuan' => 'Nominal pengajuan harus lebih dari Rp 0.',
             ]);
         }
 
@@ -165,14 +155,28 @@ class ProposalService
         }
 
         try {
-            $proposal->update([
-                'judul_kegiatan' => $data['judul_kegiatan'],
-                'tanggal_kegiatan' => $data['tanggal_kegiatan'],
-                'nominal_pengajuan' => $nominal,
-                'deskripsi' => $data['deskripsi'] ?? $proposal->deskripsi,
-                'file_proposal' => $filePath,
-                'status_proposal' => 'diajukan',
-            ]);
+            DB::transaction(function () use ($proposal, $data, $nominal, $filePath): void {
+                // Urutan kunci sama dengan pencairan: proposal dulu, lalu anggaran.
+                $terkunci = Proposal::lockForUpdate()->findOrFail($proposal->id_proposal);
+
+                if ($terkunci->status_proposal !== 'revisi') {
+                    throw ValidationException::withMessages([
+                        'status_proposal' => 'Status proposal sudah berubah. Muat ulang halaman lalu periksa kembali.',
+                    ]);
+                }
+
+                $anggaranTerkunci = Anggaran::lockForUpdate()->findOrFail($terkunci->id_anggaran);
+                $this->pastikanSaldoCukup($anggaranTerkunci, $nominal, $terkunci);
+
+                $proposal->update([
+                    'judul_kegiatan' => $data['judul_kegiatan'],
+                    'tanggal_kegiatan' => $data['tanggal_kegiatan'],
+                    'nominal_pengajuan' => $nominal,
+                    'deskripsi' => $data['deskripsi'] ?? $proposal->deskripsi,
+                    'file_proposal' => $filePath,
+                    'status_proposal' => 'diajukan',
+                ]);
+            });
         } catch (Throwable $e) {
             // Gagal menyimpan: buang berkas baru, berkas lama tetap utuh karena data masih menunjuk ke sana.
             if ($newPath) {
@@ -281,6 +285,21 @@ class ProposalService
         }
 
         return $proposal->fresh();
+    }
+
+    private function pastikanSaldoCukup(Anggaran $anggaran, float $nominal, ?Proposal $kecuali = null): void
+    {
+        $bisaDiajukan = $anggaran->saldoBisaDiajukan($kecuali);
+
+        if ($nominal > $bisaDiajukan) {
+            throw ValidationException::withMessages([
+                'nominal_pengajuan' => sprintf(
+                    'Nominal pengajuan (Rp %s) melebihi saldo tersedia (Rp %s) setelah dikurangi proposal lain yang masih diproses. Pengajuan ditolak otomatis oleh sistem.',
+                    number_format($nominal, 0, ',', '.'),
+                    number_format($bisaDiajukan, 0, ',', '.')
+                ),
+            ]);
+        }
     }
 
     private function buildProposalFolder(Anggaran $anggaran): string

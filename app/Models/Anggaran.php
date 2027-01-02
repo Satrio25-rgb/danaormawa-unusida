@@ -108,6 +108,14 @@ class Anggaran extends Model
             ->sum('nominal_pengajuan'), 2);
     }
 
+    /** Saldo dikurangi proposal yang masih diproses; $kecuali dipakai saat proposal itu sendiri direvisi. */
+    public function saldoBisaDiajukan(?Proposal $kecuali = null): float
+    {
+        $tertahan = $this->danaTertahanProposal() - (float) ($kecuali?->nominal_pengajuan ?? 0);
+
+        return round(max(0.0, (float) $this->saldo_tersedia - $tertahan), 2);
+    }
+
     public function periodeSlug(): string
     {
         return Str::slug(str_replace('/', '-', $this->periode));
